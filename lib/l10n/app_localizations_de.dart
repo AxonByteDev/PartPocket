@@ -791,4 +791,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moreActions => 'Weitere Aktionen';
+
+  @override
+  String get inventoryScan => 'Etikett scannen';
+
+  @override
+  String inventoryScanLocation(String location) {
+    return 'Nur noch Lagerort $location';
+  }
+
+  @override
+  String get inventoryScanNoLots =>
+      'Für dieses Bauteil gibt es keinen Bestand.';
+
+  @override
+  String get inventoryChooseLot => 'Welchen Bestand zählen?';
 }

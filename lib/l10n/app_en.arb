@@ -220,5 +220,9 @@
   "moveComment": "Moved: {from} → {to}",
   "errorMoveSameLocation": "The lot is already there. Please choose another location.",
   "errorMoveNoTarget": "Please choose a target location.",
-  "moreActions": "More actions"
+  "moreActions": "More actions",
+  "inventoryScan": "Scan label",
+  "inventoryScanLocation": "Showing only {location}",
+  "inventoryScanNoLots": "This part has no stock lots.",
+  "inventoryChooseLot": "Which lot do you want to count?"
 }

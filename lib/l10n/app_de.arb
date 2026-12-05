@@ -542,5 +542,16 @@
   },
   "errorMoveSameLocation": "Der Bestand liegt bereits dort. Bitte einen anderen Lagerort wählen.",
   "errorMoveNoTarget": "Bitte einen Ziel-Lagerort wählen.",
-  "moreActions": "Weitere Aktionen"
+  "moreActions": "Weitere Aktionen",
+  "inventoryScan": "Etikett scannen",
+  "inventoryScanLocation": "Nur noch Lagerort {location}",
+  "@inventoryScanLocation": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryScanNoLots": "Für dieses Bauteil gibt es keinen Bestand.",
+  "inventoryChooseLot": "Welchen Bestand zählen?"
 }

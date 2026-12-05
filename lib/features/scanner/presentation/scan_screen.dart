@@ -18,7 +18,12 @@ final barcodeResolverProvider = Provider<BarcodeResolver>((ref) {
 /// Part-DB-Etiketten scannen und direkt zum Bauteil bzw. Lagerort springen.
 /// Mit manueller Eingabe (z. B. im iOS-Simulator ohne Kamera).
 class ScanScreen extends ConsumerStatefulWidget {
-  const ScanScreen({super.key});
+  const ScanScreen({super.key, this.returnResult = false, this.title});
+
+  /// Statt zu navigieren das Ergebnis ([ScanDestination]) zurückgeben –
+  /// z. B. für das Scannen in der Inventur.
+  final bool returnResult;
+  final String? title;
 
   static const manualFieldKey = Key('scan.manual');
 
@@ -71,6 +76,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     try {
       final dest = await ref.read(barcodeResolverProvider).resolve(code);
       if (!mounted) return;
+      if (widget.returnResult) {
+        Navigator.pop(context, dest);
+        return;
+      }
       switch (dest) {
         case OpenPart(:final partId, :final highlightLotId):
           await context.push(
@@ -97,7 +106,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.navScan),
+        title: Text(widget.title ?? l.navScan),
         actions: [
           IconButton(
             tooltip: l.torch,
@@ -213,3 +222,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     );
   }
 }
+
+/// Öffnet den Scanner als eigene Seite und liefert das Ziel des Codes.
+Future<ScanDestination?> scanForDestination(
+  BuildContext context, {
+  String? title,
+}) => Navigator.of(context, rootNavigator: true).push<ScanDestination>(
+  MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (_) => ScanScreen(returnResult: true, title: title),
+  ),
+);

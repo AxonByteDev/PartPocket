@@ -270,4 +270,59 @@ void main() {
       '/inventory',
     );
   });
+
+  testWidgets('Inventur: Etikett scannen öffnet direkt das Zählen', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localeTestValue = const Locale('de');
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    final http = FakeAdapter();
+    final base = Uri.parse('https://parts.example.com');
+    http.onJson('GET', '/api/parts', 200, []);
+    http.onJson('GET', '/api/part_lots', 200, [
+      _lotJson(1, 'A', 'Kondensator'),
+      _lotJson(2, 'B', 'Diode'),
+    ]);
+    // Part-DB-Etikett "L0002" = Bestand 2
+    http.onJson('GET', '/api/part_lots/2', 200, {..._lotJson(2, 'B', 'Diode')});
+
+    final store = MemorySessionStore()
+      ..session = Session(
+        profile: ServerProfile(id: 'x', baseUrl: base, userName: 'admin'),
+        credentials: const ApiTokenCredentials('tcp_test'),
+      );
+    final container = ProviderContainer(
+      overrides: [
+        sessionStoreProvider.overrideWithValue(store),
+        apiCacheFactoryProvider.overrideWithValue((_) => MemoryApiCache()),
+        authenticatedDioProvider.overrideWithValue(
+          createDio(baseUrl: base, adapter: http),
+        ),
+        inventoryStoreProvider.overrideWithValue(MemoryInventoryStore()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const PartPocketApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    container.read(appRouterProvider).go('/inventory');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('inventory.scan')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('scan.manual')), 'L0002');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    // Zähl-Dialog für den gescannten Bestand
+    expect(find.text('Laut Part-DB: 5'), findsOneWidget);
+    expect(find.byKey(const Key('count.submit')), findsOneWidget);
+    expect(find.text('Werkstatt → B'), findsWidgets);
+  });
 }

@@ -789,4 +789,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreActions => 'More actions';
+
+  @override
+  String get inventoryScan => 'Scan label';
+
+  @override
+  String inventoryScanLocation(String location) {
+    return 'Showing only $location';
+  }
+
+  @override
+  String get inventoryScanNoLots => 'This part has no stock lots.';
+
+  @override
+  String get inventoryChooseLot => 'Which lot do you want to count?';
 }

@@ -7,7 +7,10 @@ import '../../../core/ui/failure_messages.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../parts/application/parts_providers.dart';
 import '../../parts/presentation/entity_picker_sheet.dart';
+import '../../scanner/data/barcode_resolver.dart';
+import '../../scanner/presentation/scan_screen.dart';
 import '../application/inventory_controller.dart';
+import '../data/inventory_repository.dart';
 import 'count_sheet.dart';
 
 class InventoryScreen extends ConsumerWidget {
@@ -21,6 +24,70 @@ class InventoryScreen extends ConsumerWidget {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l.countSaved)));
+    }
+  }
+
+  /// Lagerort-Etikett → Liste auf diesen Lagerort einschränken;
+  /// Bauteil-/Bestands-Etikett → direkt zählen.
+  Future<void> _scan(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final dest = await scanForDestination(context, title: l.inventoryScan);
+    if (dest == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    switch (dest) {
+      case OpenStorageLocation(:final location):
+        ref.read(inventoryProvider.notifier).setLocation(location);
+        messenger.showSnackBar(
+          SnackBar(content: Text(l.inventoryScanLocation(location.fullPath))),
+        );
+      case OpenPart(:final partId, :final highlightLotId):
+        final lots = ref
+            .read(inventoryProvider)
+            .lots
+            .where(
+              (x) => highlightLotId != null
+                  ? x.id == highlightLotId
+                  : x.part?.id == partId,
+            )
+            .toList();
+        if (lots.isEmpty) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(l.inventoryScanNoLots)),
+          );
+          return;
+        }
+        final lot = lots.length == 1
+            ? lots.single
+            : await showModalBottomSheet<PartLot>(
+                context: context,
+                showDragHandle: true,
+                builder: (context) => SafeArea(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                        child: Text(
+                          l.inventoryChooseLot,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                      for (final x in sortForFullInventory(lots))
+                        ListTile(
+                          title: Text(
+                            x.storageLocation?.fullPath ?? l.noStorageLocation,
+                          ),
+                          subtitle: x.description.isEmpty
+                              ? null
+                              : Text(x.description),
+                          trailing: Text(formatLotAmount(context, x.amount)),
+                          onTap: () => Navigator.pop(context, x),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+        if (lot != null && context.mounted) await _count(context, lot);
     }
   }
 
@@ -82,6 +149,12 @@ class InventoryScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(s.fullMode ? l.inventoryFullTitle : l.navInventory),
         actions: [
+          IconButton(
+            key: const Key('inventory.scan'),
+            tooltip: l.inventoryScan,
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: s.lots.isEmpty ? null : () => _scan(context, ref),
+          ),
           if (s.fullMode)
             TextButton(
               key: const Key('inventory.finish'),

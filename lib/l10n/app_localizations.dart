@@ -1423,6 +1423,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Weitere Aktionen'**
   String get moreActions;
+
+  /// No description provided for @inventoryScan.
+  ///
+  /// In de, this message translates to:
+  /// **'Etikett scannen'**
+  String get inventoryScan;
+
+  /// No description provided for @inventoryScanLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur noch Lagerort {location}'**
+  String inventoryScanLocation(String location);
+
+  /// No description provided for @inventoryScanNoLots.
+  ///
+  /// In de, this message translates to:
+  /// **'Für dieses Bauteil gibt es keinen Bestand.'**
+  String get inventoryScanNoLots;
+
+  /// No description provided for @inventoryChooseLot.
+  ///
+  /// In de, this message translates to:
+  /// **'Welchen Bestand zählen?'**
+  String get inventoryChooseLot;
 }
 
 class _AppLocalizationsDelegate
