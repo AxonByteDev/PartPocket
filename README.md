@@ -40,6 +40,27 @@ Bestandsänderung und Etiketten-Scan funktionieren.
   den Fortschritt. Jede Zählung („Stimmt“ oder „Korrigieren“) setzt in Part-DB
   die Menge und das Datum „Zuletzt gezählt“, so wie die Inventur-Funktion von
   Part-DB selbst. Ein Lagerort-Filter berücksichtigt auch die Unterorte.
+  Per **Scan** grenzt ein Lagerort-Etikett die Liste ein; ein Bestands- oder
+  Bauteil-Etikett öffnet direkt das Zählen.
+- **Einkaufsliste** (Warenkorb in der Bauteilsuche): Bauteile unter
+  Mindestbestand und Bestände mit „Nachfüllen“, jeweils mit Fehlmenge,
+  Lieferant, Bestellnummer und Shop-Link. Die Liste lässt sich als Text
+  teilen. Im Projekt kann man die Fehlteile für die gewählte Bau-Anzahl
+  teilen.
+- **Umlagern:** Ein ganzer Bestand oder eine Teilmenge kommt an einen anderen
+  Lagerort. Gibt es dort schon einen Bestand des Bauteils, wird er
+  zusammengeführt.
+- **Neu anlegen:** Bauteile (mit Kategorie, Lagerort, Anfangsbestand,
+  Mindestbestand) und weitere Bestände. Fotos von der Kamera oder aus der
+  Mediathek werden als Bild-Anhang hochgeladen und zum Vorschaubild.
+- **Etiketten:** Für Bauteil, Bestand oder Lagerort über ein Etikettenprofil
+  von Part-DB als PDF. Das PDF lässt sich dann drucken (AirPrint), speichern
+  oder teilen.
+- **Mehrere Server:** Im Konto-Tab lassen sich Server hinzufügen, wechseln und
+  entfernen.
+- **Offline:** Zuletzt geladene Daten (Suchen, Details, Projekte, Inventur)
+  bleiben ohne Verbindung lesbar. Eine Leiste zeigt den Stand. Änderungen
+  brauchen eine Verbindung.
 - Nur HTTPS, Material 3, Hell-/Dunkelmodus, Deutsch und Englisch
 
 ### Einschränkungen (Part-DB-API 2.15)
@@ -51,8 +72,13 @@ Bestandsänderung und Etiketten-Scan funktionieren.
   Änderung neu ein.
 - Dafür braucht es Schreibrechte: einen API-Token mindestens mit Stufe „Edit“
   bzw. beim OAuth-Login den Scope „edit“.
-- Neue Bestände (Lots) und neue Bauteile legt man vorerst in der
-  Weboberfläche an.
+- Umlagern einer Teilmenge legt zuerst den Ziel-Bestand an bzw. erhöht ihn
+  und verringert danach die Quelle. Schlägt der zweite Schritt fehl (z. B.
+  Verbindung weg), stimmt die Menge erst nach einer Korrektur wieder.
+- Etiketten erzeugt `POST /api/labels/generate`. Part-DB 2.15 liefert das PDF
+  nur mit `Accept: application/json` (mit `application/pdf` kommt HTTP 406).
+- Hersteller, Footprint, Parameter und Bestellinformationen neuer Bauteile
+  pflegt man weiterhin in der Weboberfläche.
 - Private Anhänge sind nur mit Browser-Sitzung abrufbar und werden daher nur
   aufgelistet.
 
