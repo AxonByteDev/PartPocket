@@ -20,14 +20,15 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "dev.axonbyte.partpocket"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        minSdk = 24 // flutter_appauth / flutter_secure_storage
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // OAuth-Redirect dev.axonbyte.partpocket:/oauth/callback (flutter_appauth)
+        manifestPlaceholders += mapOf("appAuthRedirectScheme" to "dev.axonbyte.partpocket")
     }
 
     buildTypes {
