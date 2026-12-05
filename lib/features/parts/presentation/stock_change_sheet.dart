@@ -19,12 +19,20 @@ Future<PartLot?> showStockChangeSheet(
   required Part part,
   required PartLot lot,
   required StockChangeMode mode,
+  double? initialAmount,
+  String? initialComment,
 }) => showModalBottomSheet<PartLot>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => _StockChangeSheet(part: part, lot: lot, mode: mode),
+  builder: (_) => _StockChangeSheet(
+    part: part,
+    lot: lot,
+    mode: mode,
+    initialAmount: initialAmount,
+    initialComment: initialComment,
+  ),
 );
 
 class _StockChangeSheet extends ConsumerStatefulWidget {
@@ -32,19 +40,28 @@ class _StockChangeSheet extends ConsumerStatefulWidget {
     required this.part,
     required this.lot,
     required this.mode,
+    this.initialAmount,
+    this.initialComment,
   });
 
   final Part part;
   final PartLot lot;
   final StockChangeMode mode;
+  final double? initialAmount;
+  final String? initialComment;
 
   @override
   ConsumerState<_StockChangeSheet> createState() => _StockChangeSheetState();
 }
 
 class _StockChangeSheetState extends ConsumerState<_StockChangeSheet> {
-  final _amount = TextEditingController(text: '1');
-  final _comment = TextEditingController();
+  late final _amount = TextEditingController(
+    text: _formatInitial(widget.initialAmount ?? 1),
+  );
+  late final _comment = TextEditingController(text: widget.initialComment);
+
+  static String _formatInitial(double v) =>
+      v == v.roundToDouble() ? v.round().toString() : v.toString();
   bool _busy = false;
   Object? _error;
 

@@ -29,6 +29,11 @@ Bestandsänderung und Etiketten-Scan funktionieren.
 - **Etiketten scannen** (QR-Code, Code39/93/128, DataMatrix, EAN): Part-DB-
   Etiketten für Bauteile, Bestände und Lagerorte, außerdem Benutzer-Barcodes
   von Beständen und IPNs. Codes lassen sich auch von Hand eingeben.
+- **Projekte bauen:** Projektliste mit Bild und Status, Stückliste als
+  Pickliste nach Lagerort sortiert. Bei eingestellter Bau-Anzahl zeigt jede
+  Position Bedarf, Vorrat und Lagerort. Fehlt Bestand, ist sie rot markiert.
+  Antippen entnimmt direkt (Menge und Kommentar „Projekt: … (N×)“ sind
+  vorbelegt) und hakt die Position ab. Die Häkchen gelten nur in der App.
 - **Inventur:** Als *Stichprobe* stehen die Bestände oben, die noch nie oder
   am längsten nicht gezählt wurden. Bei der *Vollinventur* zählt man Lagerort
   für Lagerort. Gezählte Bestände verschwinden aus der Liste, ein Balken zeigt

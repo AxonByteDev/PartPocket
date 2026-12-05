@@ -605,4 +605,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countDefaultComment => 'Inventory';
+
+  @override
+  String get navProjects => 'Projects';
+
+  @override
+  String get projectsEmpty => 'No projects yet.';
+
+  @override
+  String get projectStatusDraft => 'Draft';
+
+  @override
+  String get projectStatusPlanning => 'Planning';
+
+  @override
+  String get projectStatusInProduction => 'In production';
+
+  @override
+  String get projectStatusFinished => 'Finished';
+
+  @override
+  String get projectStatusArchived => 'Archived';
+
+  @override
+  String get projectBuildCount => 'Build quantity';
+
+  @override
+  String projectBomTitle(int count) {
+    return 'Bill of materials · $count items';
+  }
+
+  @override
+  String projectPickedProgress(int picked, int total) {
+    return '$picked of $total picked';
+  }
+
+  @override
+  String projectMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items are short',
+      one: '1 item is short',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectAllAvailable => 'Everything in stock';
+
+  @override
+  String get projectResetPicked => 'Clear checkmarks';
+
+  @override
+  String get projectBomEmpty => 'The bill of materials is empty.';
+
+  @override
+  String bomNeeded(String amount) {
+    return 'Need $amount';
+  }
+
+  @override
+  String bomAvailable(String amount) {
+    return 'Stock $amount';
+  }
+
+  @override
+  String get bomNoPart => 'No part linked in Part-DB';
+
+  @override
+  String get bomNoStock => 'Out of stock';
+
+  @override
+  String get pickChooseLot => 'Withdraw from which lot?';
+
+  @override
+  String get pickMarkOnly => 'Just check off';
+
+  @override
+  String pickComment(String project, int count) {
+    return 'Project: $project ($count×)';
+  }
+
+  @override
+  String get openPart => 'Open part';
 }

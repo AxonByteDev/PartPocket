@@ -4,6 +4,7 @@ import 'api_failure.dart';
 import 'error_mapper.dart';
 import 'models/part.dart';
 import 'models/partdb_info.dart';
+import 'models/project.dart';
 import 'parts_query.dart';
 
 /// Fassade für alle authentifizierten Part-DB-API-Aufrufe.
@@ -134,6 +135,23 @@ class PartDbApi {
     {'user_barcode': code, 'itemsPerPage': 5},
   ).then((l) => l.map(PartLot.fromJson).whereType<PartLot>().toList());
 
+  // ------------------------------------------------------------ Projekte
+
+  /// `GET /api/projects` – alle Projekte, nach Name sortiert.
+  Future<List<Project>> getAllProjects() =>
+      _getAllPages('api/projects', {'order[name]': 'asc'}, Project.fromJson);
+
+  Future<Project> getProject(int id) async {
+    final p = Project.fromJson(await _getJson('api/projects/$id'));
+    if (p == null) throw const UnknownFailure('invalid project');
+    return p;
+  }
+
+  /// `GET /api/projects/{id}/bom` – Stückliste. Das Bauteil ist darin nur
+  /// als Referenz (Name, ID) enthalten.
+  Future<List<BomEntry>> getProjectBom(int projectId) =>
+      _getAllPages('api/projects/$projectId/bom', const {}, BomEntry.fromJson);
+
   // ----------------------------------------------------- Struktur-Daten
 
   Future<List<EntityRef>> getAllCategories() => _getAllRefs('api/categories');
@@ -164,6 +182,25 @@ class PartDbApi {
   Uri webUrlForPart(int id) => baseUrl.resolve('part/$id');
 
   // ------------------------------------------------------------ Helfer
+
+  Future<List<T>> _getAllPages<T>(
+    String path,
+    Map<String, dynamic> query,
+    T? Function(Object?) parse,
+  ) async {
+    const pageSize = 200;
+    final result = <T>[];
+    for (var page = 1; page < 50; page++) {
+      final items = await _getList(path, {
+        ...query,
+        'page': page,
+        'itemsPerPage': pageSize,
+      });
+      result.addAll(items.map(parse).whereType<T>());
+      if (items.length < pageSize) break;
+    }
+    return result;
+  }
 
   Future<List<EntityRef>> _getAllRefs(String path) async {
     const pageSize = 500;

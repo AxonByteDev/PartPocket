@@ -9,6 +9,8 @@ import '../../features/auth/presentation/token_scan_screen.dart';
 import '../../features/inventory/presentation/inventory_screen.dart';
 import '../../features/parts/presentation/part_detail_screen.dart';
 import '../../features/parts/presentation/parts_search_screen.dart';
+import '../../features/projects/presentation/project_build_screen.dart';
+import '../../features/projects/presentation/projects_screen.dart';
 import '../../features/scanner/presentation/scan_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/session_controller.dart';
@@ -92,6 +94,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           // Eigene Route (nicht IndexedStack), damit die Kamera nur läuft,
           // solange der Scan-Tab sichtbar ist.
+          GoRoute(
+            path: '/projects',
+            builder: (_, _) => const ProjectsScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => ProjectBuildScreen(
+                  projectId: int.parse(state.pathParameters['id']!),
+                ),
+              ),
+            ],
+          ),
           GoRoute(path: '/scan', builder: (_, _) => const ScanScreen()),
           GoRoute(
             path: '/inventory',
@@ -110,7 +124,13 @@ class _MainShell extends StatelessWidget {
   final String location;
   final Widget child;
 
-  static const _tabs = ['/parts', '/scan', '/inventory', '/account'];
+  static const _tabs = [
+    '/parts',
+    '/projects',
+    '/scan',
+    '/inventory',
+    '/account',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +147,11 @@ class _MainShell extends StatelessWidget {
           NavigationDestination(
             icon: const Icon(Icons.search),
             label: l.navParts,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.developer_board_outlined),
+            selectedIcon: const Icon(Icons.developer_board),
+            label: l.navProjects,
           ),
           NavigationDestination(
             icon: const Icon(Icons.qr_code_scanner),

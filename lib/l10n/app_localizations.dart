@@ -1135,6 +1135,138 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Inventur'**
   String get countDefaultComment;
+
+  /// No description provided for @navProjects.
+  ///
+  /// In de, this message translates to:
+  /// **'Projekte'**
+  String get navProjects;
+
+  /// No description provided for @projectsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Projekte vorhanden.'**
+  String get projectsEmpty;
+
+  /// No description provided for @projectStatusDraft.
+  ///
+  /// In de, this message translates to:
+  /// **'Entwurf'**
+  String get projectStatusDraft;
+
+  /// No description provided for @projectStatusPlanning.
+  ///
+  /// In de, this message translates to:
+  /// **'In Planung'**
+  String get projectStatusPlanning;
+
+  /// No description provided for @projectStatusInProduction.
+  ///
+  /// In de, this message translates to:
+  /// **'In Produktion'**
+  String get projectStatusInProduction;
+
+  /// No description provided for @projectStatusFinished.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgeschlossen'**
+  String get projectStatusFinished;
+
+  /// No description provided for @projectStatusArchived.
+  ///
+  /// In de, this message translates to:
+  /// **'Archiviert'**
+  String get projectStatusArchived;
+
+  /// No description provided for @projectBuildCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzahl bauen'**
+  String get projectBuildCount;
+
+  /// No description provided for @projectBomTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Stückliste · {count} Positionen'**
+  String projectBomTitle(int count);
+
+  /// No description provided for @projectPickedProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'{picked} von {total} gepickt'**
+  String projectPickedProgress(int picked, int total);
+
+  /// No description provided for @projectMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Position hat zu wenig Bestand} other{{count} Positionen haben zu wenig Bestand}}'**
+  String projectMissing(int count);
+
+  /// No description provided for @projectAllAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles auf Lager'**
+  String get projectAllAvailable;
+
+  /// No description provided for @projectResetPicked.
+  ///
+  /// In de, this message translates to:
+  /// **'Häkchen zurücksetzen'**
+  String get projectResetPicked;
+
+  /// No description provided for @projectBomEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Stückliste ist leer.'**
+  String get projectBomEmpty;
+
+  /// No description provided for @bomNeeded.
+  ///
+  /// In de, this message translates to:
+  /// **'Benötigt {amount}'**
+  String bomNeeded(String amount);
+
+  /// No description provided for @bomAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorrat {amount}'**
+  String bomAvailable(String amount);
+
+  /// No description provided for @bomNoPart.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Bauteil in Part-DB verknüpft'**
+  String get bomNoPart;
+
+  /// No description provided for @bomNoStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Bestand'**
+  String get bomNoStock;
+
+  /// No description provided for @pickChooseLot.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus welchem Bestand entnehmen?'**
+  String get pickChooseLot;
+
+  /// No description provided for @pickMarkOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur abhaken'**
+  String get pickMarkOnly;
+
+  /// No description provided for @pickComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Projekt: {project} ({count}×)'**
+  String pickComment(String project, int count);
+
+  /// No description provided for @openPart.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil öffnen'**
+  String get openPart;
 }
 
 class _AppLocalizationsDelegate

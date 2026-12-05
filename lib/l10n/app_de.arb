@@ -364,5 +364,75 @@
   "countSaved": "Zählung gespeichert",
   "countInvalid": "Bitte eine gültige Menge (0 oder mehr) eingeben.",
   "countOpenPart": "Bauteil öffnen",
-  "countDefaultComment": "Inventur"
+  "countDefaultComment": "Inventur",
+  "navProjects": "Projekte",
+  "projectsEmpty": "Keine Projekte vorhanden.",
+  "projectStatusDraft": "Entwurf",
+  "projectStatusPlanning": "In Planung",
+  "projectStatusInProduction": "In Produktion",
+  "projectStatusFinished": "Abgeschlossen",
+  "projectStatusArchived": "Archiviert",
+  "projectBuildCount": "Anzahl bauen",
+  "projectBomTitle": "Stückliste · {count} Positionen",
+  "@projectBomTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectPickedProgress": "{picked} von {total} gepickt",
+  "@projectPickedProgress": {
+    "placeholders": {
+      "picked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "projectMissing": "{count, plural, =1{1 Position hat zu wenig Bestand} other{{count} Positionen haben zu wenig Bestand}}",
+  "@projectMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "projectAllAvailable": "Alles auf Lager",
+  "projectResetPicked": "Häkchen zurücksetzen",
+  "projectBomEmpty": "Die Stückliste ist leer.",
+  "bomNeeded": "Benötigt {amount}",
+  "@bomNeeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bomAvailable": "Vorrat {amount}",
+  "@bomAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bomNoPart": "Kein Bauteil in Part-DB verknüpft",
+  "bomNoStock": "Kein Bestand",
+  "pickChooseLot": "Aus welchem Bestand entnehmen?",
+  "pickMarkOnly": "Nur abhaken",
+  "pickComment": "Projekt: {project} ({count}×)",
+  "@pickComment": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openPart": "Bauteil öffnen"
 }

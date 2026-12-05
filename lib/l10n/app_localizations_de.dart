@@ -607,4 +607,88 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get countDefaultComment => 'Inventur';
+
+  @override
+  String get navProjects => 'Projekte';
+
+  @override
+  String get projectsEmpty => 'Keine Projekte vorhanden.';
+
+  @override
+  String get projectStatusDraft => 'Entwurf';
+
+  @override
+  String get projectStatusPlanning => 'In Planung';
+
+  @override
+  String get projectStatusInProduction => 'In Produktion';
+
+  @override
+  String get projectStatusFinished => 'Abgeschlossen';
+
+  @override
+  String get projectStatusArchived => 'Archiviert';
+
+  @override
+  String get projectBuildCount => 'Anzahl bauen';
+
+  @override
+  String projectBomTitle(int count) {
+    return 'Stückliste · $count Positionen';
+  }
+
+  @override
+  String projectPickedProgress(int picked, int total) {
+    return '$picked von $total gepickt';
+  }
+
+  @override
+  String projectMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Positionen haben zu wenig Bestand',
+      one: '1 Position hat zu wenig Bestand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get projectAllAvailable => 'Alles auf Lager';
+
+  @override
+  String get projectResetPicked => 'Häkchen zurücksetzen';
+
+  @override
+  String get projectBomEmpty => 'Die Stückliste ist leer.';
+
+  @override
+  String bomNeeded(String amount) {
+    return 'Benötigt $amount';
+  }
+
+  @override
+  String bomAvailable(String amount) {
+    return 'Vorrat $amount';
+  }
+
+  @override
+  String get bomNoPart => 'Kein Bauteil in Part-DB verknüpft';
+
+  @override
+  String get bomNoStock => 'Kein Bestand';
+
+  @override
+  String get pickChooseLot => 'Aus welchem Bestand entnehmen?';
+
+  @override
+  String get pickMarkOnly => 'Nur abhaken';
+
+  @override
+  String pickComment(String project, int count) {
+    return 'Projekt: $project ($count×)';
+  }
+
+  @override
+  String get openPart => 'Bauteil öffnen';
 }
