@@ -806,4 +806,99 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inventoryChooseLot => 'Welchen Bestand zählen?';
+
+  @override
+  String get newPart => 'Neues Bauteil';
+
+  @override
+  String get newPartName => 'Name';
+
+  @override
+  String get newPartDescription => 'Beschreibung (optional)';
+
+  @override
+  String get newPartCategory => 'Kategorie';
+
+  @override
+  String get newPartChooseCategory => 'Kategorie wählen …';
+
+  @override
+  String get newPartMpn => 'Herstellernummer (optional)';
+
+  @override
+  String get newPartLocation => 'Lagerort (optional)';
+
+  @override
+  String get newPartChooseLocation => 'Lagerort wählen …';
+
+  @override
+  String get newPartAmount => 'Anfangsbestand';
+
+  @override
+  String get newPartMinAmount => 'Mindestbestand (optional)';
+
+  @override
+  String get newPartSave => 'Anlegen';
+
+  @override
+  String get newPartCreated => 'Bauteil angelegt';
+
+  @override
+  String newPartPartial(String problem) {
+    return 'Bauteil angelegt, aber: $problem';
+  }
+
+  @override
+  String get newPartLotFailed => 'Bestand konnte nicht angelegt werden';
+
+  @override
+  String get errorNameRequired => 'Bitte einen Namen eingeben.';
+
+  @override
+  String get errorCategoryRequired => 'Bitte eine Kategorie wählen.';
+
+  @override
+  String get photoAdd => 'Foto hinzufügen';
+
+  @override
+  String get photoChange => 'Anderes Foto';
+
+  @override
+  String get photoRemove => 'Foto entfernen';
+
+  @override
+  String get photoCamera => 'Kamera';
+
+  @override
+  String get photoGallery => 'Fotomediathek';
+
+  @override
+  String get photoUnavailable =>
+      'Kamera bzw. Fotos sind nicht verfügbar. Bitte den Zugriff in den Einstellungen erlauben.';
+
+  @override
+  String get photoUploaded => 'Foto hochgeladen';
+
+  @override
+  String get photoUploadFailed => 'Foto konnte nicht hochgeladen werden';
+
+  @override
+  String get errorNoPhotoType =>
+      'In Part-DB gibt es keinen Anhangstyp für Bilder. Bitte unter Anhangstypen einen anlegen (Dateitypen image/*).';
+
+  @override
+  String get newLot => 'Neuer Bestand';
+
+  @override
+  String get newLotDescription => 'Beschreibung (optional)';
+
+  @override
+  String get newLotSave => 'Bestand anlegen';
+
+  @override
+  String get newLotCreated => 'Bestand angelegt';
+
+  @override
+  String get errorCreateForbidden =>
+      'Keine Berechtigung zum Anlegen. API-Token brauchen mindestens die Stufe „Edit“; bei der Anmeldung über Part-DB „edit“ zustimmen.';
 }

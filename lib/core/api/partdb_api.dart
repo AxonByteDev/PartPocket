@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import 'api_cache.dart';
 import 'api_failure.dart';
 import 'error_mapper.dart';
+import 'models/attachment_type.dart';
 import 'models/part.dart';
 import 'models/partdb_info.dart';
 import 'models/project.dart';
@@ -100,6 +103,58 @@ class PartDbApi {
       throw mapDioException(e);
     }
   }
+
+  /// Legt ein Bauteil an (`POST /api/parts`). Kategorie ist Pflicht.
+  Future<Part> createPart({
+    required String name,
+    required int categoryId,
+    String description = '',
+    String manufacturerProductNumber = '',
+    double? minAmount,
+    String? comment,
+  }) => _write(
+    'POST',
+    'api/parts',
+    {
+      'name': name,
+      'category': categoryIri(categoryId),
+      if (description.isNotEmpty) 'description': description,
+      if (manufacturerProductNumber.isNotEmpty)
+        'manufacturer_product_number': manufacturerProductNumber,
+      if (minAmount != null && minAmount > 0) 'minamount': minAmount,
+    },
+    comment: comment,
+    parse: Part.fromJson,
+  );
+
+  /// Alle Anhangstypen (inkl. erlaubter Dateitypen).
+  Future<List<AttachmentTypeRef>> getAttachmentTypes() =>
+      _getAllPages('api/attachment_types', {
+        'properties[]': ['id', 'name', 'filetype_filter'],
+      }, AttachmentTypeRef.fromJson);
+
+  /// Lädt eine Datei als Anhang eines Bauteils hoch (`POST /api/attachments`
+  /// mit `upload.data` als Base64-Data-URI, siehe Part-DB-Doku "Uploading
+  /// files to attachments"). Mit [becomePreview] wird ein Foto zum
+  /// Vorschaubild, falls das Bauteil noch keins hat.
+  Future<void> uploadPartAttachment({
+    required int partId,
+    required int attachmentTypeId,
+    required String name,
+    required List<int> bytes,
+    required String filename,
+    required String mimeType,
+    bool becomePreview = true,
+  }) => _write('POST', 'api/attachments', {
+    'name': name,
+    'attachment_type': attachmentTypeIri(attachmentTypeId),
+    'element': partIri(partId),
+    'upload': {
+      'data': 'data:$mimeType;base64,${base64Encode(bytes)}',
+      'filename': filename,
+      'becomePreviewIfEmpty': becomePreview,
+    },
+  }, parse: (_) {});
 
   /// Verschiebt einen ganzen Bestand an einen anderen Lagerort.
   /// Beziehungen werden in Part-DB als IRI übergeben.

@@ -803,4 +803,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryChooseLot => 'Which lot do you want to count?';
+
+  @override
+  String get newPart => 'New part';
+
+  @override
+  String get newPartName => 'Name';
+
+  @override
+  String get newPartDescription => 'Description (optional)';
+
+  @override
+  String get newPartCategory => 'Category';
+
+  @override
+  String get newPartChooseCategory => 'Choose category …';
+
+  @override
+  String get newPartMpn => 'Manufacturer part number (optional)';
+
+  @override
+  String get newPartLocation => 'Storage location (optional)';
+
+  @override
+  String get newPartChooseLocation => 'Choose location …';
+
+  @override
+  String get newPartAmount => 'Initial stock';
+
+  @override
+  String get newPartMinAmount => 'Minimum stock (optional)';
+
+  @override
+  String get newPartSave => 'Create';
+
+  @override
+  String get newPartCreated => 'Part created';
+
+  @override
+  String newPartPartial(String problem) {
+    return 'Part created, but: $problem';
+  }
+
+  @override
+  String get newPartLotFailed => 'the stock lot could not be created';
+
+  @override
+  String get errorNameRequired => 'Please enter a name.';
+
+  @override
+  String get errorCategoryRequired => 'Please choose a category.';
+
+  @override
+  String get photoAdd => 'Add photo';
+
+  @override
+  String get photoChange => 'Change photo';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoCamera => 'Camera';
+
+  @override
+  String get photoGallery => 'Photo library';
+
+  @override
+  String get photoUnavailable =>
+      'Camera or photos are not available. Please allow access in Settings.';
+
+  @override
+  String get photoUploaded => 'Photo uploaded';
+
+  @override
+  String get photoUploadFailed => 'the photo could not be uploaded';
+
+  @override
+  String get errorNoPhotoType =>
+      'Part-DB has no attachment type for images. Please create one (file types image/*).';
+
+  @override
+  String get newLot => 'New stock lot';
+
+  @override
+  String get newLotDescription => 'Description (optional)';
+
+  @override
+  String get newLotSave => 'Create lot';
+
+  @override
+  String get newLotCreated => 'Lot created';
+
+  @override
+  String get errorCreateForbidden =>
+      'No permission to create. The API token needs at least the “Edit” level.';
 }

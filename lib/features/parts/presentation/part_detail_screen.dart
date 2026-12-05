@@ -13,6 +13,9 @@ import '../../../l10n/app_localizations.dart';
 import '../application/parts_providers.dart';
 import 'part_widgets.dart';
 import 'move_stock_sheet.dart';
+import 'new_lot_sheet.dart';
+import 'new_part_screen.dart';
+import 'photo_picker.dart';
 import 'stock_change_sheet.dart';
 
 /// Detailansicht: Bild, Status, Bestände, Parameter, Einkauf, Details,
@@ -29,6 +32,40 @@ class PartDetailScreen extends ConsumerWidget {
   /// Nach dem Scan eines Bestands-Etiketts hervorgehoben.
   final int? highlightLotId;
 
+  Future<void> _addPhoto(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final photo = await pickPhoto(context);
+    if (photo == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 12),
+            Text(l.photoAdd),
+          ],
+        ),
+        duration: const Duration(minutes: 1),
+      ),
+    );
+    try {
+      await ref.read(partCreationRepositoryProvider).uploadPhoto(partId, photo);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l.photoUploaded)));
+      final fresh = await ref.refresh(partDetailProvider(partId).future);
+      ref.read(partSearchProvider.notifier).updatePart(fresh);
+    } on Object catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(creationErrorText(l, e))));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -44,6 +81,22 @@ class PartDetailScreen extends ConsumerWidget {
               tooltip: l.openInPartDb,
               icon: const Icon(Icons.open_in_browser),
               onPressed: () => openExternal(context, api.webUrlForPart(partId)),
+            ),
+          if (async.value != null)
+            PopupMenuButton<VoidCallback>(
+              key: const Key('part.more'),
+              tooltip: l.moreActions,
+              onSelected: (action) => action(),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: () => _addPhoto(context, ref),
+                  child: ListTile(
+                    leading: const Icon(Icons.add_a_photo_outlined),
+                    title: Text(l.photoAdd),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
             ),
         ],
       ),
@@ -124,6 +177,16 @@ class _PartDetailBody extends ConsumerWidget {
     } on Object {
       // Fehler zeigt die Detailansicht selbst an.
     }
+  }
+
+  Future<void> _newLot(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final lot = await showNewLotSheet(context, part: part);
+    if (lot == null || !context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l.newLotCreated)));
+    await _refresh(ref);
   }
 
   Future<void> _move(BuildContext context, WidgetRef ref, PartLot lot) async {
@@ -341,6 +404,18 @@ class _PartDetailBody extends ConsumerWidget {
               ),
             ],
           ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('part.newLot'),
+              onPressed: () => _newLot(context, ref),
+              icon: const Icon(Icons.add_box_outlined),
+              label: Text(l.newLot),
+            ),
+          ),
+        ),
 
         // ---------------------------------------------------- Parameter
         if (part.parameters.isNotEmpty) ...[

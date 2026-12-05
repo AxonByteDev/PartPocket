@@ -553,5 +553,42 @@
     }
   },
   "inventoryScanNoLots": "Für dieses Bauteil gibt es keinen Bestand.",
-  "inventoryChooseLot": "Welchen Bestand zählen?"
+  "inventoryChooseLot": "Welchen Bestand zählen?",
+  "newPart": "Neues Bauteil",
+  "newPartName": "Name",
+  "newPartDescription": "Beschreibung (optional)",
+  "newPartCategory": "Kategorie",
+  "newPartChooseCategory": "Kategorie wählen …",
+  "newPartMpn": "Herstellernummer (optional)",
+  "newPartLocation": "Lagerort (optional)",
+  "newPartChooseLocation": "Lagerort wählen …",
+  "newPartAmount": "Anfangsbestand",
+  "newPartMinAmount": "Mindestbestand (optional)",
+  "newPartSave": "Anlegen",
+  "newPartCreated": "Bauteil angelegt",
+  "newPartPartial": "Bauteil angelegt, aber: {problem}",
+  "@newPartPartial": {
+    "placeholders": {
+      "problem": {
+        "type": "String"
+      }
+    }
+  },
+  "newPartLotFailed": "Bestand konnte nicht angelegt werden",
+  "errorNameRequired": "Bitte einen Namen eingeben.",
+  "errorCategoryRequired": "Bitte eine Kategorie wählen.",
+  "photoAdd": "Foto hinzufügen",
+  "photoChange": "Anderes Foto",
+  "photoRemove": "Foto entfernen",
+  "photoCamera": "Kamera",
+  "photoGallery": "Fotomediathek",
+  "photoUnavailable": "Kamera bzw. Fotos sind nicht verfügbar. Bitte den Zugriff in den Einstellungen erlauben.",
+  "photoUploaded": "Foto hochgeladen",
+  "photoUploadFailed": "Foto konnte nicht hochgeladen werden",
+  "errorNoPhotoType": "In Part-DB gibt es keinen Anhangstyp für Bilder. Bitte unter Anhangstypen einen anlegen (Dateitypen image/*).",
+  "newLot": "Neuer Bestand",
+  "newLotDescription": "Beschreibung (optional)",
+  "newLotSave": "Bestand anlegen",
+  "newLotCreated": "Bestand angelegt",
+  "errorCreateForbidden": "Keine Berechtigung zum Anlegen. API-Token brauchen mindestens die Stufe „Edit“; bei der Anmeldung über Part-DB „edit“ zustimmen."
 }

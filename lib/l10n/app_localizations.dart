@@ -1447,6 +1447,186 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Welchen Bestand zählen?'**
   String get inventoryChooseLot;
+
+  /// No description provided for @newPart.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Bauteil'**
+  String get newPart;
+
+  /// No description provided for @newPartName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get newPartName;
+
+  /// No description provided for @newPartDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung (optional)'**
+  String get newPartDescription;
+
+  /// No description provided for @newPartCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get newPartCategory;
+
+  /// No description provided for @newPartChooseCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie wählen …'**
+  String get newPartChooseCategory;
+
+  /// No description provided for @newPartMpn.
+  ///
+  /// In de, this message translates to:
+  /// **'Herstellernummer (optional)'**
+  String get newPartMpn;
+
+  /// No description provided for @newPartLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Lagerort (optional)'**
+  String get newPartLocation;
+
+  /// No description provided for @newPartChooseLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Lagerort wählen …'**
+  String get newPartChooseLocation;
+
+  /// No description provided for @newPartAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfangsbestand'**
+  String get newPartAmount;
+
+  /// No description provided for @newPartMinAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestbestand (optional)'**
+  String get newPartMinAmount;
+
+  /// No description provided for @newPartSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get newPartSave;
+
+  /// No description provided for @newPartCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil angelegt'**
+  String get newPartCreated;
+
+  /// No description provided for @newPartPartial.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil angelegt, aber: {problem}'**
+  String newPartPartial(String problem);
+
+  /// No description provided for @newPartLotFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand konnte nicht angelegt werden'**
+  String get newPartLotFailed;
+
+  /// No description provided for @errorNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben.'**
+  String get errorNameRequired;
+
+  /// No description provided for @errorCategoryRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Kategorie wählen.'**
+  String get errorCategoryRequired;
+
+  /// No description provided for @photoAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto hinzufügen'**
+  String get photoAdd;
+
+  /// No description provided for @photoChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderes Foto'**
+  String get photoChange;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto entfernen'**
+  String get photoRemove;
+
+  /// No description provided for @photoCamera.
+  ///
+  /// In de, this message translates to:
+  /// **'Kamera'**
+  String get photoCamera;
+
+  /// No description provided for @photoGallery.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotomediathek'**
+  String get photoGallery;
+
+  /// No description provided for @photoUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Kamera bzw. Fotos sind nicht verfügbar. Bitte den Zugriff in den Einstellungen erlauben.'**
+  String get photoUnavailable;
+
+  /// No description provided for @photoUploaded.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto hochgeladen'**
+  String get photoUploaded;
+
+  /// No description provided for @photoUploadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto konnte nicht hochgeladen werden'**
+  String get photoUploadFailed;
+
+  /// No description provided for @errorNoPhotoType.
+  ///
+  /// In de, this message translates to:
+  /// **'In Part-DB gibt es keinen Anhangstyp für Bilder. Bitte unter Anhangstypen einen anlegen (Dateitypen image/*).'**
+  String get errorNoPhotoType;
+
+  /// No description provided for @newLot.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Bestand'**
+  String get newLot;
+
+  /// No description provided for @newLotDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung (optional)'**
+  String get newLotDescription;
+
+  /// No description provided for @newLotSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand anlegen'**
+  String get newLotSave;
+
+  /// No description provided for @newLotCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand angelegt'**
+  String get newLotCreated;
+
+  /// No description provided for @errorCreateForbidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Berechtigung zum Anlegen. API-Token brauchen mindestens die Stufe „Edit“; bei der Anmeldung über Part-DB „edit“ zustimmen.'**
+  String get errorCreateForbidden;
 }
 
 class _AppLocalizationsDelegate

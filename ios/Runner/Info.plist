@@ -16,7 +16,9 @@
 		</dict>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>PartPocket nutzt die Kamera, um QR-Codes (API-Token) und Part-DB-Etiketten zu scannen.</string>
+	<string>PartPocket nutzt die Kamera, um QR-Codes (API-Token) und Part-DB-Etiketten zu scannen und Bauteile zu fotografieren.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PartPocket lädt ausgewählte Fotos als Bauteilbild zu Part-DB hoch.</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>de</string>
