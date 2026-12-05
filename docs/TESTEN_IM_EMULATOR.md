@@ -88,6 +88,18 @@ Gibt es nur ein Gerät, reicht `flutter run`.
 4. **QR-Code scannen geht im iOS-Simulator nicht**, er hat keine Kamera.
    Dafür den Android-Emulator nehmen.
 
+### Funktionen testen
+
+- **Suche:** Tab *Bauteile*, Suchbegriff eintippen (z. B. `esp`). Über
+  *Kategorie* und *Lagerort* filtern.
+- **Bestand ändern:** Ein Bauteil antippen, dann beim Bestand auf
+  *Entnehmen* oder *Hinzufügen* tippen. Achtung: Das ändert die echten Daten
+  auf deinem Server. Zum Testen danach wieder zurückbuchen.
+- **Etiketten:** Tab *Scannen*. Im Simulator den Code unten von Hand
+  eingeben, z. B. `P0226` (Bauteil 226), `L0221` (Bestand 221) oder `S0032`
+  (Lagerort 32). Die Nummern stehen in der Weboberfläche in der URL des
+  Bauteils bzw. Lagerorts.
+
 ### Nützliches
 
 - **Dunkelmodus:** ⇧⌘A im Simulator. Oder *Features → Toggle Appearance*.

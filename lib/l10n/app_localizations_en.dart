@@ -124,9 +124,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Point the camera at a QR code containing your API token.';
 
   @override
-  String get homeTitle => 'Overview';
-
-  @override
   String loggedInAs(String user) {
     return 'Signed in as $user';
   }
@@ -158,10 +155,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get logoutConfirmBody =>
       'The credentials will be deleted from this device. To also revoke access on the server, remove the app under “Connected apps” in your Part-DB user settings, or delete the API token.';
-
-  @override
-  String get comingSoon =>
-      'Part search, scanner and stock changes come in the next step.';
 
   @override
   String get sessionExpired =>
@@ -220,4 +213,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showDetails => 'Details';
+
+  @override
+  String get navParts => 'Parts';
+
+  @override
+  String get navScan => 'Scan';
+
+  @override
+  String get navAccount => 'Account';
+
+  @override
+  String get searchHint => 'Name, description, MPN, IPN';
+
+  @override
+  String get filterCategory => 'Category';
+
+  @override
+  String get filterLocation => 'Storage location';
+
+  @override
+  String get pickerSearchHint => 'Filter …';
+
+  @override
+  String get pickerEmpty => 'No entries';
+
+  @override
+  String get clearFilter => 'Remove filter';
+
+  @override
+  String get noPartsFound => 'No parts found.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String inStock(String amount) {
+    return 'In stock: $amount';
+  }
+
+  @override
+  String get amountUnknown => 'Amount unknown';
+
+  @override
+  String belowMinimum(String min) {
+    return 'Below minimum stock ($min)';
+  }
+
+  @override
+  String get sectionStock => 'Stock';
+
+  @override
+  String get sectionParameters => 'Parameters';
+
+  @override
+  String get sectionAttachments => 'Attachments';
+
+  @override
+  String get sectionDetails => 'Details';
+
+  @override
+  String get detailCategory => 'Category';
+
+  @override
+  String get detailManufacturer => 'Manufacturer';
+
+  @override
+  String get detailMpn => 'Manufacturer part number';
+
+  @override
+  String get detailIpn => 'IPN';
+
+  @override
+  String get detailFootprint => 'Footprint';
+
+  @override
+  String get detailTags => 'Tags';
+
+  @override
+  String get detailComment => 'Comment';
+
+  @override
+  String get openDatasheet => 'Open datasheet';
+
+  @override
+  String get noLots =>
+      'There is no stock entry for this part yet. For now, create new stock entries in the web interface.';
+
+  @override
+  String get noStorageLocation => 'No storage location';
+
+  @override
+  String get needsRefill => 'Needs refill';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String stockChangeTitleWithdraw(String location) {
+    return 'Withdraw – $location';
+  }
+
+  @override
+  String stockChangeTitleAdd(String location) {
+    return 'Add – $location';
+  }
+
+  @override
+  String stockCurrent(String amount) {
+    return 'Current: $amount';
+  }
+
+  @override
+  String get amountLabel => 'Amount';
+
+  @override
+  String get commentLabel => 'Comment (optional)';
+
+  @override
+  String stockChanged(String amount) {
+    return 'Stock updated: $amount';
+  }
+
+  @override
+  String get errorStockUnknown =>
+      'The amount of this stock entry is marked as “unknown” in Part-DB. Please correct it there first.';
+
+  @override
+  String errorStockInsufficient(String amount) {
+    return 'Not enough stock (available: $amount).';
+  }
+
+  @override
+  String get errorStockInvalid => 'Please enter a valid amount greater than 0.';
+
+  @override
+  String get errorStockInvalidInteger =>
+      'This part is counted in whole pieces.';
+
+  @override
+  String get errorStockForbidden =>
+      'No permission to change stock. API tokens need at least the “Edit” level; when signing in via Part-DB choose “edit” on the consent screen (sign out and in again if needed).';
+
+  @override
+  String get openAttachmentFailed => 'Could not open attachment.';
+
+  @override
+  String get privateAttachment => 'Only available in the web interface';
+
+  @override
+  String get scanHint =>
+      'Point the camera at a Part-DB label (QR code or barcode).';
+
+  @override
+  String get manualCodeLabel => 'Enter code manually';
+
+  @override
+  String get manualCodeHint => 'e.g. P0042, L0012 or S0003';
+
+  @override
+  String get lookUp => 'Look up';
+
+  @override
+  String get resolving => 'Looking up …';
+
+  @override
+  String unknownBarcode(String code) {
+    return 'Unknown code: $code';
+  }
+
+  @override
+  String get cameraUnavailable =>
+      'Camera not available. You can enter the code manually below.';
+
+  @override
+  String get torch => 'Torch';
 }

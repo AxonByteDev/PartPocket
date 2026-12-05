@@ -6,8 +6,8 @@ Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
 > PartPocket ist ein unabhängiges Projekt und kein offizielles Produkt des
 > Part-DB-Projekts.
 
-**Status:** frühe Entwicklung. Der Login (OAuth2 + API-Token) ist fertig;
-Bauteilsuche, Detailansicht, Bestandsänderung und Etiketten-Scan folgen.
+**Status:** frühe Entwicklung (MVP). Login, Bauteilsuche, Detailansicht,
+Bestandsänderung und Etiketten-Scan funktionieren.
 
 ## Funktionen
 
@@ -20,7 +20,30 @@ Bauteilsuche, Detailansicht, Bestandsänderung und Etiketten-Scan folgen.
   QR-Code scannen)
 - Tokens liegen ausschließlich im iOS-Schlüsselbund bzw. Android-Keystore;
   OAuth-Tokens werden automatisch erneuert
+- **Bauteilsuche** in Name, Beschreibung, Herstellernummer und IPN, mit Filter
+  nach Kategorie und Lagerort (inkl. Unterkategorien und Unter-Lagerorten)
+- **Detailansicht** mit Bild, Beschreibung, Beständen je Lagerort,
+  Parametern, Details und Anhängen (Datenblatt öffnen)
+- **Bestand ändern:** Entnehmen oder Hinzufügen mit optionalem Kommentar. Der
+  Kommentar erscheint im Änderungsprotokoll von Part-DB.
+- **Etiketten scannen** (QR-Code, Code39/93/128, DataMatrix, EAN): Part-DB-
+  Etiketten für Bauteile, Bestände und Lagerorte, außerdem Benutzer-Barcodes
+  von Beständen und IPNs. Codes lassen sich auch von Hand eingeben.
 - Nur HTTPS, Material 3, Hell-/Dunkelmodus, Deutsch und Englisch
+
+### Einschränkungen (Part-DB-API 2.15)
+
+- Bestandsänderungen laufen über `PATCH /api/part_lots/{id}` mit der neuen
+  Menge. Die Bestandsänderungen der Weboberfläche nutzt die REST-API nicht. Im
+  Protokoll stehen sie deshalb als normale Bearbeitung mit Kommentar. Damit
+  nichts überschrieben wird, liest die App den Bestand direkt vor der
+  Änderung neu ein.
+- Dafür braucht es Schreibrechte: einen API-Token mindestens mit Stufe „Edit“
+  bzw. beim OAuth-Login den Scope „edit“.
+- Neue Bestände (Lots) und neue Bauteile legt man vorerst in der
+  Weboberfläche an.
+- Private Anhänge sind nur mit Browser-Sitzung abrufbar und werden daher nur
+  aufgelistet.
 
 ## Voraussetzungen auf dem Server
 
@@ -119,10 +142,22 @@ lib/
     theme/ ui/ util/
   features/
     auth/       Server-Prüfung, OAuth (DCR + AppAuth), API-Token, Screens
-    home/       Übersicht (Benutzer/Server/Logout)
+    parts/      Suche, Detailansicht, Bestandsänderung
+    scanner/    Etiketten-Parser (wie Part-DB), Auflösung per API, Scan-Screen
+    account/    Benutzer/Server/Logout
   l10n/         app_de.arb (Vorlage), app_en.arb
 api_spec/       Kopie der OpenAPI-Spezifikation (Part-DB 2.15.0)
+test/fixtures/  echte (anonymisierte) API-Antworten für die Tests
 ```
+
+Die API-Modelle sind **von Hand geschrieben** und nicht aus der
+OpenAPI-Spezifikation generiert. Die Spezifikation von Part-DB 2.15 beschreibt
+eingebettete Objekte unvollständig: `Parameter-Read` enthält dort nur
+`name`/`id`, die echte Antwort liefert aber `formatted`, `value_typical` usw.
+Listen kommen bei `Accept: application/json` als nacktes Array. Die Parser
+sind deshalb tolerant und werden gegen echte Antworten getestet. Die Kopie
+der Spezifikation dient als Referenz, um Änderungen bei Part-DB-Updates zu
+erkennen.
 
 Alle Pfade und Feldnamen der Part-DB-API stehen nur in `lib/core/api/`.
 Ändert sich die Beta-API, muss man nur dort anpassen.

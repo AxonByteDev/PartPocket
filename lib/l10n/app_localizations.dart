@@ -302,12 +302,6 @@ abstract class AppLocalizations {
   /// **'Halte die Kamera auf einen QR-Code, der deinen API-Token enthält.'**
   String get scanTokenHint;
 
-  /// No description provided for @homeTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Übersicht'**
-  String get homeTitle;
-
   /// No description provided for @loggedInAs.
   ///
   /// In de, this message translates to:
@@ -367,12 +361,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Zugangsdaten werden von diesem Gerät gelöscht. Um den Zugriff auch auf dem Server zu widerrufen, entferne die App in deinen Part-DB-Benutzereinstellungen unter „Connected apps“ bzw. lösche den API-Token.'**
   String get logoutConfirmBody;
-
-  /// No description provided for @comingSoon.
-  ///
-  /// In de, this message translates to:
-  /// **'Bauteilsuche, Scanner und Bestandsänderungen folgen im nächsten Schritt.'**
-  String get comingSoon;
 
   /// No description provided for @sessionExpired.
   ///
@@ -469,6 +457,318 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Details'**
   String get showDetails;
+
+  /// No description provided for @navParts.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteile'**
+  String get navParts;
+
+  /// No description provided for @navScan.
+  ///
+  /// In de, this message translates to:
+  /// **'Scannen'**
+  String get navScan;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto'**
+  String get navAccount;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, Beschreibung, Herstellernr., IPN'**
+  String get searchHint;
+
+  /// No description provided for @filterCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get filterCategory;
+
+  /// No description provided for @filterLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Lagerort'**
+  String get filterLocation;
+
+  /// No description provided for @pickerSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Filtern …'**
+  String get pickerSearchHint;
+
+  /// No description provided for @pickerEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Einträge'**
+  String get pickerEmpty;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter entfernen'**
+  String get clearFilter;
+
+  /// No description provided for @noPartsFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Bauteile gefunden.'**
+  String get noPartsFound;
+
+  /// No description provided for @retry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get retry;
+
+  /// No description provided for @inStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand: {amount}'**
+  String inStock(String amount);
+
+  /// No description provided for @amountUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge unbekannt'**
+  String get amountUnknown;
+
+  /// No description provided for @belowMinimum.
+  ///
+  /// In de, this message translates to:
+  /// **'Unter Mindestbestand ({min})'**
+  String belowMinimum(String min);
+
+  /// No description provided for @sectionStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand'**
+  String get sectionStock;
+
+  /// No description provided for @sectionParameters.
+  ///
+  /// In de, this message translates to:
+  /// **'Parameter'**
+  String get sectionParameters;
+
+  /// No description provided for @sectionAttachments.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhänge'**
+  String get sectionAttachments;
+
+  /// No description provided for @sectionDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Details'**
+  String get sectionDetails;
+
+  /// No description provided for @detailCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie'**
+  String get detailCategory;
+
+  /// No description provided for @detailManufacturer.
+  ///
+  /// In de, this message translates to:
+  /// **'Hersteller'**
+  String get detailManufacturer;
+
+  /// No description provided for @detailMpn.
+  ///
+  /// In de, this message translates to:
+  /// **'Herstellernummer'**
+  String get detailMpn;
+
+  /// No description provided for @detailIpn.
+  ///
+  /// In de, this message translates to:
+  /// **'IPN'**
+  String get detailIpn;
+
+  /// No description provided for @detailFootprint.
+  ///
+  /// In de, this message translates to:
+  /// **'Footprint'**
+  String get detailFootprint;
+
+  /// No description provided for @detailTags.
+  ///
+  /// In de, this message translates to:
+  /// **'Tags'**
+  String get detailTags;
+
+  /// No description provided for @detailComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar'**
+  String get detailComment;
+
+  /// No description provided for @openDatasheet.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenblatt öffnen'**
+  String get openDatasheet;
+
+  /// No description provided for @noLots.
+  ///
+  /// In de, this message translates to:
+  /// **'Für dieses Bauteil ist noch kein Bestand angelegt. Neue Bestände legst du vorerst in der Weboberfläche an.'**
+  String get noLots;
+
+  /// No description provided for @noStorageLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Lagerort'**
+  String get noStorageLocation;
+
+  /// No description provided for @needsRefill.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachfüllen'**
+  String get needsRefill;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Entnehmen'**
+  String get withdraw;
+
+  /// No description provided for @add.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get add;
+
+  /// No description provided for @stockChangeTitleWithdraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Entnehmen – {location}'**
+  String stockChangeTitleWithdraw(String location);
+
+  /// No description provided for @stockChangeTitleAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen – {location}'**
+  String stockChangeTitleAdd(String location);
+
+  /// No description provided for @stockCurrent.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktuell: {amount}'**
+  String stockCurrent(String amount);
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge'**
+  String get amountLabel;
+
+  /// No description provided for @commentLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar (optional)'**
+  String get commentLabel;
+
+  /// No description provided for @stockChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand aktualisiert: {amount}'**
+  String stockChanged(String amount);
+
+  /// No description provided for @errorStockUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Menge dieses Bestands ist in Part-DB als „unbekannt“ markiert. Bitte dort zuerst korrigieren.'**
+  String get errorStockUnknown;
+
+  /// No description provided for @errorStockInsufficient.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht genug Bestand (verfügbar: {amount}).'**
+  String errorStockInsufficient(String amount);
+
+  /// No description provided for @errorStockInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine gültige Menge größer als 0 eingeben.'**
+  String get errorStockInvalid;
+
+  /// No description provided for @errorStockInvalidInteger.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Bauteil wird in ganzen Stück gezählt.'**
+  String get errorStockInvalidInteger;
+
+  /// No description provided for @errorStockForbidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Berechtigung zum Ändern des Bestands. API-Token brauchen mindestens die Stufe „Edit“; bei der Anmeldung über Part-DB beim Zustimmen „edit“ wählen (ggf. ab- und neu anmelden).'**
+  String get errorStockForbidden;
+
+  /// No description provided for @openAttachmentFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhang konnte nicht geöffnet werden.'**
+  String get openAttachmentFailed;
+
+  /// No description provided for @privateAttachment.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur in der Weboberfläche abrufbar'**
+  String get privateAttachment;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Halte die Kamera auf ein Part-DB-Etikett (QR-Code oder Barcode).'**
+  String get scanHint;
+
+  /// No description provided for @manualCodeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Code manuell eingeben'**
+  String get manualCodeLabel;
+
+  /// No description provided for @manualCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. P0042, L0012 oder S0003'**
+  String get manualCodeHint;
+
+  /// No description provided for @lookUp.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get lookUp;
+
+  /// No description provided for @resolving.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird gesucht …'**
+  String get resolving;
+
+  /// No description provided for @unknownBarcode.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekannter Code: {code}'**
+  String unknownBarcode(String code);
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Kamera nicht verfügbar. Du kannst den Code unten manuell eingeben.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @torch.
+  ///
+  /// In de, this message translates to:
+  /// **'Taschenlampe'**
+  String get torch;
 }
 
 class _AppLocalizationsDelegate

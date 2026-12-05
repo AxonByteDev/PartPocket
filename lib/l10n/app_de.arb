@@ -2,17 +2,21 @@
   "@@locale": "de",
   "appTitle": "PartPocket",
   "appSubtitle": "Companion für Part-DB",
-
   "onboardingHeadline": "Mit deiner Part-DB verbinden",
   "onboardingIntro": "Gib die Adresse deiner selbstgehosteten Part-DB-Instanz ein.",
   "serverFieldLabel": "Server-Adresse",
   "serverFieldHint": "parts.example.com",
   "connectButton": "Verbinden",
   "checkingServer": "Verbindung wird geprüft …",
-
   "loginHeadline": "Anmelden",
   "serverVersion": "Part-DB {version}",
-  "@serverVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@serverVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "changeServer": "Anderer Server",
   "oauthLoginButton": "Mit Part-DB anmelden",
   "oauthLoginExplanation": "Du meldest dich auf der Loginseite deiner Part-DB an (inkl. 2FA). Die App sieht dein Passwort nie.",
@@ -21,15 +25,19 @@
   "oauthNotAvailable": "Auf diesem Server ist die Anmeldung per OAuth nicht aktiviert. Du kannst dich mit einem API-Token anmelden.",
   "oauthMisconfigured": "Der Server meldet unsichere OAuth-Adressen. Anmeldung per OAuth nicht möglich – bitte API-Token verwenden.",
   "httpsUpgradeWarning": "Hinweis für Admins: Der Server meldet seine OAuth-Adressen mit http:// statt https://. Die App verwendet automatisch https://. Ursache ist meist ein Reverse-Proxy – in Part-DB TRUSTED_PROXIES setzen.",
-
   "clientIdTitle": "Client-ID erforderlich",
   "clientIdExplanation": "Dieser Server erlaubt keine automatische App-Registrierung. Ein Admin muss in Part-DB unter /tools/oauth_clients einen öffentlichen Client anlegen und dir dessen Client-ID geben.",
   "clientIdRedirect": "Redirect-URI: {uri}",
-  "@clientIdRedirect": {"placeholders": {"uri": {"type": "String"}}},
+  "@clientIdRedirect": {
+    "placeholders": {
+      "uri": {
+        "type": "String"
+      }
+    }
+  },
   "clientIdFieldLabel": "Client-ID",
   "continueButton": "Weiter",
   "cancelButton": "Abbrechen",
-
   "apiTokenHeadline": "Mit API-Token anmelden",
   "apiTokenFieldLabel": "API-Token",
   "apiTokenFieldHint": "tcp_…",
@@ -40,10 +48,14 @@
   "signInButton": "Anmelden",
   "scanTokenTitle": "Token-QR-Code scannen",
   "scanTokenHint": "Halte die Kamera auf einen QR-Code, der deinen API-Token enthält.",
-
-  "homeTitle": "Übersicht",
   "loggedInAs": "Angemeldet als {user}",
-  "@loggedInAs": {"placeholders": {"user": {"type": "String"}}},
+  "@loggedInAs": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
   "loggedIn": "Angemeldet",
   "serverLabel": "Server",
   "versionLabel": "Version",
@@ -53,9 +65,7 @@
   "logoutButton": "Abmelden",
   "logoutConfirmTitle": "Abmelden?",
   "logoutConfirmBody": "Die Zugangsdaten werden von diesem Gerät gelöscht. Um den Zugriff auch auf dem Server zu widerrufen, entferne die App in deinen Part-DB-Benutzereinstellungen unter „Connected apps“ bzw. lösche den API-Token.",
-  "comingSoon": "Bauteilsuche, Scanner und Bestandsänderungen folgen im nächsten Schritt.",
   "sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
-
   "errorUrlEmpty": "Bitte gib eine Server-Adresse ein.",
   "errorUrlInsecure": "Aus Sicherheitsgründen werden nur HTTPS-Verbindungen unterstützt.",
   "errorUrlInvalid": "Das ist keine gültige Server-Adresse.",
@@ -67,9 +77,123 @@
   "errorForbidden": "Keine Berechtigung. Dein Benutzer braucht in Part-DB die API-Berechtigung (Rechte → „Miscellaneous → API“), bzw. der Token eine höhere Stufe.",
   "errorNotFound": "Nicht gefunden.",
   "errorServer": "Der Server hat einen Fehler gemeldet (HTTP {status}).",
-  "@errorServer": {"placeholders": {"status": {"type": "int"}}},
+  "@errorServer": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
   "errorOAuthConfig": "Die OAuth-Konfiguration des Servers ist unsicher oder unvollständig.",
   "errorOAuth": "Die Anmeldung über Part-DB ist fehlgeschlagen.",
   "errorUnknown": "Ein unerwarteter Fehler ist aufgetreten.",
-  "showDetails": "Details"
+  "showDetails": "Details",
+  "navParts": "Bauteile",
+  "navScan": "Scannen",
+  "navAccount": "Konto",
+  "searchHint": "Name, Beschreibung, Herstellernr., IPN",
+  "filterCategory": "Kategorie",
+  "filterLocation": "Lagerort",
+  "pickerSearchHint": "Filtern …",
+  "pickerEmpty": "Keine Einträge",
+  "clearFilter": "Filter entfernen",
+  "noPartsFound": "Keine Bauteile gefunden.",
+  "retry": "Erneut versuchen",
+  "inStock": "Bestand: {amount}",
+  "@inStock": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountUnknown": "Menge unbekannt",
+  "belowMinimum": "Unter Mindestbestand ({min})",
+  "@belowMinimum": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionStock": "Bestand",
+  "sectionParameters": "Parameter",
+  "sectionAttachments": "Anhänge",
+  "sectionDetails": "Details",
+  "detailCategory": "Kategorie",
+  "detailManufacturer": "Hersteller",
+  "detailMpn": "Herstellernummer",
+  "detailIpn": "IPN",
+  "detailFootprint": "Footprint",
+  "detailTags": "Tags",
+  "detailComment": "Kommentar",
+  "openDatasheet": "Datenblatt öffnen",
+  "noLots": "Für dieses Bauteil ist noch kein Bestand angelegt. Neue Bestände legst du vorerst in der Weboberfläche an.",
+  "noStorageLocation": "Ohne Lagerort",
+  "needsRefill": "Nachfüllen",
+  "withdraw": "Entnehmen",
+  "add": "Hinzufügen",
+  "stockChangeTitleWithdraw": "Entnehmen – {location}",
+  "@stockChangeTitleWithdraw": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "stockChangeTitleAdd": "Hinzufügen – {location}",
+  "@stockChangeTitleAdd": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCurrent": "Aktuell: {amount}",
+  "@stockCurrent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountLabel": "Menge",
+  "commentLabel": "Kommentar (optional)",
+  "stockChanged": "Bestand aktualisiert: {amount}",
+  "@stockChanged": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorStockUnknown": "Die Menge dieses Bestands ist in Part-DB als „unbekannt“ markiert. Bitte dort zuerst korrigieren.",
+  "errorStockInsufficient": "Nicht genug Bestand (verfügbar: {amount}).",
+  "@errorStockInsufficient": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorStockInvalid": "Bitte eine gültige Menge größer als 0 eingeben.",
+  "errorStockInvalidInteger": "Dieses Bauteil wird in ganzen Stück gezählt.",
+  "errorStockForbidden": "Keine Berechtigung zum Ändern des Bestands. API-Token brauchen mindestens die Stufe „Edit“; bei der Anmeldung über Part-DB beim Zustimmen „edit“ wählen (ggf. ab- und neu anmelden).",
+  "openAttachmentFailed": "Anhang konnte nicht geöffnet werden.",
+  "privateAttachment": "Nur in der Weboberfläche abrufbar",
+  "scanHint": "Halte die Kamera auf ein Part-DB-Etikett (QR-Code oder Barcode).",
+  "manualCodeLabel": "Code manuell eingeben",
+  "manualCodeHint": "z. B. P0042, L0012 oder S0003",
+  "lookUp": "Suchen",
+  "resolving": "Wird gesucht …",
+  "unknownBarcode": "Unbekannter Code: {code}",
+  "@unknownBarcode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cameraUnavailable": "Kamera nicht verfügbar. Du kannst den Code unten manuell eingeben.",
+  "torch": "Taschenlampe"
 }

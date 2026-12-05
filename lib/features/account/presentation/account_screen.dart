@@ -3,13 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/credentials.dart';
 import '../../../core/auth/session_controller.dart';
-import '../../../core/ui/failure_messages.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Schritt 5: Anzeige von Benutzer/Server, Logout.
-/// Wird mit den MVP-Funktionen zur eigentlichen Startseite ausgebaut.
-class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+/// Konto: Anzeige von Benutzer/Server, Logout.
+class AccountScreen extends ConsumerWidget {
+  const AccountScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,7 +18,7 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.appTitle)),
+      appBar: AppBar(title: Text(l.navAccount)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -60,8 +58,6 @@ class HomeScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          InfoBanner(l.comingSoon),
           const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: () => _confirmLogout(context, ref),

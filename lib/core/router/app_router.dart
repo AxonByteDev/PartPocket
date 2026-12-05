@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/account/presentation/account_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/token_scan_screen.dart';
-import '../../features/home/presentation/home_screen.dart';
+import '../../features/parts/presentation/part_detail_screen.dart';
+import '../../features/parts/presentation/parts_search_screen.dart';
+import '../../features/scanner/presentation/scan_screen.dart';
+import '../../l10n/app_localizations.dart';
 import '../auth/session_controller.dart';
 
 /// Brücke zwischen Riverpod-Sitzungszustand und go_router-Refresh.
@@ -20,7 +24,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
-    initialLocation: '/',
+    initialLocation: '/parts',
     refreshListenable: refresh,
     redirect: (context, state) {
       final session = ref.read(sessionControllerProvider);
@@ -30,7 +34,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final inAuth = loc.startsWith('/onboarding') || loc.startsWith('/login');
 
       if (!loggedIn) return inAuth ? null : '/onboarding';
-      if (inAuth || loc == '/splash') return '/';
+      if (inAuth || loc == '/splash' || loc == '/') return '/parts';
       return null;
     },
     routes: [
@@ -47,7 +51,61 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'scan', builder: (_, _) => const TokenScanScreen()),
         ],
       ),
-      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      ShellRoute(
+        builder: (context, state, child) =>
+            _MainShell(location: state.matchedLocation, child: child),
+        routes: [
+          GoRoute(
+            path: '/parts',
+            builder: (_, _) => const PartsSearchScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => PartDetailScreen(
+                  partId: int.parse(state.pathParameters['id']!),
+                  highlightLotId: int.tryParse(state.uri.queryParameters['lot'] ?? ''),
+                ),
+              ),
+            ],
+          ),
+          // Eigene Route (nicht IndexedStack), damit die Kamera nur läuft,
+          // solange der Scan-Tab sichtbar ist.
+          GoRoute(path: '/scan', builder: (_, _) => const ScanScreen()),
+          GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
+        ],
+      ),
     ],
   );
 });
+
+class _MainShell extends StatelessWidget {
+  const _MainShell({required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  static const _tabs = ['/parts', '/scan', '/account'];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final index = _tabs.indexWhere(location.startsWith).clamp(0, _tabs.length - 1);
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: (i) => context.go(_tabs[i]),
+        destinations: [
+          NavigationDestination(
+              icon: const Icon(Icons.search), label: l.navParts),
+          NavigationDestination(
+              icon: const Icon(Icons.qr_code_scanner), label: l.navScan),
+          NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              selectedIcon: const Icon(Icons.person),
+              label: l.navAccount),
+        ],
+      ),
+    );
+  }
+}

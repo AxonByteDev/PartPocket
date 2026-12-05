@@ -124,9 +124,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Halte die Kamera auf einen QR-Code, der deinen API-Token enthält.';
 
   @override
-  String get homeTitle => 'Übersicht';
-
-  @override
   String loggedInAs(String user) {
     return 'Angemeldet als $user';
   }
@@ -158,10 +155,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get logoutConfirmBody =>
       'Die Zugangsdaten werden von diesem Gerät gelöscht. Um den Zugriff auch auf dem Server zu widerrufen, entferne die App in deinen Part-DB-Benutzereinstellungen unter „Connected apps“ bzw. lösche den API-Token.';
-
-  @override
-  String get comingSoon =>
-      'Bauteilsuche, Scanner und Bestandsänderungen folgen im nächsten Schritt.';
 
   @override
   String get sessionExpired =>
@@ -221,4 +214,183 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get showDetails => 'Details';
+
+  @override
+  String get navParts => 'Bauteile';
+
+  @override
+  String get navScan => 'Scannen';
+
+  @override
+  String get navAccount => 'Konto';
+
+  @override
+  String get searchHint => 'Name, Beschreibung, Herstellernr., IPN';
+
+  @override
+  String get filterCategory => 'Kategorie';
+
+  @override
+  String get filterLocation => 'Lagerort';
+
+  @override
+  String get pickerSearchHint => 'Filtern …';
+
+  @override
+  String get pickerEmpty => 'Keine Einträge';
+
+  @override
+  String get clearFilter => 'Filter entfernen';
+
+  @override
+  String get noPartsFound => 'Keine Bauteile gefunden.';
+
+  @override
+  String get retry => 'Erneut versuchen';
+
+  @override
+  String inStock(String amount) {
+    return 'Bestand: $amount';
+  }
+
+  @override
+  String get amountUnknown => 'Menge unbekannt';
+
+  @override
+  String belowMinimum(String min) {
+    return 'Unter Mindestbestand ($min)';
+  }
+
+  @override
+  String get sectionStock => 'Bestand';
+
+  @override
+  String get sectionParameters => 'Parameter';
+
+  @override
+  String get sectionAttachments => 'Anhänge';
+
+  @override
+  String get sectionDetails => 'Details';
+
+  @override
+  String get detailCategory => 'Kategorie';
+
+  @override
+  String get detailManufacturer => 'Hersteller';
+
+  @override
+  String get detailMpn => 'Herstellernummer';
+
+  @override
+  String get detailIpn => 'IPN';
+
+  @override
+  String get detailFootprint => 'Footprint';
+
+  @override
+  String get detailTags => 'Tags';
+
+  @override
+  String get detailComment => 'Kommentar';
+
+  @override
+  String get openDatasheet => 'Datenblatt öffnen';
+
+  @override
+  String get noLots =>
+      'Für dieses Bauteil ist noch kein Bestand angelegt. Neue Bestände legst du vorerst in der Weboberfläche an.';
+
+  @override
+  String get noStorageLocation => 'Ohne Lagerort';
+
+  @override
+  String get needsRefill => 'Nachfüllen';
+
+  @override
+  String get withdraw => 'Entnehmen';
+
+  @override
+  String get add => 'Hinzufügen';
+
+  @override
+  String stockChangeTitleWithdraw(String location) {
+    return 'Entnehmen – $location';
+  }
+
+  @override
+  String stockChangeTitleAdd(String location) {
+    return 'Hinzufügen – $location';
+  }
+
+  @override
+  String stockCurrent(String amount) {
+    return 'Aktuell: $amount';
+  }
+
+  @override
+  String get amountLabel => 'Menge';
+
+  @override
+  String get commentLabel => 'Kommentar (optional)';
+
+  @override
+  String stockChanged(String amount) {
+    return 'Bestand aktualisiert: $amount';
+  }
+
+  @override
+  String get errorStockUnknown =>
+      'Die Menge dieses Bestands ist in Part-DB als „unbekannt“ markiert. Bitte dort zuerst korrigieren.';
+
+  @override
+  String errorStockInsufficient(String amount) {
+    return 'Nicht genug Bestand (verfügbar: $amount).';
+  }
+
+  @override
+  String get errorStockInvalid =>
+      'Bitte eine gültige Menge größer als 0 eingeben.';
+
+  @override
+  String get errorStockInvalidInteger =>
+      'Dieses Bauteil wird in ganzen Stück gezählt.';
+
+  @override
+  String get errorStockForbidden =>
+      'Keine Berechtigung zum Ändern des Bestands. API-Token brauchen mindestens die Stufe „Edit“; bei der Anmeldung über Part-DB beim Zustimmen „edit“ wählen (ggf. ab- und neu anmelden).';
+
+  @override
+  String get openAttachmentFailed => 'Anhang konnte nicht geöffnet werden.';
+
+  @override
+  String get privateAttachment => 'Nur in der Weboberfläche abrufbar';
+
+  @override
+  String get scanHint =>
+      'Halte die Kamera auf ein Part-DB-Etikett (QR-Code oder Barcode).';
+
+  @override
+  String get manualCodeLabel => 'Code manuell eingeben';
+
+  @override
+  String get manualCodeHint => 'z. B. P0042, L0012 oder S0003';
+
+  @override
+  String get lookUp => 'Suchen';
+
+  @override
+  String get resolving => 'Wird gesucht …';
+
+  @override
+  String unknownBarcode(String code) {
+    return 'Unbekannter Code: $code';
+  }
+
+  @override
+  String get cameraUnavailable =>
+      'Kamera nicht verfügbar. Du kannst den Code unten manuell eingeben.';
+
+  @override
+  String get torch => 'Taschenlampe';
 }
