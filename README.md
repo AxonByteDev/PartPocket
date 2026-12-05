@@ -87,6 +87,10 @@ Optionaler Test gegen eine echte Instanz (Zugangsdaten nie committen):
 PARTDB_URL=parts.example.com PARTDB_TOKEN=tcp_… flutter test test/live
 ```
 
+### Im Simulator / Emulator testen
+
+Schritt-für-Schritt-Anleitung: [docs/TESTEN_IM_EMULATOR.md](docs/TESTEN_IM_EMULATOR.md)
+
 ### iPhone mit kostenloser Apple-ID
 
 1. `open ios/Runner.xcworkspace`
