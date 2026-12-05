@@ -1,0 +1,17 @@
+{
+ "description": "",
+ "comment": "",
+ "storage_location": {
+  "name": "SB4",
+  "id": 32,
+  "full_path": "Werkstatt → SB4"
+ },
+ "instock_unknown": false,
+ "amount": 3.0,
+ "needs_refill": false,
+ "part": {
+  "name": "D1 Mini NodeMcu mit ESP8266-12F mit USB-C",
+  "id": 226
+ },
+ "id": 221
+}

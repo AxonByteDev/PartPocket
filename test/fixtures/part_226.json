@@ -1,0 +1,243 @@
+{
+ "parameters": [
+  {
+   "symbol": "",
+   "unit": "",
+   "value_text": "25 x 35 x 6 mm",
+   "group": "",
+   "name": "Abmessungen",
+   "id": 9,
+   "formatted": "25 x 35 x 6 mm"
+  },
+  {
+   "symbol": "",
+   "value_typical": 1.0,
+   "unit": "",
+   "value_text": "",
+   "group": "",
+   "name": "Analoge Eingangs-Pin",
+   "id": 6,
+   "formatted": "1"
+  },
+  {
+   "symbol": "",
+   "value_typical": 3.3,
+   "unit": "VDC",
+   "value_text": "",
+   "group": "",
+   "name": "Betriebsspannung",
+   "id": 1,
+   "formatted": "3.3 VDC"
+  },
+  {
+   "symbol": "",
+   "unit": "",
+   "value_text": "ESP8266-12F",
+   "group": "",
+   "name": "Chip",
+   "id": 2,
+   "formatted": "ESP8266-12F"
+  },
+  {
+   "symbol": "",
+   "value_typical": 9.0,
+   "unit": "",
+   "value_text": "",
+   "group": "",
+   "name": "Digitale I/O Pins",
+   "id": 5,
+   "formatted": "9"
+  },
+  {
+   "symbol": "",
+   "value_typical": 4.0,
+   "unit": "MB",
+   "value_text": "",
+   "group": "",
+   "name": "Flash",
+   "id": 4,
+   "formatted": "4 MB"
+  },
+  {
+   "symbol": "",
+   "unit": "",
+   "value_text": "USB-C",
+   "group": "",
+   "name": "Port",
+   "id": 7,
+   "formatted": "USB-C"
+  },
+  {
+   "symbol": "",
+   "value_min": 80.0,
+   "value_max": 160.0,
+   "unit": "MHz",
+   "value_text": "",
+   "group": "",
+   "name": "Taktfrequenz",
+   "id": 3,
+   "formatted": "80 MHz ... 160 MHz"
+  },
+  {
+   "symbol": "",
+   "unit": "",
+   "value_text": "CH340 Chip",
+   "group": "",
+   "name": "USB-Chip",
+   "id": 8,
+   "formatted": "CH340 Chip"
+  }
+ ],
+ "name": "D1 Mini NodeMcu mit ESP8266-12F mit USB-C",
+ "attachments": [
+  {
+   "name": "Anleitung",
+   "show_in_table": false,
+   "attachment_type": "/api/attachment_types/1003",
+   "addedDate": "2025-04-22T07:56:42+00:00",
+   "lastModified": "2025-04-22T07:58:10+00:00",
+   "id": 455,
+   "picture": false,
+   "3d_model": false,
+   "external": false,
+   "internal": true,
+   "private": false,
+   "builtIn": false,
+   "internal_path": "/media/part/226/anleitung-68074c12c8169.pdf",
+   "thumbnail_url": null,
+   "media_url": "/media/part/226/anleitung-68074c12c8169.pdf"
+  },
+  {
+   "external_path": "https://cdn.shopify.com/s/files/1/1509/1638/files/D1miniTypeC_datasheet.pdf?v=1724753558",
+   "name": "Datenblatt",
+   "show_in_table": false,
+   "attachment_type": "/api/attachment_types/1003",
+   "addedDate": "2025-04-22T07:56:42+00:00",
+   "lastModified": "2025-04-22T07:56:42+00:00",
+   "id": 454,
+   "picture": false,
+   "3d_model": false,
+   "external": true,
+   "internal": true,
+   "private": false,
+   "builtIn": false,
+   "internal_path": "/media/part/226/datenblatt-68074bbab42c3.pdf",
+   "thumbnail_url": null,
+   "media_url": "/media/part/226/datenblatt-68074bbab42c3.pdf"
+  },
+  {
+   "name": "Image",
+   "show_in_table": false,
+   "attachment_type": "/api/attachment_types/1002",
+   "addedDate": "2025-04-22T07:56:42+00:00",
+   "lastModified": "2025-04-22T07:58:10+00:00",
+   "id": 453,
+   "picture": true,
+   "3d_model": false,
+   "external": false,
+   "internal": true,
+   "private": false,
+   "builtIn": false,
+   "internal_path": "/media/part/226/image-68074c12c8749.png",
+   "thumbnail_url": "//parts.example.com/media/cache/thumbnail_sm/media/part/226/image-68074c12c8749.png",
+   "media_url": "/media/part/226/image-68074c12c8749.png"
+  }
+ ],
+ "master_picture_attachment": {
+  "name": "Image",
+  "show_in_table": false,
+  "attachment_type": "/api/attachment_types/1002",
+  "addedDate": "2025-04-22T07:56:42+00:00",
+  "lastModified": "2025-04-22T07:58:10+00:00",
+  "id": 453,
+  "picture": true,
+  "3d_model": false,
+  "external": false,
+  "internal": true,
+  "private": false,
+  "builtIn": false,
+  "internal_path": "/media/part/226/image-68074c12c8749.png",
+  "thumbnail_url": "//parts.example.com/media/cache/thumbnail_sm/media/part/226/image-68074c12c8749.png",
+  "media_url": "/media/part/226/image-68074c12c8749.png"
+ },
+ "addedDate": "2025-04-22T07:48:19+00:00",
+ "lastModified": "2025-04-22T08:21:40+00:00",
+ "id": 226,
+ "needs_review": false,
+ "tags": "",
+ "providerReference": [],
+ "description": "D1 Mini NodeMcu mit ESP8266-12F mit USB-C Anschluss WLAN Module CH340G Lua kompatibel mit Arduino",
+ "comment": "",
+ "favorite": false,
+ "category": {
+  "name": "WLAN Development Tools – 802.11",
+  "id": 42,
+  "full_path": "Embedded Lösungen → Entwicklungstools → RF-/Wireless-Entwicklungstools → WLAN Development Tools – 802.11"
+ },
+ "partLots": [
+  {
+   "description": "",
+   "comment": "",
+   "storage_location": {
+    "name": "SB4",
+    "id": 32,
+    "full_path": "Werkstatt → SB4"
+   },
+   "instock_unknown": false,
+   "amount": 3.0,
+   "needs_refill": false,
+   "id": 221
+  }
+ ],
+ "minamount": 0.0,
+ "manufacturer_product_url": "",
+ "manufacturer_product_number": "",
+ "manufacturing_status": "",
+ "orderdetails": [
+  {
+   "pricedetails": [
+    {
+     "price": "7.99000",
+     "price_related_quantity": 1.0,
+     "min_discount_quantity": 1.0,
+     "id": 1251,
+     "price_per_unit": "7.99000"
+    }
+   ],
+   "supplierpartnr": "",
+   "obsolete": false,
+   "supplier_product_url": "https://www.az-delivery.de/products/d1-mini-nodemcu-mit-esp8266-12f-mit-usb-c-anschluss-wlan-module-ch340g-lua-kompatibel-mit-arduino?variant=45796187930891",
+   "supplier": {
+    "name": "AZ-Delivery",
+    "id": 5,
+    "full_path": "AZ-Delivery"
+   },
+   "id": 201
+  },
+  {
+   "pricedetails": [
+    {
+     "price": "7.99000",
+     "price_related_quantity": 1.0,
+     "min_discount_quantity": 1.0,
+     "id": 1254,
+     "price_per_unit": "7.99000"
+    }
+   ],
+   "supplierpartnr": "",
+   "obsolete": false,
+   "supplier_product_url": "https://www.amazon.de/AZDelivery-ESP8266-12F-Anschluss-kompatibel-inklusive/dp/B0D8W9M2LS/ref=sr_1_3?__mk_de_DE=%C3%85M%C3%85%C5%BD%C3%95%C3%91&s=ce-de&sr=1-3",
+   "supplier": {
+    "name": "Amazon",
+    "id": 6,
+    "full_path": "Amazon"
+   },
+   "id": 202
+  }
+ ],
+ "associated_parts_as_owner": [],
+ "associated_parts_as_other": [],
+ "eda_info": [],
+ "total_instock": 3.0,
+ "projectBuildPart": false
+}

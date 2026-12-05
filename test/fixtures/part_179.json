@@ -1,0 +1,101 @@
+{
+ "parameters": [],
+ "name": "Aluminium-Elektrolyt-Kondensatoren - Radial bedrahtet 16VDC 1000uF 20%",
+ "attachments": [
+  {
+   "name": "CHONGCD11XSERIES.pdf",
+   "show_in_table": false,
+   "attachment_type": "/api/attachment_types/1003",
+   "addedDate": "2025-01-04T12:05:07+00:00",
+   "lastModified": "2025-01-04T12:05:07+00:00",
+   "id": 357,
+   "picture": false,
+   "3d_model": false,
+   "external": false,
+   "internal": true,
+   "private": false,
+   "builtIn": false,
+   "internal_path": "/media/part/chongcd11xseriespdf-677923f383fe1.pdf",
+   "thumbnail_url": null,
+   "media_url": "/media/part/chongcd11xseriespdf-677923f383fe1.pdf"
+  },
+  {
+   "name": "EEUFR0J102_t.jpg",
+   "show_in_table": false,
+   "attachment_type": "/api/attachment_types/1002",
+   "addedDate": "2025-01-04T12:08:30+00:00",
+   "lastModified": "2025-01-04T12:08:30+00:00",
+   "id": 359,
+   "picture": true,
+   "3d_model": false,
+   "external": false,
+   "internal": true,
+   "private": false,
+   "builtIn": false,
+   "internal_path": "/media/part/179/eeufr0j102_tjpg-677924be717d0.jpg",
+   "thumbnail_url": "//parts.example.com/media/cache/thumbnail_sm/media/part/179/eeufr0j102_tjpg-677924be717d0.jpg",
+   "media_url": "/media/part/179/eeufr0j102_tjpg-677924be717d0.jpg"
+  }
+ ],
+ "master_picture_attachment": {
+  "name": "EEUFR0J102_t.jpg",
+  "show_in_table": false,
+  "attachment_type": "/api/attachment_types/1002",
+  "addedDate": "2025-01-04T12:08:30+00:00",
+  "lastModified": "2025-01-04T12:08:30+00:00",
+  "id": 359,
+  "picture": true,
+  "3d_model": false,
+  "external": false,
+  "internal": true,
+  "private": false,
+  "builtIn": false,
+  "internal_path": "/media/part/179/eeufr0j102_tjpg-677924be717d0.jpg",
+  "thumbnail_url": "//parts.example.com/media/cache/thumbnail_sm/media/part/179/eeufr0j102_tjpg-677924be717d0.jpg",
+  "media_url": "/media/part/179/eeufr0j102_tjpg-677924be717d0.jpg"
+ },
+ "addedDate": "2025-01-04T12:05:07+00:00",
+ "lastModified": "2025-01-04T12:12:38+00:00",
+ "id": 179,
+ "needs_review": false,
+ "tags": "",
+ "providerReference": [],
+ "description": "Aluminium-Elektrolyt-Kondensatoren - Radial bedrahtet 16VDC 1000uF 20%",
+ "comment": "",
+ "favorite": false,
+ "category": {
+  "name": "Aluminium-Elektrolyt-Kondensatoren - Radial bedrahtet",
+  "id": 13,
+  "full_path": "Passive Bauteile → Kondensatoren → Aluminium-Elektrolytkondensatoren → Aluminium-Elektrolyt-Kondensatoren - Radial bedrahtet"
+ },
+ "partLots": [
+  {
+   "description": "",
+   "comment": "",
+   "storage_location": {
+    "name": "SB1",
+    "id": 23,
+    "full_path": "Werkstatt → SB1"
+   },
+   "instock_unknown": false,
+   "amount": 10.0,
+   "needs_refill": false,
+   "id": 179
+  }
+ ],
+ "minamount": 0.0,
+ "manufacturer": {
+  "name": "Chongx",
+  "id": 6,
+  "full_path": "Chongx"
+ },
+ "manufacturer_product_url": "",
+ "manufacturer_product_number": "",
+ "manufacturing_status": "",
+ "orderdetails": [],
+ "associated_parts_as_owner": [],
+ "associated_parts_as_other": [],
+ "eda_info": [],
+ "total_instock": 10.0,
+ "projectBuildPart": false
+}

@@ -1,0 +1,263 @@
+[
+ {
+  "parameters": [],
+  "name": "156120RS75000",
+  "attachments": [
+   {
+    "name": "Main image",
+    "id": 462,
+    "internal_path": null,
+    "thumbnail_url": "https://www.mouser.com/images/wurthelectronics/images/WL_SMRW_156120_rectangle_SPL.jpg",
+    "media_url": "https://www.mouser.com/images/wurthelectronics/images/WL_SMRW_156120_rectangle_SPL.jpg"
+   }
+  ],
+  "master_picture_attachment": {
+   "name": "Main image",
+   "id": 462,
+   "internal_path": null,
+   "thumbnail_url": "https://www.mouser.com/images/wurthelectronics/images/WL_SMRW_156120_rectangle_SPL.jpg",
+   "media_url": "https://www.mouser.com/images/wurthelectronics/images/WL_SMRW_156120_rectangle_SPL.jpg"
+  },
+  "addedDate": "2025-04-22T08:16:16+00:00",
+  "lastModified": "2025-04-22T08:16:16+00:00",
+  "id": 231,
+  "needs_review": false,
+  "tags": "",
+  "mass": 0.006,
+  "providerReference": {
+   "provider_key": "mouser",
+   "provider_id": "710-156120RS75000",
+   "provider_url": "https://www.mouser.de/ProductDetail/Wurth-Elektronik/156120RS75000?qs=2kOmHSv6VfTlw4DhG%252BTIQw%3D%3D",
+   "last_updated": "2025-04-22T08:16:16+00:00"
+  },
+  "description": "Einfarbige LEDs leds WL-SMRW SMD RvMt Mon Watrclr Rect 1206Red",
+  "comment": "",
+  "favorite": false,
+  "category": {
+   "name": "Einfarbige LEDs leds",
+   "id": 48,
+   "full_path": "Optoelektronik → LED-Beleuchtung → LEDs - Leuchtdioden → Einfarbige LEDs leds"
+  },
+  "partLots": [
+   {
+    "description": "",
+    "comment": "",
+    "storage_location": {
+     "name": "SMD-SB1-F7",
+     "id": 43,
+     "full_path": "Werkstatt → SMD-SB1 → SMD-SB1-F7"
+    },
+    "instock_unknown": false,
+    "amount": 20.0,
+    "needs_refill": false,
+    "id": 229
+   }
+  ],
+  "minamount": 0.0,
+  "manufacturer": {
+   "name": "Wurth Elektronik",
+   "id": 19,
+   "full_path": "Wurth Elektronik"
+  },
+  "manufacturer_product_url": "",
+  "manufacturer_product_number": "156120RS75000",
+  "manufacturing_status": "",
+  "orderdetails": [
+   {
+    "id": 207
+   }
+  ],
+  "associated_parts_as_owner": [],
+  "associated_parts_as_other": [],
+  "eda_info": [],
+  "total_instock": 20.0,
+  "projectBuildPart": false
+ },
+ {
+  "parameters": [],
+  "name": "156120VS75000",
+  "attachments": [
+   {
+    "name": "Main image",
+    "id": 463,
+    "internal_path": null,
+    "thumbnail_url": "https://www.mouser.com/images/wurthelectronics/images/WL_SMRW_156120_rectangle_SPL.jpg",
+    "media_url": "https://www.mouser.com/images/wurthelectronics/images/WL_SMRW_156120_rectangle_SPL.jpg"
+   }
+  ],
+  "master_picture_attachment": {
+   "name": "Main image",
+   "id": 463,
+   "internal_path": null,
+   "thumbnail_url": "https://www.mouser.com/images/wurthelectronics/images/WL_SMRW_156120_rectangle_SPL.jpg",
+   "media_url": "https://www.mouser.com/images/wurthelectronics/images/WL_SMRW_156120_rectangle_SPL.jpg"
+  },
+  "addedDate": "2025-04-22T08:16:39+00:00",
+  "lastModified": "2025-04-22T08:16:39+00:00",
+  "id": 232,
+  "needs_review": false,
+  "tags": "",
+  "mass": 0.006,
+  "providerReference": {
+   "provider_key": "mouser",
+   "provider_id": "710-156120VS75000",
+   "provider_url": "https://www.mouser.de/ProductDetail/Wurth-Elektronik/156120VS75000?qs=2kOmHSv6VfQAUFg5BeuEfQ%3D%3D",
+   "last_updated": "2025-04-22T08:16:39+00:00"
+  },
+  "description": "Einfarbige LEDs leds WL-SMRW SMD RvMt Mon Wtrclr Rect 1206BtGn",
+  "comment": "",
+  "favorite": false,
+  "category": {
+   "name": "Einfarbige LEDs leds",
+   "id": 48,
+   "full_path": "Optoelektronik → LED-Beleuchtung → LEDs - Leuchtdioden → Einfarbige LEDs leds"
+  },
+  "partLots": [
+   {
+    "description": "",
+    "comment": "",
+    "storage_location": {
+     "name": "SMD-SB1-F8",
+     "id": 44,
+     "full_path": "Werkstatt → SMD-SB1 → SMD-SB1-F8"
+    },
+    "instock_unknown": false,
+    "amount": 20.0,
+    "needs_refill": false,
+    "id": 230
+   }
+  ],
+  "minamount": 0.0,
+  "manufacturer": {
+   "name": "Wurth Elektronik",
+   "id": 19,
+   "full_path": "Wurth Elektronik"
+  },
+  "manufacturer_product_url": "",
+  "manufacturer_product_number": "156120VS75000",
+  "manufacturing_status": "",
+  "orderdetails": [
+   {
+    "id": 208
+   }
+  ],
+  "associated_parts_as_owner": [],
+  "associated_parts_as_other": [],
+  "eda_info": [],
+  "total_instock": 20.0,
+  "projectBuildPart": false
+ },
+ {
+  "parameters": [
+   {
+    "name": "Abmessung",
+    "id": 440
+   },
+   {
+    "name": "Anschlussart",
+    "id": 436
+   },
+   {
+    "name": "Betätigung",
+    "id": 433
+   },
+   {
+    "name": "Betriebstemperatur",
+    "id": 438
+   },
+   {
+    "name": "Einbaulochdurchmesser",
+    "id": 431
+   },
+   {
+    "name": "Gehäusematerial",
+    "id": 441
+   },
+   {
+    "name": "Plattendicke",
+    "id": 439
+   },
+   {
+    "name": "Schaltkontakt",
+    "id": 432
+   },
+   {
+    "name": "Schaltspannung",
+    "id": 435
+   },
+   {
+    "name": "Schaltstrom",
+    "id": 434
+   },
+   {
+    "name": "Schutzart",
+    "id": 437
+   }
+  ],
+  "name": "16 mm Metall-Drucktaster 1 Schließer, Rundkopf, Schraubanschluss, IP67",
+  "attachments": [
+   {
+    "name": "Bild",
+    "id": 601,
+    "internal_path": "/media/part/338/bild-qrRjgs8qBg9D.jpg",
+    "thumbnail_url": "//parts.example.com/media/cache/thumbnail_sm/media/part/338/bild-qrRjgs8qBg9D.jpg",
+    "media_url": "/media/part/338/bild-qrRjgs8qBg9D.jpg"
+   }
+  ],
+  "master_picture_attachment": {
+   "name": "Bild",
+   "id": 601,
+   "internal_path": "/media/part/338/bild-qrRjgs8qBg9D.jpg",
+   "thumbnail_url": "//parts.example.com/media/cache/thumbnail_sm/media/part/338/bild-qrRjgs8qBg9D.jpg",
+   "media_url": "/media/part/338/bild-qrRjgs8qBg9D.jpg"
+  },
+  "addedDate": "2026-12-03T08:32:02+00:00",
+  "lastModified": "2026-12-03T08:32:04+00:00",
+  "id": 338,
+  "needs_review": false,
+  "tags": "taster,drucktaster,metall,wasserdicht,16mm,schließer",
+  "providerReference": [],
+  "description": "Wasserdichter Metall-Drucktaster (Taster, Schließer 1NO) mit 16 mm Einbaulochdurchmesser und Schraubklemmen, tastend (selbstrückstellend). Schaltleistung 3 A / 250 VAC, Betriebstemperatur -20 bis 55 °C.",
+  "comment": "Quelle: https://www.aliexpress.com/item/1005003400929705.html\nAngelegt mit PartDB Quick-Add",
+  "favorite": false,
+  "category": {
+   "name": "Schalter",
+   "id": 31,
+   "full_path": "Elektromechanik → Schalter"
+  },
+  "partLots": [
+   {
+    "description": "",
+    "comment": "",
+    "storage_location": {
+     "name": "R01 F07",
+     "id": 204,
+     "full_path": "Werkstatt → R01 → R01 F07"
+    },
+    "instock_unknown": false,
+    "amount": 8.0,
+    "needs_refill": false,
+    "id": 341
+   }
+  ],
+  "minamount": 0.0,
+  "manufacturer": {
+   "name": "EARUELETRIC",
+   "id": 34,
+   "full_path": "EARUELETRIC"
+  },
+  "manufacturer_product_url": "",
+  "manufacturer_product_number": "",
+  "manufacturing_status": "",
+  "orderdetails": [
+   {
+    "id": 321
+   }
+  ],
+  "associated_parts_as_owner": [],
+  "associated_parts_as_other": [],
+  "eda_info": [],
+  "total_instock": 8.0,
+  "projectBuildPart": false
+ }
+]

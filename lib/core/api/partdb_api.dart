@@ -2,17 +2,27 @@ import 'package:dio/dio.dart';
 
 import 'api_failure.dart';
 import 'error_mapper.dart';
+import 'models/part.dart';
 import 'models/partdb_info.dart';
+import 'parts_query.dart';
 
 /// Fassade für alle authentifizierten Part-DB-API-Aufrufe.
 ///
 /// Die Part-DB-API ist Beta: Endpunkte, Pfade und Feldnamen werden NUR hier
-/// (und in `models/`) verwendet. Features sprechen ausschließlich diese
-/// Klasse bzw. Repositories darauf an.
+/// (und in `models/`, `parts_query.dart`) verwendet. Features sprechen
+/// ausschließlich diese Klasse bzw. Repositories darauf an.
+///
+/// Listen werden als "plain JSON" abgefragt: Part-DB liefert dann ein
+/// nacktes Array ohne Gesamtanzahl. "Weitere Seiten vorhanden" wird daran
+/// erkannt, dass eine Seite voll ist.
 class PartDbApi {
   PartDbApi(this._dio);
 
   final Dio _dio;
+
+  Uri get baseUrl => Uri.parse(_dio.options.baseUrl);
+
+  // ---------------------------------------------------------------- Info
 
   /// `GET /api/info` – Version und Titel der Instanz.
   Future<PartDbInfo> getInfo() =>
@@ -22,6 +32,110 @@ class PartDbApi {
   /// mit OAuth-Tokens liefert Part-DB hier nichts.
   Future<ApiTokenInfo> getCurrentApiToken() =>
       _getJson('api/tokens/current').then(ApiTokenInfo.fromJson);
+
+  // --------------------------------------------------------------- Parts
+
+  Future<List<Part>> getParts(PartsQuery query,
+          {int page = 1, int itemsPerPage = 30}) =>
+      _getList('api/parts',
+              query.toQueryParameters(page: page, itemsPerPage: itemsPerPage))
+          .then((l) => l.map(Part.fromJson).toList());
+
+  /// `GET /api/parts/{id}` – enthält im Gegensatz zur Liste vollständige
+  /// Parameter (inkl. `formatted`).
+  Future<Part> getPart(int id) =>
+      _getJson('api/parts/$id').then(Part.fromJson);
+
+  // ----------------------------------------------------------- Part lots
+
+  Future<PartLot> getPartLot(int id) async {
+    final lot = PartLot.fromJson(await _getJson('api/part_lots/$id'));
+    if (lot == null) throw const UnknownFailure('invalid part lot');
+    return lot;
+  }
+
+  /// Setzt die Menge eines Bestands (`PATCH /api/part_lots/{id}`, JSON Merge
+  /// Patch). Part-DB protokolliert die Änderung; [comment] landet über den
+  /// `_comment`-Parameter im Änderungsprotokoll.
+  Future<PartLot> updatePartLotAmount(int id, double amount,
+      {String? comment}) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        'api/part_lots/$id',
+        queryParameters: {
+          if (comment != null && comment.trim().isNotEmpty)
+            '_comment': comment.trim(),
+        },
+        data: {'amount': amount},
+        options: Options(contentType: 'application/merge-patch+json'),
+      );
+      final lot = PartLot.fromJson(res.data);
+      if (lot == null) throw const UnknownFailure('invalid part lot');
+      return lot;
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
+  /// Bestände mit exakt diesem vom Nutzer vergebenen Barcode.
+  Future<List<PartLot>> findPartLotsByUserBarcode(String code) =>
+      _getList('api/part_lots', {'user_barcode': code, 'itemsPerPage': 5})
+          .then((l) => l.map(PartLot.fromJson).whereType<PartLot>().toList());
+
+  // ----------------------------------------------------- Struktur-Daten
+
+  Future<List<EntityRef>> getAllCategories() => _getAllRefs('api/categories');
+
+  Future<List<EntityRef>> getAllStorageLocations() =>
+      _getAllRefs('api/storage_locations');
+
+  Future<EntityRef> getStorageLocation(int id) async {
+    final ref = EntityRef.fromJson(await _getJson('api/storage_locations/$id'));
+    if (ref == null) throw const UnknownFailure('invalid storage location');
+    return ref;
+  }
+
+  // ------------------------------------------------------------- Medien
+
+  /// Löst `media_url`/`thumbnail_url` auf: absolut, protokoll-relativ
+  /// (`//host/…`) oder server-relativ (`/media/…`).
+  Uri? resolveMediaUrl(String? url) {
+    if (url == null || url.isEmpty) return null;
+    final uri = Uri.tryParse(url);
+    if (uri == null) return null;
+    if (uri.hasScheme) return uri;
+    return baseUrl.resolveUri(uri);
+  }
+
+  // ------------------------------------------------------------ Helfer
+
+  Future<List<EntityRef>> _getAllRefs(String path) async {
+    const pageSize = 500;
+    final result = <EntityRef>[];
+    for (var page = 1; page < 50; page++) {
+      final items = await _getList(path, {
+        'page': page,
+        'itemsPerPage': pageSize,
+        'properties[]': ['id', 'name', 'full_path'],
+      });
+      result.addAll(items.map(EntityRef.fromJson).whereType<EntityRef>());
+      if (items.length < pageSize) break;
+    }
+    result.sort((a, b) => a.fullPath.toLowerCase().compareTo(b.fullPath.toLowerCase()));
+    return result;
+  }
+
+  Future<List<Map<String, dynamic>>> _getList(
+      String path, Map<String, dynamic> query) async {
+    try {
+      final res = await _dio.get<dynamic>(path, queryParameters: query);
+      final data = res.data;
+      if (data is! List) throw const UnknownFailure('expected a list');
+      return data.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
 
   Future<Map<String, dynamic>> _getJson(String path,
       {Map<String, dynamic>? query}) async {
