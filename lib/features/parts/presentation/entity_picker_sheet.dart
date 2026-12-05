@@ -19,17 +19,21 @@ Future<EntityPick?> showEntityPicker(
   required String title,
   required FutureProvider<List<EntityRef>> provider,
   EntityRef? selected,
-}) =>
-    showModalBottomSheet<EntityPick>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => _EntityPicker(title: title, provider: provider, selected: selected),
-    );
+}) => showModalBottomSheet<EntityPick>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) =>
+      _EntityPicker(title: title, provider: provider, selected: selected),
+);
 
 class _EntityPicker extends ConsumerStatefulWidget {
-  const _EntityPicker({required this.title, required this.provider, this.selected});
+  const _EntityPicker({
+    required this.title,
+    required this.provider,
+    this.selected,
+  });
 
   final String title;
   final FutureProvider<List<EntityRef>> provider;
@@ -59,11 +63,15 @@ class _EntityPickerState extends ConsumerState<_EntityPicker> {
             child: Row(
               children: [
                 Expanded(
-                    child: Text(widget.title,
-                        style: Theme.of(context).textTheme.titleLarge)),
+                  child: Text(
+                    widget.title,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
                 if (widget.selected != null)
                   TextButton(
-                    onPressed: () => Navigator.pop(context, const EntityPick(null)),
+                    onPressed: () =>
+                        Navigator.pop(context, const EntityPick(null)),
                     child: Text(l.clearFilter),
                   ),
               ],
@@ -78,7 +86,8 @@ class _EntityPickerState extends ConsumerState<_EntityPicker> {
                 prefixIcon: const Icon(Icons.search),
                 isDense: true,
               ),
-              onChanged: (v) => setState(() => _filter = v.trim().toLowerCase()),
+              onChanged: (v) =>
+                  setState(() => _filter = v.trim().toLowerCase()),
             ),
           ),
           const SizedBox(height: 8),
@@ -87,20 +96,24 @@ class _EntityPickerState extends ConsumerState<_EntityPicker> {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Padding(
                 padding: const EdgeInsets.all(16),
-                child: Column(children: [
-                  ErrorBanner(e),
-                  TextButton(
-                    onPressed: () => ref.invalidate(widget.provider),
-                    child: Text(l.retry),
-                  ),
-                ]),
+                child: Column(
+                  children: [
+                    ErrorBanner(e),
+                    TextButton(
+                      onPressed: () => ref.invalidate(widget.provider),
+                      child: Text(l.retry),
+                    ),
+                  ],
+                ),
               ),
               data: (items) {
                 final visible = _filter.isEmpty
                     ? items
                     : items
-                        .where((e) => e.fullPath.toLowerCase().contains(_filter))
-                        .toList();
+                          .where(
+                            (e) => e.fullPath.toLowerCase().contains(_filter),
+                          )
+                          .toList();
                 if (visible.isEmpty) return Center(child: Text(l.pickerEmpty));
                 return ListView.builder(
                   controller: scrollController,
@@ -109,13 +122,18 @@ class _EntityPickerState extends ConsumerState<_EntityPicker> {
                     final e = visible[i];
                     final parent = e.fullPath == e.name
                         ? null
-                        : e.fullPath.substring(0, e.fullPath.length - e.name.length)
-                            .replaceFirst(RegExp(r'\s*→\s*$'), '');
+                        : e.fullPath
+                              .substring(0, e.fullPath.length - e.name.length)
+                              .replaceFirst(RegExp(r'\s*→\s*$'), '');
                     return ListTile(
                       title: Text(e.name),
-                      subtitle: parent == null || parent.isEmpty ? null : Text(parent),
+                      subtitle: parent == null || parent.isEmpty
+                          ? null
+                          : Text(parent),
                       selected: e == widget.selected,
-                      trailing: e == widget.selected ? const Icon(Icons.check) : null,
+                      trailing: e == widget.selected
+                          ? const Icon(Icons.check)
+                          : null,
                       onTap: () => Navigator.pop(context, EntityPick(e)),
                     );
                   },

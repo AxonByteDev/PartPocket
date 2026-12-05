@@ -37,7 +37,8 @@ class PartLotTarget extends ScanTarget {
 class StorageLocationTarget extends ScanTarget {
   const StorageLocationTarget(super.id);
   @override
-  bool operator ==(Object other) => other is StorageLocationTarget && other.id == id;
+  bool operator ==(Object other) =>
+      other is StorageLocationTarget && other.id == id;
   @override
   int get hashCode => Object.hash('location', id);
   @override
@@ -45,18 +46,18 @@ class StorageLocationTarget extends ScanTarget {
 }
 
 ScanTarget? _fromPrefix(String prefix, int id) => switch (prefix) {
-      'P' => PartTarget(id),
-      'L' => PartLotTarget(id),
-      'S' => StorageLocationTarget(id),
-      _ => null,
-    };
+  'P' => PartTarget(id),
+  'L' => PartLotTarget(id),
+  'S' => StorageLocationTarget(id),
+  _ => null,
+};
 
 ScanTarget? _fromQrType(String type, int id) => switch (type.toLowerCase()) {
-      'part' => PartTarget(id),
-      'lot' => PartLotTarget(id),
-      'location' => StorageLocationTarget(id),
-      _ => null,
-    };
+  'part' => PartTarget(id),
+  'lot' => PartLotTarget(id),
+  'location' => StorageLocationTarget(id),
+  _ => null,
+};
 
 final _qrUrl = RegExp(r'^https?://.*/scan/(\w+)/(\d+)/?$');
 final _code39 = RegExp(r'^([A-Z])(\d{4,})$');

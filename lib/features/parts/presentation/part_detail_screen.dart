@@ -17,7 +17,11 @@ import 'stock_change_sheet.dart';
 /// Detailansicht: Bild, Status, Bestände, Parameter, Einkauf, Details,
 /// Kommentar, Anhänge.
 class PartDetailScreen extends ConsumerWidget {
-  const PartDetailScreen({super.key, required this.partId, this.highlightLotId});
+  const PartDetailScreen({
+    super.key,
+    required this.partId,
+    this.highlightLotId,
+  });
 
   final int partId;
 
@@ -44,13 +48,16 @@ class PartDetailScreen extends ConsumerWidget {
       ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ListView(padding: const EdgeInsets.all(16), children: [
-          ErrorBanner(e),
-          TextButton(
-            onPressed: () => ref.invalidate(partDetailProvider(partId)),
-            child: Text(l.retry),
-          ),
-        ]),
+        error: (e, _) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            ErrorBanner(e),
+            TextButton(
+              onPressed: () => ref.invalidate(partDetailProvider(partId)),
+              child: Text(l.retry),
+            ),
+          ],
+        ),
         data: (part) => RefreshIndicator(
           onRefresh: () => ref.refresh(partDetailProvider(partId).future),
           child: _PartDetailBody(part: part, highlightLotId: highlightLotId),
@@ -61,8 +68,11 @@ class PartDetailScreen extends ConsumerWidget {
 }
 
 /// Öffnet eine URL; zeigt bei Fehler eine Meldung.
-Future<void> openExternal(BuildContext context, Uri? url,
-    {LaunchMode mode = LaunchMode.externalApplication}) async {
+Future<void> openExternal(
+  BuildContext context,
+  Uri? url, {
+  LaunchMode mode = LaunchMode.externalApplication,
+}) async {
   final l = AppLocalizations.of(context);
   var ok = false;
   if (url != null) {
@@ -73,8 +83,9 @@ Future<void> openExternal(BuildContext context, Uri? url,
     }
   }
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l.openAttachmentFailed)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l.openAttachmentFailed)));
   }
 }
 
@@ -85,13 +96,26 @@ class _PartDetailBody extends ConsumerWidget {
   final int? highlightLotId;
 
   Future<void> _changeStock(
-      BuildContext context, WidgetRef ref, PartLot lot, StockChangeMode mode) async {
+    BuildContext context,
+    WidgetRef ref,
+    PartLot lot,
+    StockChangeMode mode,
+  ) async {
     final l = AppLocalizations.of(context);
-    final updated = await showStockChangeSheet(context, part: part, lot: lot, mode: mode);
+    final updated = await showStockChangeSheet(
+      context,
+      part: part,
+      lot: lot,
+      mode: mode,
+    );
     if (updated == null || !context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(l.stockChanged(formatAmount(context, updated.amount, part.unit))),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l.stockChanged(formatAmount(context, updated.amount, part.unit)),
+        ),
+      ),
+    );
     try {
       final fresh = await ref.refresh(partDetailProvider(part.id).future);
       // Liste aktualisieren, damit der neue Bestand dort ebenfalls stimmt.
@@ -131,38 +155,61 @@ class _PartDetailBody extends ConsumerWidget {
     final source = part.providerReference;
     final details = <_Detail>[
       if (part.category != null)
-        _Detail(l.detailCategory, part.category!.fullPath,
-            onTap: () => _showCategory(context, ref, part.category!),
-            tooltip: l.showPartsInCategory),
-      if (part.manufacturer != null) _Detail(l.detailManufacturer, part.manufacturer!.name),
+        _Detail(
+          l.detailCategory,
+          part.category!.fullPath,
+          onTap: () => _showCategory(context, ref, part.category!),
+          tooltip: l.showPartsInCategory,
+        ),
+      if (part.manufacturer != null)
+        _Detail(l.detailManufacturer, part.manufacturer!.name),
       if (part.manufacturerProductNumber.isNotEmpty)
         _Detail(l.detailMpn, part.manufacturerProductNumber, copyable: true),
       if (part.ipn != null) _Detail(l.detailIpn, part.ipn!, copyable: true),
       if (part.gtin != null) _Detail(l.detailGtin, part.gtin!, copyable: true),
-      if (part.footprint != null) _Detail(l.detailFootprint, part.footprint!.fullPath),
+      if (part.footprint != null)
+        _Detail(l.detailFootprint, part.footprint!.fullPath),
       if (part.mass != null && part.mass! > 0)
-        _Detail(l.detailMass, '${NumberFormat.decimalPattern(locale).format(part.mass)} g'),
+        _Detail(
+          l.detailMass,
+          '${NumberFormat.decimalPattern(locale).format(part.mass)} g',
+        ),
       if (part.unit != null)
-        _Detail(l.detailUnit,
-            [part.unit!.name, if (part.unit!.unit != null) '(${part.unit!.unit})'].join(' ')),
+        _Detail(
+          l.detailUnit,
+          [
+            part.unit!.name,
+            if (part.unit!.unit != null) '(${part.unit!.unit})',
+          ].join(' '),
+        ),
       if (part.minAmount > 0)
-        _Detail(l.detailMinAmount, formatAmount(context, part.minAmount, part.unit)),
+        _Detail(
+          l.detailMinAmount,
+          formatAmount(context, part.minAmount, part.unit),
+        ),
       if (source != null)
         _Detail(
           l.detailSource,
           [
-            [_providerName(source.providerKey), if (source.providerId != null) source.providerId!]
-                .join(' · '),
-            if (source.lastUpdated != null) l.sourceUpdated(date.format(source.lastUpdated!.toLocal())),
+            [
+              _providerName(source.providerKey),
+              if (source.providerId != null) source.providerId!,
+            ].join(' · '),
+            if (source.lastUpdated != null)
+              l.sourceUpdated(date.format(source.lastUpdated!.toLocal())),
           ].join('\n'),
           onTap: source.url == null
               ? null
               : () => openExternal(context, Uri.tryParse(source.url!)),
         ),
       _Detail(l.detailId, '${part.id}', copyable: true),
-      if (part.addedDate != null) _Detail(l.detailAdded, dateTime.format(part.addedDate!.toLocal())),
+      if (part.addedDate != null)
+        _Detail(l.detailAdded, dateTime.format(part.addedDate!.toLocal())),
       if (part.lastModified != null)
-        _Detail(l.detailModified, dateTime.format(part.lastModified!.toLocal())),
+        _Detail(
+          l.detailModified,
+          dateTime.format(part.lastModified!.toLocal()),
+        ),
     ];
 
     return ListView(
@@ -181,19 +228,29 @@ class _PartDetailBody extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SelectableText(part.name, style: theme.textTheme.titleLarge),
+                    SelectableText(
+                      part.name,
+                      style: theme.textTheme.titleLarge,
+                    ),
                     if (part.description.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      SelectableText(part.description, style: theme.textTheme.bodyMedium),
+                      SelectableText(
+                        part.description,
+                        style: theme.textTheme.bodyMedium,
+                      ),
                     ],
                     const SizedBox(height: 8),
                     Text(
-                      l.inStock(formatAmount(context, part.totalInstock, part.unit)),
+                      l.inStock(
+                        formatAmount(context, part.totalInstock, part.unit),
+                      ),
                       style: theme.textTheme.titleMedium,
                     ),
                     if (part.isBelowMinimum)
                       Text(
-                        l.belowMinimum(formatAmount(context, part.minAmount, part.unit)),
+                        l.belowMinimum(
+                          formatAmount(context, part.minAmount, part.unit),
+                        ),
                         style: TextStyle(color: theme.colorScheme.error),
                       ),
                   ],
@@ -212,16 +269,24 @@ class _PartDetailBody extends ConsumerWidget {
               children: [
                 if (datasheet != null)
                   OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                    onPressed: () => openExternal(context, api?.resolveMediaUrl(datasheet.mediaUrl),
-                        mode: LaunchMode.inAppBrowserView),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: () => openExternal(
+                      context,
+                      api?.resolveMediaUrl(datasheet.mediaUrl),
+                      mode: LaunchMode.inAppBrowserView,
+                    ),
                     icon: const Icon(Icons.picture_as_pdf_outlined),
                     label: Text(l.openDatasheet),
                   ),
                 if (manufacturerUrl != null)
                   OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-                    onPressed: () => openExternal(context, Uri.tryParse(manufacturerUrl)),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: () =>
+                        openExternal(context, Uri.tryParse(manufacturerUrl)),
                     icon: const Icon(Icons.factory_outlined),
                     label: Text(l.openManufacturerPage),
                   ),
@@ -241,7 +306,8 @@ class _PartDetailBody extends ConsumerWidget {
             part: part,
             lot: lot,
             highlighted: lot.id == highlightLotId,
-            onWithdraw: () => _changeStock(context, ref, lot, StockChangeMode.withdraw),
+            onWithdraw: () =>
+                _changeStock(context, ref, lot, StockChangeMode.withdraw),
             onAdd: () => _changeStock(context, ref, lot, StockChangeMode.add),
             onShowLocation: lot.storageLocation == null
                 ? null
@@ -305,7 +371,10 @@ class _PartDetailBody extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             // Part-DB speichert Kommentare als Markdown; Links sind antippbar.
-            child: LinkifiedText(part.comment.trim(), style: theme.textTheme.bodyMedium),
+            child: LinkifiedText(
+              part.comment.trim(),
+              style: theme.textTheme.bodyMedium,
+            ),
           ),
         ],
 
@@ -314,19 +383,26 @@ class _PartDetailBody extends ConsumerWidget {
           _SectionHeader(l.sectionAttachments),
           for (final a in part.attachments)
             ListTile(
-              leading: Icon(a.isPdf
-                  ? Icons.picture_as_pdf_outlined
-                  : a.looksLikeImage
-                      ? Icons.image_outlined
-                      : Icons.attach_file),
+              leading: Icon(
+                a.isPdf
+                    ? Icons.picture_as_pdf_outlined
+                    : a.looksLikeImage
+                    ? Icons.image_outlined
+                    : Icons.attach_file,
+              ),
               title: Text(a.name),
               subtitle: a.mediaUrl == null ? Text(l.privateAttachment) : null,
               enabled: a.mediaUrl != null,
-              trailing: a.mediaUrl == null ? null : const Icon(Icons.open_in_new, size: 18),
+              trailing: a.mediaUrl == null
+                  ? null
+                  : const Icon(Icons.open_in_new, size: 18),
               onTap: a.mediaUrl == null
                   ? null
-                  : () => openExternal(context, api?.resolveMediaUrl(a.mediaUrl),
-                      mode: LaunchMode.inAppBrowserView),
+                  : () => openExternal(
+                      context,
+                      api?.resolveMediaUrl(a.mediaUrl),
+                      mode: LaunchMode.inAppBrowserView,
+                    ),
             ),
         ],
       ],
@@ -334,22 +410,28 @@ class _PartDetailBody extends ConsumerWidget {
   }
 
   static String _providerName(String key) => switch (key.toLowerCase()) {
-        'mouser' => 'Mouser',
-        'digikey' => 'DigiKey',
-        'lcsc' => 'LCSC',
-        'farnell' => 'Farnell',
-        'element14' => 'element14',
-        'tme' => 'TME',
-        'octopart' => 'Octopart',
-        'reichelt' => 'Reichelt',
-        'pollin' => 'Pollin',
-        'conrad' => 'Conrad',
-        _ => key,
-      };
+    'mouser' => 'Mouser',
+    'digikey' => 'DigiKey',
+    'lcsc' => 'LCSC',
+    'farnell' => 'Farnell',
+    'element14' => 'element14',
+    'tme' => 'TME',
+    'octopart' => 'Octopart',
+    'reichelt' => 'Reichelt',
+    'pollin' => 'Pollin',
+    'conrad' => 'Conrad',
+    _ => key,
+  };
 }
 
 class _Detail {
-  const _Detail(this.label, this.value, {this.onTap, this.tooltip, this.copyable = false});
+  const _Detail(
+    this.label,
+    this.value, {
+    this.onTap,
+    this.tooltip,
+    this.copyable = false,
+  });
   final String label;
   final String value;
   final VoidCallback? onTap;
@@ -405,7 +487,11 @@ class _StatusChips extends StatelessWidget {
         ),
       if (part.needsReview)
         Chip(
-          avatar: Icon(Icons.rate_review_outlined, size: 16, color: scheme.error),
+          avatar: Icon(
+            Icons.rate_review_outlined,
+            size: 16,
+            color: scheme.error,
+          ),
           label: Text(l.needsReview),
           visualDensity: VisualDensity.compact,
         ),
@@ -424,13 +510,14 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-        child: Text(title,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(color: Theme.of(context).colorScheme.primary)),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+    child: Text(
+      title,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
 }
 
 /// Kompakte Zeile "Bezeichnung … Wert". Antippbar (Link/Filter) oder per
@@ -460,9 +547,12 @@ class _KeyValueRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 140,
-            child: Text(label,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -474,7 +564,11 @@ class _KeyValueRow extends StatelessWidget {
             ),
           ),
           if (onTap != null)
-            Icon(Icons.chevron_right, size: 18, color: theme.colorScheme.primary),
+            Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
         ],
       ),
     );
@@ -485,9 +579,13 @@ class _KeyValueRow extends StatelessWidget {
           ? () {
               Clipboard.setData(ClipboardData(text: value));
               ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                      content: Text(AppLocalizations.of(context).copiedToClipboard(value)),
-                      duration: const Duration(seconds: 1)));
+                SnackBar(
+                  content: Text(
+                    AppLocalizations.of(context).copiedToClipboard(value),
+                  ),
+                  duration: const Duration(seconds: 1),
+                ),
+              );
             }
           : null,
       child: row,
@@ -504,15 +602,31 @@ class _OrderDetailCard extends StatelessWidget {
 
   /// Nachkommastellen einheitlich für die ganze Staffel (2–5).
   int get _digits => order.prices
-      .map((p) => p.pricePerUnit.toStringAsFixed(5).replaceFirst(RegExp(r'0+$'), '').split('.').last.length)
+      .map(
+        (p) => p.pricePerUnit
+            .toStringAsFixed(5)
+            .replaceFirst(RegExp(r'0+$'), '')
+            .split('.')
+            .last
+            .length,
+      )
       .fold(2, (a, b) => b > a ? b : a)
       .clamp(2, 5);
 
   String _price(String locale, double value, String? iso) {
     final digits = _digits;
     final code = iso ?? baseCurrency;
-    if (code == null) return NumberFormat.decimalPatternDigits(locale: locale, decimalDigits: digits).format(value);
-    return NumberFormat.simpleCurrency(locale: locale, name: code, decimalDigits: digits).format(value);
+    if (code == null) {
+      return NumberFormat.decimalPatternDigits(
+        locale: locale,
+        decimalDigits: digits,
+      ).format(value);
+    }
+    return NumberFormat.simpleCurrency(
+      locale: locale,
+      name: code,
+      decimalDigits: digits,
+    ).format(value);
   }
 
   @override
@@ -532,16 +646,24 @@ class _OrderDetailCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.local_shipping_outlined, color: theme.colorScheme.primary),
+                Icon(
+                  Icons.local_shipping_outlined,
+                  color: theme.colorScheme.primary,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(order.supplier?.name ?? '—', style: theme.textTheme.titleMedium),
+                      Text(
+                        order.supplier?.name ?? '—',
+                        style: theme.textTheme.titleMedium,
+                      ),
                       if (order.supplierPartNumber.isNotEmpty)
-                        SelectableText(l.orderNumber(order.supplierPartNumber),
-                            style: theme.textTheme.bodySmall),
+                        SelectableText(
+                          l.orderNumber(order.supplierPartNumber),
+                          style: theme.textTheme.bodySmall,
+                        ),
                     ],
                   ),
                 ),
@@ -555,37 +677,53 @@ class _OrderDetailCard extends StatelessWidget {
             if (order.obsolete)
               Padding(
                 padding: const EdgeInsets.only(left: 36, top: 4),
-                child: Text(l.obsolete, style: TextStyle(color: theme.colorScheme.error)),
+                child: Text(
+                  l.obsolete,
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
               ),
             if (order.prices.isNotEmpty) ...[
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.only(left: 36, right: 8),
                 child: Table(
-                  columnWidths: const {0: IntrinsicColumnWidth(), 1: FlexColumnWidth()},
+                  columnWidths: const {
+                    0: IntrinsicColumnWidth(),
+                    1: FlexColumnWidth(),
+                  },
                   children: [
                     for (final p in order.prices)
-                      TableRow(children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text(l.priceTier(qty.format(p.minQuantity)),
-                              style: theme.textTheme.bodyMedium
-                                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text(_price(locale, p.pricePerUnit, p.currencyIso),
-                              textAlign: TextAlign.end, style: theme.textTheme.bodyMedium),
-                        ),
-                      ]),
+                      TableRow(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Text(
+                              l.priceTier(qty.format(p.minQuantity)),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Text(
+                              _price(locale, p.pricePerUnit, p.currencyIso),
+                              textAlign: TextAlign.end,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),
               if (order.pricesIncludeVat != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 36, top: 4),
-                  child: Text(order.pricesIncludeVat! ? l.pricesInclVat : l.pricesExclVat,
-                      style: theme.textTheme.bodySmall),
+                  child: Text(
+                    order.pricesIncludeVat! ? l.pricesInclVat : l.pricesExclVat,
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
             ],
           ],
@@ -618,25 +756,34 @@ class _LotCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final location = lot.storageLocation;
-    final date = DateFormat.yMd(Localizations.localeOf(context).toLanguageTag());
+    final date = DateFormat.yMd(
+      Localizations.localeOf(context).toLanguageTag(),
+    );
     final expired = lot.isExpired(DateTime.now());
 
     final extra = <Widget>[
-      if (lot.description.isNotEmpty) Text(lot.description, style: theme.textTheme.bodyMedium),
-      if (lot.comment.isNotEmpty) LinkifiedText(lot.comment, style: theme.textTheme.bodySmall),
+      if (lot.description.isNotEmpty)
+        Text(lot.description, style: theme.textTheme.bodyMedium),
+      if (lot.comment.isNotEmpty)
+        LinkifiedText(lot.comment, style: theme.textTheme.bodySmall),
       if (lot.expirationDate != null)
         Text(
           expired
               ? l.lotExpired(date.format(lot.expirationDate!.toLocal()))
               : l.lotExpires(date.format(lot.expirationDate!.toLocal())),
-          style: theme.textTheme.bodySmall?.copyWith(color: expired ? scheme.error : null),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: expired ? scheme.error : null,
+          ),
         ),
       if (lot.userBarcode != null)
         Text(l.lotBarcode(lot.userBarcode!), style: theme.textTheme.bodySmall),
       if (lot.lastStocktakeAt != null)
-        Text(l.lotStocktake(date.format(lot.lastStocktakeAt!.toLocal())),
-            style: theme.textTheme.bodySmall),
-      if (lot.owner != null) Text(l.lotOwner(lot.owner!.name), style: theme.textTheme.bodySmall),
+        Text(
+          l.lotStocktake(date.format(lot.lastStocktakeAt!.toLocal())),
+          style: theme.textTheme.bodySmall,
+        ),
+      if (lot.owner != null)
+        Text(l.lotOwner(lot.owner!.name), style: theme.textTheme.bodySmall),
     ];
 
     return Card(
@@ -644,7 +791,8 @@ class _LotCard extends StatelessWidget {
       shape: highlighted
           ? RoundedRectangleBorder(
               side: BorderSide(color: scheme.primary, width: 2),
-              borderRadius: BorderRadius.circular(12))
+              borderRadius: BorderRadius.circular(12),
+            )
           : null,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
@@ -660,15 +808,26 @@ class _LotCard extends StatelessWidget {
                   child: InkWell(
                     onTap: onShowLocation,
                     child: Semantics(
-                      hint: onShowLocation == null ? null : l.showPartsInLocation,
+                      hint: onShowLocation == null
+                          ? null
+                          : l.showPartsInLocation,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(location?.name ?? l.noStorageLocation,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                  color: onShowLocation != null ? scheme.primary : null)),
-                          if (location != null && location.fullPath != location.name)
-                            Text(location.fullPath, style: theme.textTheme.bodySmall),
+                          Text(
+                            location?.name ?? l.noStorageLocation,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: onShowLocation != null
+                                  ? scheme.primary
+                                  : null,
+                            ),
+                          ),
+                          if (location != null &&
+                              location.fullPath != location.name)
+                            Text(
+                              location.fullPath,
+                              style: theme.textTheme.bodySmall,
+                            ),
                         ],
                       ),
                     ),
@@ -688,7 +847,10 @@ class _LotCard extends StatelessWidget {
             if (extra.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(left: 36, top: 4),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: extra),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: extra,
+                ),
               ),
             if (lot.needsRefill)
               Padding(
@@ -703,7 +865,9 @@ class _LotCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton.icon(
-                  onPressed: lot.instockUnknown || lot.amount <= 0 ? null : onWithdraw,
+                  onPressed: lot.instockUnknown || lot.amount <= 0
+                      ? null
+                      : onWithdraw,
                   icon: const Icon(Icons.remove_circle_outline),
                   label: Text(l.withdraw),
                 ),

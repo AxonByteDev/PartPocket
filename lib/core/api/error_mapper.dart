@@ -23,7 +23,8 @@ ApiFailure mapDioException(DioException e) {
       if (err is HandshakeException || err is TlsException) {
         return CertificateFailure(err.toString());
       }
-      if (err is SocketException || e.type == DioExceptionType.connectionError) {
+      if (err is SocketException ||
+          e.type == DioExceptionType.connectionError) {
         return ServerUnreachableFailure(err?.toString() ?? e.message);
       }
       return UnknownFailure(err?.toString() ?? e.message);

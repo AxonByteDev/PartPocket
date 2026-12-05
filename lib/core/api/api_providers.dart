@@ -13,8 +13,11 @@ final plainDioProvider = Provider<Dio>((ref) => createDio());
 
 /// Profil-ID der aktiven Sitzung. Ändert sich NICHT bei Token-Erneuerung,
 /// sodass die dio-Instanz samt TokenManager erhalten bleibt.
-final _activeProfileIdProvider = Provider<String?>((ref) => ref.watch(
-    sessionControllerProvider.select((s) => s.value?.session?.profile.id)));
+final _activeProfileIdProvider = Provider<String?>(
+  (ref) => ref.watch(
+    sessionControllerProvider.select((s) => s.value?.session?.profile.id),
+  ),
+);
 
 /// Authentifizierte dio-Instanz für die aktive Sitzung.
 final authenticatedDioProvider = Provider<Dio?>((ref) {

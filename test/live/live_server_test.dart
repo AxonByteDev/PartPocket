@@ -36,19 +36,27 @@ void main() {
   test('Server-Prüfung', () async {
     final d = await repo.checkServer(url!);
     // ignore: avoid_print
-    print('base=${d.baseUrl} oauth=${d.oauthAvailable} '
-        'dcr=${d.oauth?.supportsDynamicRegistration} '
-        'upgraded=${d.oauth?.upgradedToHttps} public=${d.publicInfo?.version}');
+    print(
+      'base=${d.baseUrl} oauth=${d.oauthAvailable} '
+      'dcr=${d.oauth?.supportsDynamicRegistration} '
+      'upgraded=${d.oauth?.upgradedToHttps} public=${d.publicInfo?.version}',
+    );
   }, skip: skip);
 
-  test('Login mit API-Token', () async {
-    final d = await repo.checkServer(url!);
-    final s = await repo.loginWithApiToken(d.baseUrl, token!);
-    // ignore: avoid_print
-    print('user=${s.profile.userName} version=${s.profile.serverVersion} '
-        'title=${s.profile.displayName}');
-    expect(s.profile.serverVersion, isNotNull);
-  }, skip: skip ?? (token == null ? 'PARTDB_TOKEN nicht gesetzt' : null));
+  test(
+    'Login mit API-Token',
+    () async {
+      final d = await repo.checkServer(url!);
+      final s = await repo.loginWithApiToken(d.baseUrl, token!);
+      // ignore: avoid_print
+      print(
+        'user=${s.profile.userName} version=${s.profile.serverVersion} '
+        'title=${s.profile.displayName}',
+      );
+      expect(s.profile.serverVersion, isNotNull);
+    },
+    skip: skip ?? (token == null ? 'PARTDB_TOKEN nicht gesetzt' : null),
+  );
 
   group('Bauteile (nur lesend)', () {
     late PartsRepository parts;
@@ -59,33 +67,53 @@ void main() {
       parts = PartsRepository(api);
     });
 
-    test('Suche, Filter, Detail, Struktur-Daten, Scan', () async {
-      const f = PartSearchFilter(text: 'esp');
-      final batch = await parts.search(f, parts.initialCursor(f));
-      // ignore: avoid_print
-      print('Suche "esp": ${batch.items.length} Treffer, z. B. ${batch.items.take(3).map((p) => p.name).toList()}');
-      expect(batch.items, isNotEmpty);
+    test(
+      'Suche, Filter, Detail, Struktur-Daten, Scan',
+      () async {
+        const f = PartSearchFilter(text: 'esp');
+        final batch = await parts.search(f, parts.initialCursor(f));
+        // ignore: avoid_print
+        print(
+          'Suche "esp": ${batch.items.length} Treffer, z. B. ${batch.items.take(3).map((p) => p.name).toList()}',
+        );
+        expect(batch.items, isNotEmpty);
 
-      final cats = await api.getAllCategories();
-      final locs = await api.getAllStorageLocations();
-      // ignore: avoid_print
-      print('Kategorien: ${cats.length}, Lagerorte: ${locs.length}, z. B. ${locs.first.fullPath}');
-      expect(cats, isNotEmpty);
+        final cats = await api.getAllCategories();
+        final locs = await api.getAllStorageLocations();
+        // ignore: avoid_print
+        print(
+          'Kategorien: ${cats.length}, Lagerorte: ${locs.length}, z. B. ${locs.first.fullPath}',
+        );
+        expect(cats, isNotEmpty);
 
-      final locFilter = PartSearchFilter(storageLocation: locs.first);
-      final withLoc = await parts.search(locFilter, parts.initialCursor(locFilter));
-      // ignore: avoid_print
-      print('Im Lagerort ${locs.first.name} (inkl. Unterorte): ${withLoc.items.length} (1. Seite)');
+        final locFilter = PartSearchFilter(storageLocation: locs.first);
+        final withLoc = await parts.search(
+          locFilter,
+          parts.initialCursor(locFilter),
+        );
+        // ignore: avoid_print
+        print(
+          'Im Lagerort ${locs.first.name} (inkl. Unterorte): ${withLoc.items.length} (1. Seite)',
+        );
 
-      final detail = await parts.getPart(batch.items.first.id);
-      // ignore: avoid_print
-      print('Detail ${detail.name}: ${detail.lots.length} Bestände, ${detail.parameters.length} Parameter, '
-          'Bild=${api.resolveMediaUrl(detail.previewPicture?.thumbnailUrl ?? detail.previewPicture?.mediaUrl)}');
+        final detail = await parts.getPart(batch.items.first.id);
+        // ignore: avoid_print
+        print(
+          'Detail ${detail.name}: ${detail.lots.length} Bestände, ${detail.parameters.length} Parameter, '
+          'Bild=${api.resolveMediaUrl(detail.previewPicture?.thumbnailUrl ?? detail.previewPicture?.mediaUrl)}',
+        );
 
-      if (detail.lots.isNotEmpty) {
-        final dest = await BarcodeResolver(api).resolve('L${detail.lots.first.id.toString().padLeft(4, '0')}');
-        expect(dest, isA<OpenPart>().having((d) => d.partId, 'part', detail.id));
-      }
-    }, skip: skip ?? (token == null ? 'PARTDB_TOKEN nicht gesetzt' : null));
+        if (detail.lots.isNotEmpty) {
+          final dest = await BarcodeResolver(
+            api,
+          ).resolve('L${detail.lots.first.id.toString().padLeft(4, '0')}');
+          expect(
+            dest,
+            isA<OpenPart>().having((d) => d.partId, 'part', detail.id),
+          );
+        }
+      },
+      skip: skip ?? (token == null ? 'PARTDB_TOKEN nicht gesetzt' : null),
+    );
   });
 }

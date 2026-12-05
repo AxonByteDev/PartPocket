@@ -17,13 +17,15 @@ void main() {
     tester.platformDispatcher.localeTestValue = const Locale('de');
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        sessionStoreProvider.overrideWithValue(MemorySessionStore()),
-        plainDioProvider.overrideWithValue(createDio(adapter: http)),
-      ],
-      child: const PartPocketApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sessionStoreProvider.overrideWithValue(MemorySessionStore()),
+          plainDioProvider.overrideWithValue(createDio(adapter: http)),
+        ],
+        child: const PartPocketApp(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -45,7 +47,9 @@ void main() {
   testWidgets('http:// wird abgelehnt', (tester) async {
     await pumpApp(tester);
     await tester.enterText(
-        find.byKey(OnboardingScreen.serverFieldKey), 'http://parts.example.com');
+      find.byKey(OnboardingScreen.serverFieldKey),
+      'http://parts.example.com',
+    );
     await tester.tap(find.byKey(OnboardingScreen.connectButtonKey));
     await tester.pumpAndSettle();
     expect(find.textContaining('nur HTTPS'), findsOneWidget);
@@ -55,21 +59,30 @@ void main() {
   testWidgets('keine Part-DB unter der Adresse', (tester) async {
     await pumpApp(tester);
     await tester.enterText(
-        find.byKey(OnboardingScreen.serverFieldKey), 'example.com');
+      find.byKey(OnboardingScreen.serverFieldKey),
+      'example.com',
+    );
     await tester.tap(find.byKey(OnboardingScreen.connectButtonKey));
     await tester.pumpAndSettle();
     expect(find.textContaining('keine Part-DB-Instanz'), findsOneWidget);
   });
 
-  testWidgets('gültiger Server führt zur Anmeldung mit OAuth-Button',
-      (tester) async {
+  testWidgets('gültiger Server führt zur Anmeldung mit OAuth-Button', (
+    tester,
+  ) async {
     http.onJson('GET', '/api/info', 401, {'title': 'Unauthorized'});
     http.onJson(
-        'GET', '/.well-known/oauth-authorization-server', 200, realMetadata);
+      'GET',
+      '/.well-known/oauth-authorization-server',
+      200,
+      realMetadata,
+    );
 
     await pumpApp(tester);
     await tester.enterText(
-        find.byKey(OnboardingScreen.serverFieldKey), 'parts.example.com/');
+      find.byKey(OnboardingScreen.serverFieldKey),
+      'parts.example.com/',
+    );
     await tester.tap(find.byKey(OnboardingScreen.connectButtonKey));
     await tester.pumpAndSettle();
 
@@ -77,15 +90,19 @@ void main() {
     expect(find.text('parts.example.com'), findsOneWidget);
     // http://-Metadaten -> Hinweis für Admins
     expect(find.textContaining('TRUSTED_PROXIES'), findsOneWidget);
-    expect(http.requests.first.uri.toString(),
-        startsWith('https://parts.example.com/'));
+    expect(
+      http.requests.first.uri.toString(),
+      startsWith('https://parts.example.com/'),
+    );
   });
 
   testWidgets('Server ohne OAuth zeigt API-Token-Formular', (tester) async {
     http.onJson('GET', '/api/info', 401, {'title': 'Unauthorized'});
     await pumpApp(tester);
     await tester.enterText(
-        find.byKey(OnboardingScreen.serverFieldKey), 'parts.example.com');
+      find.byKey(OnboardingScreen.serverFieldKey),
+      'parts.example.com',
+    );
     await tester.tap(find.byKey(OnboardingScreen.connectButtonKey));
     await tester.pumpAndSettle();
     expect(find.text('Mit API-Token anmelden'), findsOneWidget);

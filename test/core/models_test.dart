@@ -23,7 +23,10 @@ void main() {
     test('Bauteil mit internen Anhängen (PDF + Bild)', () {
       final p = Part.fromJson(fixture('part_179.json') as Map<String, dynamic>);
       expect(p.masterPicture, isNotNull);
-      expect(p.previewPicture!.thumbnailUrl, startsWith('//parts.example.com/media/cache/'));
+      expect(
+        p.previewPicture!.thumbnailUrl,
+        startsWith('//parts.example.com/media/cache/'),
+      );
       expect(p.datasheet!.name, 'CHONGCD11XSERIES.pdf');
       expect(p.datasheet!.mediaUrl, startsWith('/media/part/'));
     });
@@ -53,16 +56,31 @@ void main() {
     });
 
     test('Listenansicht: Orderdetails nur als Referenz → ausgeblendet', () {
-      final p = Part.fromJson({'id': 1, 'name': 'X', 'orderdetails': [{'id': 1}]});
+      final p = Part.fromJson({
+        'id': 1,
+        'name': 'X',
+        'orderdetails': [
+          {'id': 1},
+        ],
+      });
       expect(p.orderDetails, isEmpty);
     });
 
     test('Status, Tags, Bestandsfelder', () {
       final p = Part.fromJson({
-        'id': 1, 'name': 'X', 'manufacturing_status': 'nrfnd', 'tags': 'smd, 0805,,  rot ',
+        'id': 1,
+        'name': 'X',
+        'manufacturing_status': 'nrfnd',
+        'tags': 'smd, 0805,,  rot ',
         'partLots': [
-          {'id': 1, 'amount': 1, 'user_barcode': 'ABC', 'expiration_date': '2020-01-01T00:00:00+00:00',
-           'last_stocktake_at': '2026-01-01T10:00:00+00:00', 'owner': {'id': 3, 'name': 'max'}},
+          {
+            'id': 1,
+            'amount': 1,
+            'user_barcode': 'ABC',
+            'expiration_date': '2020-01-01T00:00:00+00:00',
+            'last_stocktake_at': '2026-01-01T10:00:00+00:00',
+            'owner': {'id': 3, 'name': 'max'},
+          },
         ],
       });
       expect(p.manufacturingStatus, ManufacturingStatus.nrfnd);
@@ -82,10 +100,14 @@ void main() {
     });
 
     test('tolerant gegenüber fehlenden Feldern', () {
-      final p = Part.fromJson({'id': 1, 'name': 'X', 'partLots': [
-        {'id': 2, 'amount': '4.5'},
-        {'id': 3, 'amount': 1, 'instock_unknown': true},
-      ]});
+      final p = Part.fromJson({
+        'id': 1,
+        'name': 'X',
+        'partLots': [
+          {'id': 2, 'amount': '4.5'},
+          {'id': 3, 'amount': 1, 'instock_unknown': true},
+        ],
+      });
       expect(p.totalInstock, 4.5); // unbekannte Mengen nicht mitgezählt
       expect(p.lots.first.storageLocation, isNull);
       expect(p.parameters, isEmpty);
@@ -93,21 +115,33 @@ void main() {
     });
 
     test('Parameter ohne formatted', () {
-      final p = PartParameter.fromJson(
-          {'id': 1, 'name': 'U', 'value_typical': 5, 'unit': 'V'})!;
+      final p = PartParameter.fromJson({
+        'id': 1,
+        'name': 'U',
+        'value_typical': 5,
+        'unit': 'V',
+      })!;
       expect(p.formatted, '5 V');
     });
 
     test('Mindestbestand', () {
-      final p = Part.fromJson({'id': 1, 'name': 'X', 'total_instock': 2, 'minamount': 5});
+      final p = Part.fromJson({
+        'id': 1,
+        'name': 'X',
+        'total_instock': 2,
+        'minamount': 5,
+      });
       expect(p.isBelowMinimum, isTrue);
     });
   });
 
   group('PartsQuery', () {
     test('Textsuche als "enthält", Unterelemente mit ++', () {
-      final q = const PartsQuery(text: ' esp ', categoryId: 4, storageLocationId: 21)
-          .toQueryParameters(page: 2, itemsPerPage: 30);
+      final q = const PartsQuery(
+        text: ' esp ',
+        categoryId: 4,
+        storageLocationId: 21,
+      ).toQueryParameters(page: 2, itemsPerPage: 30);
       expect(q, {
         'page': 2,
         'itemsPerPage': 30,
@@ -120,8 +154,12 @@ void main() {
 
     test('exakte IPN-Suche ohne Unterelemente', () {
       final q = const PartsQuery(
-              text: 'IPN-1', textField: PartTextField.ipn, exact: true, includeChildren: false, categoryId: 1)
-          .toQueryParameters(page: 1, itemsPerPage: 1);
+        text: 'IPN-1',
+        textField: PartTextField.ipn,
+        exact: true,
+        includeChildren: false,
+        categoryId: 1,
+      ).toQueryParameters(page: 1, itemsPerPage: 1);
       expect(q['ipn'], 'IPN-1');
       expect(q['category'], '1');
       expect(q.containsKey('name'), isFalse);

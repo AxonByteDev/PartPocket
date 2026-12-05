@@ -44,8 +44,12 @@ class BarcodeResolver {
     if (lots.isNotEmpty) return _resolveTarget(PartLotTarget(lots.first.id));
 
     final parts = await _api.getParts(
-      PartsQuery(text: code, textField: PartTextField.ipn, exact: true,
-          includeChildren: false),
+      PartsQuery(
+        text: code,
+        textField: PartTextField.ipn,
+        exact: true,
+        includeChildren: false,
+      ),
       itemsPerPage: 1,
     );
     if (parts.isNotEmpty) return OpenPart(parts.first.id);

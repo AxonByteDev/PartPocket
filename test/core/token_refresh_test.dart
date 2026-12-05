@@ -14,14 +14,17 @@ void main() {
   final tokenEndpoint = Uri.parse('https://parts.example.com/oauth/token');
   final base = Uri.parse('https://parts.example.com');
 
-  OAuthCredentials creds({String access = 'A1', Duration validFor = const Duration(minutes: 30), String? refresh = 'R1'}) =>
-      OAuthCredentials(
-        accessToken: access,
-        refreshToken: refresh,
-        expiresAt: now.add(validFor),
-        clientId: 'client',
-        tokenEndpoint: tokenEndpoint,
-      );
+  OAuthCredentials creds({
+    String access = 'A1',
+    Duration validFor = const Duration(minutes: 30),
+    String? refresh = 'R1',
+  }) => OAuthCredentials(
+    accessToken: access,
+    refreshToken: refresh,
+    expiresAt: now.add(validFor),
+    clientId: 'client',
+    tokenEndpoint: tokenEndpoint,
+  );
 
   late FakeAdapter http;
   late List<Credentials> saved;
@@ -29,12 +32,12 @@ void main() {
   late int refreshCalls;
 
   TokenManager manager(Credentials c) => TokenManager(
-        credentials: c,
-        refresher: TokenRefresher(createDio(adapter: http), clock: () => now),
-        onCredentialsChanged: (c) async => saved.add(c),
-        onSessionExpired: () => expiredCalls++,
-        clock: () => now,
-      );
+    credentials: c,
+    refresher: TokenRefresher(createDio(adapter: http), clock: () => now),
+    onCredentialsChanged: (c) async => saved.add(c),
+    onSessionExpired: () => expiredCalls++,
+    clock: () => now,
+  );
 
   (PartDbApi, TokenManager) api(Credentials c) {
     final tokens = manager(c);
@@ -43,7 +46,11 @@ void main() {
     return (PartDbApi(dio), tokens);
   }
 
-  void tokenEndpointReturns(String access, {String refresh = 'R2', Duration delay = Duration.zero}) {
+  void tokenEndpointReturns(
+    String access, {
+    String refresh = 'R2',
+    Duration delay = Duration.zero,
+  }) {
     http.on('POST', '/oauth/token', (req) async {
       refreshCalls++;
       await Future<void>.delayed(delay);
@@ -117,8 +124,10 @@ void main() {
   });
 
   test('abgelehnter Refresh-Token -> Sitzung abgelaufen', () async {
-    http.onJson('POST', '/oauth/token', 400,
-        {'error': 'invalid_grant', 'error_description': 'revoked'});
+    http.onJson('POST', '/oauth/token', 400, {
+      'error': 'invalid_grant',
+      'error_description': 'revoked',
+    });
     infoAccepts('nobody');
     final (a, _) = api(creds(validFor: Duration.zero));
     await expectLater(a.getInfo(), throwsA(isA<UnauthorizedFailure>()));
@@ -134,17 +143,25 @@ void main() {
   });
 
   test('403 wird als ForbiddenFailure gemeldet, ohne Logout', () async {
-    http.onJson('GET', '/api/info', 403,
-        {'title': 'An error occurred', 'detail': 'Access Denied.', 'status': 403});
+    http.onJson('GET', '/api/info', 403, {
+      'title': 'An error occurred',
+      'detail': 'Access Denied.',
+      'status': 403,
+    });
     final (a, _) = api(creds());
     await expectLater(a.getInfo(), throwsA(isA<ForbiddenFailure>()));
     expect(expiredCalls, 0);
   });
 
   test('Netzwerkfehler beim Refresh beendet die Sitzung NICHT', () async {
-    http.on('POST', '/oauth/token',
-        (req) async => throw DioException.connectionError(
-            requestOptions: req, reason: 'offline'));
+    http.on(
+      'POST',
+      '/oauth/token',
+      (req) async => throw DioException.connectionError(
+        requestOptions: req,
+        reason: 'offline',
+      ),
+    );
     final (a, _) = api(creds(validFor: Duration.zero));
     await expectLater(a.getInfo(), throwsA(isA<ServerUnreachableFailure>()));
     expect(expiredCalls, 0);

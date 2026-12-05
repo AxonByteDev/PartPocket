@@ -17,7 +17,9 @@ class AuthInterceptor extends Interceptor {
 
   @override
   Future<void> onRequest(
-      RequestOptions options, RequestInterceptorHandler handler) async {
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
     try {
       final token = await _tokens.validAccessToken();
       options.headers['Authorization'] = 'Bearer $token';
@@ -29,13 +31,18 @@ class AuthInterceptor extends Interceptor {
 
   @override
   Future<void> onError(
-      DioException err, ErrorInterceptorHandler handler) async {
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
     final req = err.requestOptions;
     if (err.response?.statusCode != 401 || req.extra[_retriedKey] == true) {
       return handler.next(_withFailure(err));
     }
-    final sent = (req.headers['Authorization'] as String?)
-            ?.replaceFirst('Bearer ', '') ??
+    final sent =
+        (req.headers['Authorization'] as String?)?.replaceFirst(
+          'Bearer ',
+          '',
+        ) ??
         '';
     final newToken = await _tokens.handleUnauthorized(sent);
     if (newToken == null) return handler.next(_withFailure(err));

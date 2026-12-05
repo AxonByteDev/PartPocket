@@ -11,9 +11,9 @@ typedef FakeHandler = FutureOr<FakeResponse> Function(RequestOptions req);
 
 class FakeResponse {
   FakeResponse(this.status, [Object? body, String? contentType])
-      : body = body is String ? body : (body == null ? '' : jsonEncode(body)),
-        contentType = contentType ??
-            (body is String ? 'text/html' : 'application/json');
+    : body = body is String ? body : (body == null ? '' : jsonEncode(body)),
+      contentType =
+          contentType ?? (body is String ? 'text/html' : 'application/json');
 
   final int status;
   final String body;
@@ -32,26 +32,42 @@ class FakeAdapter implements HttpClientAdapter {
       on(method, path, (_) async => FakeResponse(status, body));
 
   /// Wirft beim Aufruf von [path] eine Verbindungs-Exception.
-  void fail(String method, String path, Object error) => on(method, path,
-      (req) async => throw DioException(
-          requestOptions: req, error: error, type: DioExceptionType.unknown));
+  void fail(String method, String path, Object error) => on(
+    method,
+    path,
+    (req) async => throw DioException(
+      requestOptions: req,
+      error: error,
+      type: DioExceptionType.unknown,
+    ),
+  );
 
   @override
-  Future<ResponseBody> fetch(RequestOptions options,
-      Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
     requests.add(options);
     final key = '${options.method} ${options.uri.path}';
     final handler = routes[key];
     if (handler == null) {
-      return ResponseBody.fromString('not found', 404,
-          headers: {
-            Headers.contentTypeHeader: ['text/html']
-          });
+      return ResponseBody.fromString(
+        'not found',
+        404,
+        headers: {
+          Headers.contentTypeHeader: ['text/html'],
+        },
+      );
     }
     final r = await handler(options);
-    return ResponseBody.fromString(r.body, r.status, headers: {
-      Headers.contentTypeHeader: [r.contentType],
-    });
+    return ResponseBody.fromString(
+      r.body,
+      r.status,
+      headers: {
+        Headers.contentTypeHeader: [r.contentType],
+      },
+    );
   }
 
   @override

@@ -6,32 +6,32 @@ import '../util/server_url.dart';
 
 /// Übersetzt Fehler aus der API-/Auth-Schicht in verständliche Texte.
 String failureMessage(AppLocalizations l, Object error) => switch (error) {
-      InvalidServerUrlException(reason: InvalidServerUrlReason.empty) =>
-        l.errorUrlEmpty,
-      InvalidServerUrlException(
-        reason: InvalidServerUrlReason.insecureScheme ||
-            InvalidServerUrlReason.unsupportedScheme
-      ) =>
-        l.errorUrlInsecure,
-      InvalidServerUrlException() => l.errorUrlInvalid,
-      ServerUnreachableFailure() => l.errorUnreachable,
-      CertificateFailure() => l.errorCertificate,
-      NotPartDbFailure() => l.errorNotPartDb,
-      ApiUnavailableFailure() => l.errorApiUnavailable,
-      UnauthorizedFailure() => l.errorUnauthorized,
-      ForbiddenFailure() => l.errorForbidden,
-      NotFoundFailure() => l.errorNotFound,
-      ServerErrorFailure(:final statusCode) => l.errorServer(statusCode),
-      InsecureOAuthConfigFailure() => l.errorOAuthConfig,
-      OAuthFailure() => l.errorOAuth,
-      _ => l.errorUnknown,
-    };
+  InvalidServerUrlException(reason: InvalidServerUrlReason.empty) =>
+    l.errorUrlEmpty,
+  InvalidServerUrlException(
+    reason: InvalidServerUrlReason.insecureScheme ||
+        InvalidServerUrlReason.unsupportedScheme,
+  ) =>
+    l.errorUrlInsecure,
+  InvalidServerUrlException() => l.errorUrlInvalid,
+  ServerUnreachableFailure() => l.errorUnreachable,
+  CertificateFailure() => l.errorCertificate,
+  NotPartDbFailure() => l.errorNotPartDb,
+  ApiUnavailableFailure() => l.errorApiUnavailable,
+  UnauthorizedFailure() => l.errorUnauthorized,
+  ForbiddenFailure() => l.errorForbidden,
+  NotFoundFailure() => l.errorNotFound,
+  ServerErrorFailure(:final statusCode) => l.errorServer(statusCode),
+  InsecureOAuthConfigFailure() => l.errorOAuthConfig,
+  OAuthFailure() => l.errorOAuth,
+  _ => l.errorUnknown,
+};
 
 String? failureDetail(Object error) => switch (error) {
-      ApiFailure(:final detail) => detail,
-      InvalidServerUrlException() => null,
-      _ => error.toString(),
-    };
+  ApiFailure(:final detail) => detail,
+  InvalidServerUrlException() => null,
+  _ => error.toString(),
+};
 
 /// Fehlerbox mit optionalen technischen Details.
 class ErrorBanner extends StatelessWidget {
@@ -66,16 +66,23 @@ class ErrorBanner extends StatelessWidget {
             ),
             if (detail != null && detail.isNotEmpty)
               Theme(
-                data: Theme.of(context)
-                    .copyWith(dividerColor: Colors.transparent),
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   tilePadding: EdgeInsets.zero,
-                  title: Text(l.showDetails,
-                      style: TextStyle(color: scheme.onErrorContainer)),
+                  title: Text(
+                    l.showDetails,
+                    style: TextStyle(color: scheme.onErrorContainer),
+                  ),
                   children: [
-                    SelectableText(detail,
-                        style: TextStyle(
-                            fontSize: 12, color: scheme.onErrorContainer)),
+                    SelectableText(
+                      detail,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onErrorContainer,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -106,8 +113,10 @@ class InfoBanner extends StatelessWidget {
             Icon(icon, color: scheme.onSecondaryContainer),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(text,
-                  style: TextStyle(color: scheme.onSecondaryContainer)),
+              child: Text(
+                text,
+                style: TextStyle(color: scheme.onSecondaryContainer),
+              ),
             ),
           ],
         ),

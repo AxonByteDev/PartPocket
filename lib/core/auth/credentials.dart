@@ -59,29 +59,30 @@ class OAuthCredentials extends Credentials {
   final Uri tokenEndpoint;
 
   /// Token gilt als abgelaufen, wenn weniger als [leeway] Restlaufzeit bleibt.
-  bool isExpired(DateTime now, {Duration leeway = const Duration(seconds: 60)}) =>
-      !now.add(leeway).isBefore(expiresAt);
+  bool isExpired(
+    DateTime now, {
+    Duration leeway = const Duration(seconds: 60),
+  }) => !now.add(leeway).isBefore(expiresAt);
 
   OAuthCredentials copyWith({
     String? accessToken,
     String? refreshToken,
     DateTime? expiresAt,
-  }) =>
-      OAuthCredentials(
-        accessToken: accessToken ?? this.accessToken,
-        refreshToken: refreshToken ?? this.refreshToken,
-        expiresAt: expiresAt ?? this.expiresAt,
-        clientId: clientId,
-        tokenEndpoint: tokenEndpoint,
-      );
+  }) => OAuthCredentials(
+    accessToken: accessToken ?? this.accessToken,
+    refreshToken: refreshToken ?? this.refreshToken,
+    expiresAt: expiresAt ?? this.expiresAt,
+    clientId: clientId,
+    tokenEndpoint: tokenEndpoint,
+  );
 
   @override
   Map<String, dynamic> toJson() => {
-        'type': 'oauth',
-        'access_token': accessToken,
-        'refresh_token': refreshToken,
-        'expires_at': expiresAt.toUtc().toIso8601String(),
-        'client_id': clientId,
-        'token_endpoint': tokenEndpoint.toString(),
-      };
+    'type': 'oauth',
+    'access_token': accessToken,
+    'refresh_token': refreshToken,
+    'expires_at': expiresAt.toUtc().toIso8601String(),
+    'client_id': clientId,
+    'token_endpoint': tokenEndpoint.toString(),
+  };
 }

@@ -22,48 +22,60 @@ void main() {
 
   test('parst echte Metadaten und hebt http auf https an', () {
     final m = OAuthMetadata.parse(realMetadata, base);
-    expect(m.authorizationEndpoint.toString(),
-        'https://parts.example.com/oauth/authorize');
+    expect(
+      m.authorizationEndpoint.toString(),
+      'https://parts.example.com/oauth/authorize',
+    );
     expect(m.tokenEndpoint.toString(), 'https://parts.example.com/oauth/token');
-    expect(m.registrationEndpoint.toString(),
-        'https://parts.example.com/oauth/register');
+    expect(
+      m.registrationEndpoint.toString(),
+      'https://parts.example.com/oauth/register',
+    );
     expect(m.upgradedToHttps, isTrue);
     expect(m.supportsDynamicRegistration, isTrue);
     expect(m.scopesSupported, ['read_only', 'edit']);
   });
 
   test('https-Metadaten ohne Registrierung', () {
-    final m = OAuthMetadata.parse({
-      ...realMetadata,
-      'authorization_endpoint': 'https://parts.example.com/oauth/authorize',
-      'token_endpoint': 'https://parts.example.com/oauth/token',
-    }..remove('registration_endpoint'), base);
+    final m = OAuthMetadata.parse(
+      {
+        ...realMetadata,
+        'authorization_endpoint': 'https://parts.example.com/oauth/authorize',
+        'token_endpoint': 'https://parts.example.com/oauth/token',
+      }..remove('registration_endpoint'),
+      base,
+    );
     expect(m.upgradedToHttps, isFalse);
     expect(m.supportsDynamicRegistration, isFalse);
   });
 
   test('lehnt Endpunkte auf fremdem Host ab', () {
     expect(
-        () => OAuthMetadata.parse({
-              ...realMetadata,
-              'token_endpoint': 'https://evil.example.org/oauth/token',
-            }, base),
-        throwsA(isA<InsecureOAuthConfigFailure>()));
+      () => OAuthMetadata.parse({
+        ...realMetadata,
+        'token_endpoint': 'https://evil.example.org/oauth/token',
+      }, base),
+      throwsA(isA<InsecureOAuthConfigFailure>()),
+    );
   });
 
   test('lehnt Server ohne S256-PKCE ab', () {
     expect(
-        () => OAuthMetadata.parse({
-              ...realMetadata,
-              'code_challenge_methods_supported': ['plain'],
-            }, base),
-        throwsA(isA<InsecureOAuthConfigFailure>()));
+      () => OAuthMetadata.parse({
+        ...realMetadata,
+        'code_challenge_methods_supported': ['plain'],
+      }, base),
+      throwsA(isA<InsecureOAuthConfigFailure>()),
+    );
   });
 
   test('fehlender Token-Endpunkt', () {
     expect(
-        () => OAuthMetadata.parse(
-            Map.of(realMetadata)..remove('token_endpoint'), base),
-        throwsA(isA<InsecureOAuthConfigFailure>()));
+      () => OAuthMetadata.parse(
+        Map.of(realMetadata)..remove('token_endpoint'),
+        base,
+      ),
+      throwsA(isA<InsecureOAuthConfigFailure>()),
+    );
   });
 }

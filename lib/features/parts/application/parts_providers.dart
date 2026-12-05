@@ -13,18 +13,22 @@ final partsRepositoryProvider = Provider<PartsRepository>((ref) {
 
 /// Alle Kategorien (für den Filter), sortiert nach vollem Pfad.
 final categoriesProvider = FutureProvider<List<EntityRef>>(
-    (ref) => ref.watch(partsRepositoryProvider).api.getAllCategories());
+  (ref) => ref.watch(partsRepositoryProvider).api.getAllCategories(),
+);
 
 /// Alle Lagerorte (für den Filter), sortiert nach vollem Pfad.
 final storageLocationsProvider = FutureProvider<List<EntityRef>>(
-    (ref) => ref.watch(partsRepositoryProvider).api.getAllStorageLocations());
+  (ref) => ref.watch(partsRepositoryProvider).api.getAllStorageLocations(),
+);
 
 /// Infos zur Instanz (u. a. Basiswährung für Preise), einmal je Sitzung.
 final partDbInfoProvider = FutureProvider<PartDbInfo>(
-    (ref) => ref.watch(partsRepositoryProvider).api.getInfo());
+  (ref) => ref.watch(partsRepositoryProvider).api.getInfo(),
+);
 
 final partDetailProvider = FutureProvider.autoDispose.family<Part, int>(
-    (ref, id) => ref.watch(partsRepositoryProvider).getPart(id));
+  (ref, id) => ref.watch(partsRepositoryProvider).getPart(id),
+);
 
 class PartSearchState {
   const PartSearchState({
@@ -53,15 +57,14 @@ class PartSearchState {
     bool? loadingMore,
     Object? error,
     bool clearError = false,
-  }) =>
-      PartSearchState(
-        filter: filter ?? this.filter,
-        items: items ?? this.items,
-        cursor: cursor ?? this.cursor,
-        loading: loading ?? this.loading,
-        loadingMore: loadingMore ?? this.loadingMore,
-        error: clearError ? null : (error ?? this.error),
-      );
+  }) => PartSearchState(
+    filter: filter ?? this.filter,
+    items: items ?? this.items,
+    cursor: cursor ?? this.cursor,
+    loading: loading ?? this.loading,
+    loadingMore: loadingMore ?? this.loadingMore,
+    error: clearError ? null : (error ?? this.error),
+  );
 }
 
 class PartSearchController extends Notifier<PartSearchState> {
@@ -82,13 +85,17 @@ class PartSearchController extends Notifier<PartSearchState> {
     _apply(state.filter.copyWith(text: text));
   }
 
-  void setCategory(EntityRef? category) => _apply(category == null
-      ? state.filter.copyWith(clearCategory: true)
-      : state.filter.copyWith(category: category));
+  void setCategory(EntityRef? category) => _apply(
+    category == null
+        ? state.filter.copyWith(clearCategory: true)
+        : state.filter.copyWith(category: category),
+  );
 
-  void setStorageLocation(EntityRef? location) => _apply(location == null
-      ? state.filter.copyWith(clearStorageLocation: true)
-      : state.filter.copyWith(storageLocation: location));
+  void setStorageLocation(EntityRef? location) => _apply(
+    location == null
+        ? state.filter.copyWith(clearStorageLocation: true)
+        : state.filter.copyWith(storageLocation: location),
+  );
 
   /// Zeigt alle Bauteile einer Kategorie.
   void showCategory(EntityRef category) =>
@@ -111,7 +118,10 @@ class PartSearchController extends Notifier<PartSearchState> {
       final batch = await _repo.search(filter, _repo.initialCursor(filter));
       if (gen != _generation) return;
       state = PartSearchState(
-          filter: filter, items: batch.items, cursor: batch.cursor);
+        filter: filter,
+        items: batch.items,
+        cursor: batch.cursor,
+      );
     } on Object catch (e) {
       if (gen != _generation) return;
       state = PartSearchState(filter: filter, error: e);
@@ -128,14 +138,20 @@ class PartSearchController extends Notifier<PartSearchState> {
 
   Future<void> loadMore() async {
     final cursor = state.cursor;
-    if (state.loading || state.loadingMore || cursor == null || !cursor.hasMore) {
+    if (state.loading ||
+        state.loadingMore ||
+        cursor == null ||
+        !cursor.hasMore) {
       return;
     }
     final gen = _generation;
     state = state.copyWith(loadingMore: true, clearError: true);
     try {
-      final batch = await _repo.search(state.filter, cursor,
-          seenIds: state.items.map((p) => p.id).toSet());
+      final batch = await _repo.search(
+        state.filter,
+        cursor,
+        seenIds: state.items.map((p) => p.id).toSet(),
+      );
       if (gen != _generation) return;
       state = state.copyWith(
         items: [...state.items, ...batch.items],
@@ -151,4 +167,5 @@ class PartSearchController extends Notifier<PartSearchState> {
 
 final partSearchProvider =
     NotifierProvider<PartSearchController, PartSearchState>(
-        PartSearchController.new);
+      PartSearchController.new,
+    );

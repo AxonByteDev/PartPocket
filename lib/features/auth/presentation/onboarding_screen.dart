@@ -53,14 +53,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(Icons.memory, size: 64, color: theme.colorScheme.primary),
+                  Icon(
+                    Icons.memory,
+                    size: 64,
+                    color: theme.colorScheme.primary,
+                  ),
                   const SizedBox(height: 12),
-                  Text(l.appTitle,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.headlineMedium),
-                  Text(l.appSubtitle,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium),
+                  Text(
+                    l.appTitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium,
+                  ),
+                  Text(
+                    l.appSubtitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium,
+                  ),
                   const SizedBox(height: 32),
                   if (expired) ...[
                     InfoBanner(l.sessionExpired, icon: Icons.lock_clock),
@@ -97,9 +105,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     icon: state.busy
                         ? const SizedBox.square(
                             dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2))
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Icon(Icons.link),
-                    label: Text(state.busy ? l.checkingServer : l.connectButton),
+                    label: Text(
+                      state.busy ? l.checkingServer : l.connectButton,
+                    ),
                   ),
                 ],
               ),

@@ -29,7 +29,9 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
   @override
   void initState() {
     super.initState();
-    _text = TextEditingController(text: ref.read(partSearchProvider).filter.text);
+    _text = TextEditingController(
+      text: ref.read(partSearchProvider).filter.text,
+    );
     _scroll.addListener(() {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 400) {
         ref.read(partSearchProvider.notifier).loadMore();
@@ -48,21 +50,33 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
   void _onTextChanged(String value) {
     setState(() {}); // Löschen-Button ein-/ausblenden
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350),
-        () => ref.read(partSearchProvider.notifier).setText(value));
+    _debounce = Timer(
+      const Duration(milliseconds: 350),
+      () => ref.read(partSearchProvider.notifier).setText(value),
+    );
   }
 
   Future<void> _pickCategory(EntityRef? current) async {
     final l = AppLocalizations.of(context);
-    final pick = await showEntityPicker(context,
-        title: l.filterCategory, provider: categoriesProvider, selected: current);
-    if (pick != null) ref.read(partSearchProvider.notifier).setCategory(pick.entity);
+    final pick = await showEntityPicker(
+      context,
+      title: l.filterCategory,
+      provider: categoriesProvider,
+      selected: current,
+    );
+    if (pick != null) {
+      ref.read(partSearchProvider.notifier).setCategory(pick.entity);
+    }
   }
 
   Future<void> _pickLocation(EntityRef? current) async {
     final l = AppLocalizations.of(context);
-    final pick = await showEntityPicker(context,
-        title: l.filterLocation, provider: storageLocationsProvider, selected: current);
+    final pick = await showEntityPicker(
+      context,
+      title: l.filterLocation,
+      provider: storageLocationsProvider,
+      selected: current,
+    );
     if (pick != null) {
       ref.read(partSearchProvider.notifier).setStorageLocation(pick.entity);
     }
@@ -119,7 +133,9 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
                         label: l.filterCategory,
                         value: filter.category,
                         onTap: () => _pickCategory(filter.category),
-                        onClear: () => ref.read(partSearchProvider.notifier).setCategory(null),
+                        onClear: () => ref
+                            .read(partSearchProvider.notifier)
+                            .setCategory(null),
                       ),
                       const SizedBox(width: 8),
                       _FilterChip(
@@ -127,8 +143,9 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
                         label: l.filterLocation,
                         value: filter.storageLocation,
                         onTap: () => _pickLocation(filter.storageLocation),
-                        onClear: () =>
-                            ref.read(partSearchProvider.notifier).setStorageLocation(null),
+                        onClear: () => ref
+                            .read(partSearchProvider.notifier)
+                            .setStorageLocation(null),
                       ),
                     ],
                   ),
@@ -151,26 +168,32 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (state.error != null && state.items.isEmpty) {
-      return ListView(padding: const EdgeInsets.all(16), children: [
-        ErrorBanner(state.error!),
-        TextButton(
-          onPressed: () => ref.read(partSearchProvider.notifier).refresh(),
-          child: Text(l.retry),
-        ),
-      ]);
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ErrorBanner(state.error!),
+          TextButton(
+            onPressed: () => ref.read(partSearchProvider.notifier).refresh(),
+            child: Text(l.retry),
+          ),
+        ],
+      );
     }
     if (state.items.isEmpty) {
-      return ListView(children: [
-        Padding(
-          padding: const EdgeInsets.all(32),
-          child: Center(child: Text(l.noPartsFound)),
-        ),
-      ]);
+      return ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(32),
+            child: Center(child: Text(l.noPartsFound)),
+          ),
+        ],
+      );
     }
     return ListView.separated(
       controller: _scroll,
       physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: state.items.length + (state.hasMore || state.error != null ? 1 : 0),
+      itemCount:
+          state.items.length + (state.hasMore || state.error != null ? 1 : 0),
       separatorBuilder: (_, _) => const Divider(height: 1, indent: 76),
       itemBuilder: (context, i) {
         if (i >= state.items.length) {
@@ -178,8 +201,10 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
             padding: const EdgeInsets.all(16),
             child: state.error != null
                 ? TextButton(
-                    onPressed: () => ref.read(partSearchProvider.notifier).loadMore(),
-                    child: Text(l.retry))
+                    onPressed: () =>
+                        ref.read(partSearchProvider.notifier).loadMore(),
+                    child: Text(l.retry),
+                  )
                 : const Center(child: CircularProgressIndicator()),
           );
         }
@@ -242,7 +267,8 @@ class PartListTile extends StatelessWidget {
         .whereType<String>()
         .toSet()
         .join(', ');
-    final unknown = part.lots.isNotEmpty && part.lots.every((lot) => lot.instockUnknown);
+    final unknown =
+        part.lots.isNotEmpty && part.lots.every((lot) => lot.instockUnknown);
 
     return ListTile(
       leading: PartThumbnail(part: part),
@@ -251,18 +277,30 @@ class PartListTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (part.description.isNotEmpty)
-            Text(part.description, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              part.description,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           if (locations.isNotEmpty)
-            Row(children: [
-              Icon(Icons.inventory_2_outlined, size: 14, color: scheme.onSurfaceVariant),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(locations,
+            Row(
+              children: [
+                Icon(
+                  Icons.inventory_2_outlined,
+                  size: 14,
+                  color: scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    locations,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall),
-              ),
-            ]),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
       trailing: Text(
@@ -271,8 +309,8 @@ class PartListTile extends StatelessWidget {
             ? l.amountUnknown
             : l.inStock(formatAmount(context, part.totalInstock, part.unit)),
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: part.isBelowMinimum ? scheme.error : null,
-            ),
+          color: part.isBelowMinimum ? scheme.error : null,
+        ),
       ),
       onTap: () => context.push('/parts/${part.id}'),
     );

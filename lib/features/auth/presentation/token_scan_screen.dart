@@ -14,7 +14,9 @@ class TokenScanScreen extends StatefulWidget {
 }
 
 class _TokenScanScreenState extends State<TokenScanScreen> {
-  final _scanner = MobileScannerController(formats: const [BarcodeFormat.qrCode]);
+  final _scanner = MobileScannerController(
+    formats: const [BarcodeFormat.qrCode],
+  );
   bool _done = false;
 
   @override
@@ -52,9 +54,11 @@ class _TokenScanScreenState extends State<TokenScanScreen> {
               padding: const EdgeInsets.all(16),
               child: SafeArea(
                 top: false,
-                child: Text(l.scanTokenHint,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white)),
+                child: Text(
+                  l.scanTokenHint,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white),
+                ),
               ),
             ),
           ),

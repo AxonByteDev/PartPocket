@@ -9,7 +9,7 @@ import 'credentials.dart';
 /// Holt neue Tokens per `grant_type=refresh_token` vom Token-Endpunkt.
 class TokenRefresher {
   TokenRefresher(this._dio, {DateTime Function()? clock})
-      : _clock = clock ?? DateTime.now;
+    : _clock = clock ?? DateTime.now;
 
   /// Eigene dio-Instanz OHNE Auth-Interceptor.
   final Dio _dio;
@@ -43,7 +43,10 @@ class TokenRefresher {
   }
 
   static OAuthCredentials parseTokenResponse(
-      Map<String, dynamic> json, OAuthCredentials previous, DateTime now) {
+    Map<String, dynamic> json,
+    OAuthCredentials previous,
+    DateTime now,
+  ) {
     final access = json['access_token'];
     if (access is! String || access.isEmpty) {
       throw const OAuthFailure('token response without access_token');
@@ -67,11 +70,11 @@ class TokenManager {
     required Future<void> Function(Credentials) onCredentialsChanged,
     required void Function() onSessionExpired,
     DateTime Function()? clock,
-  })  : _credentials = credentials,
-        _refresher = refresher,
-        _onCredentialsChanged = onCredentialsChanged,
-        _onSessionExpired = onSessionExpired,
-        _clock = clock ?? DateTime.now;
+  }) : _credentials = credentials,
+       _refresher = refresher,
+       _onCredentialsChanged = onCredentialsChanged,
+       _onSessionExpired = onSessionExpired,
+       _clock = clock ?? DateTime.now;
 
   Credentials _credentials;
   final TokenRefresher _refresher;
@@ -85,7 +88,9 @@ class TokenManager {
   /// Liefert einen gültigen Access-Token; erneuert ihn bei Bedarf vorab.
   Future<String> validAccessToken() async {
     final c = _credentials;
-    if (c is OAuthCredentials && c.isExpired(_clock()) && c.refreshToken != null) {
+    if (c is OAuthCredentials &&
+        c.isExpired(_clock()) &&
+        c.refreshToken != null) {
       return (await _refresh()).accessToken;
     }
     return c.accessToken;
@@ -111,8 +116,9 @@ class TokenManager {
   Future<Credentials> _refresh() {
     return _inFlight ??= () async {
       try {
-        final updated =
-            await _refresher.refresh(_credentials as OAuthCredentials);
+        final updated = await _refresher.refresh(
+          _credentials as OAuthCredentials,
+        );
         _credentials = updated;
         await _onCredentialsChanged(updated);
         return updated;

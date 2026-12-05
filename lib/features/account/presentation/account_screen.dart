@@ -78,14 +78,18 @@ class AccountScreen extends ConsumerWidget {
         content: Text(l.logoutConfirmBody),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l.cancelButton)),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancelButton),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l.logoutButton)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.logoutButton),
+          ),
         ],
       ),
     );
-    if (ok ?? false) await ref.read(sessionControllerProvider.notifier).logout();
+    if (ok ?? false) {
+      await ref.read(sessionControllerProvider.notifier).logout();
+    }
   }
 }

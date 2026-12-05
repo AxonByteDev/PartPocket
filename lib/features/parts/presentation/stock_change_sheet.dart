@@ -19,17 +19,20 @@ Future<PartLot?> showStockChangeSheet(
   required Part part,
   required PartLot lot,
   required StockChangeMode mode,
-}) =>
-    showModalBottomSheet<PartLot>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => _StockChangeSheet(part: part, lot: lot, mode: mode),
-    );
+}) => showModalBottomSheet<PartLot>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  showDragHandle: true,
+  builder: (_) => _StockChangeSheet(part: part, lot: lot, mode: mode),
+);
 
 class _StockChangeSheet extends ConsumerStatefulWidget {
-  const _StockChangeSheet({required this.part, required this.lot, required this.mode});
+  const _StockChangeSheet({
+    required this.part,
+    required this.lot,
+    required this.mode,
+  });
 
   final Part part;
   final PartLot lot;
@@ -66,7 +69,10 @@ class _StockChangeSheetState extends ConsumerState<_StockChangeSheet> {
   Future<void> _submit() async {
     final value = _parse();
     if (value == null || value <= 0) {
-      setState(() => _error = const StockChangeException(StockChangeError.invalidAmount));
+      setState(
+        () =>
+            _error = const StockChangeException(StockChangeError.invalidAmount),
+      );
       return;
     }
     setState(() {
@@ -74,7 +80,9 @@ class _StockChangeSheetState extends ConsumerState<_StockChangeSheet> {
       _error = null;
     });
     try {
-      final updated = await ref.read(partsRepositoryProvider).changeStock(
+      final updated = await ref
+          .read(partsRepositoryProvider)
+          .changeStock(
             lotId: widget.lot.id,
             delta: widget.mode == StockChangeMode.withdraw ? -value : value,
             integerOnly: _integer,
@@ -92,14 +100,22 @@ class _StockChangeSheetState extends ConsumerState<_StockChangeSheet> {
   }
 
   String _errorText(AppLocalizations l, Object e) => switch (e) {
-        StockChangeException(error: StockChangeError.amountUnknown) => l.errorStockUnknown,
-        StockChangeException(error: StockChangeError.insufficient, :final available) =>
-          l.errorStockInsufficient(formatAmount(context, available ?? 0, widget.part.unit)),
-        StockChangeException(error: StockChangeError.invalidAmount) =>
-          _integer && (_parse() ?? 0) > 0 ? l.errorStockInvalidInteger : l.errorStockInvalid,
-        ForbiddenFailure() => l.errorStockForbidden,
-        _ => failureMessage(l, e),
-      };
+    StockChangeException(error: StockChangeError.amountUnknown) =>
+      l.errorStockUnknown,
+    StockChangeException(
+      error: StockChangeError.insufficient,
+      :final available,
+    ) =>
+      l.errorStockInsufficient(
+        formatAmount(context, available ?? 0, widget.part.unit),
+      ),
+    StockChangeException(error: StockChangeError.invalidAmount) =>
+      _integer && (_parse() ?? 0) > 0
+          ? l.errorStockInvalidInteger
+          : l.errorStockInvalid,
+    ForbiddenFailure() => l.errorStockForbidden,
+    _ => failureMessage(l, e),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -110,19 +126,29 @@ class _StockChangeSheetState extends ConsumerState<_StockChangeSheet> {
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          24, 0, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
+        24,
+        0,
+        24,
+        24 + MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            withdraw ? l.stockChangeTitleWithdraw(location) : l.stockChangeTitleAdd(location),
+            withdraw
+                ? l.stockChangeTitleWithdraw(location)
+                : l.stockChangeTitleAdd(location),
             style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 4),
           Text(widget.part.name, style: theme.textTheme.bodyMedium),
-          Text(l.stockCurrent(formatAmount(context, widget.lot.amount, widget.part.unit)),
-              style: theme.textTheme.bodySmall),
+          Text(
+            l.stockCurrent(
+              formatAmount(context, widget.lot.amount, widget.part.unit),
+            ),
+            style: theme.textTheme.bodySmall,
+          ),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -139,10 +165,13 @@ class _StockChangeSheetState extends ConsumerState<_StockChangeSheet> {
                   autofocus: true,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall,
-                  keyboardType: TextInputType.numberWithOptions(decimal: !_integer),
+                  keyboardType: TextInputType.numberWithOptions(
+                    decimal: !_integer,
+                  ),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(
-                        _integer ? RegExp(r'[0-9]') : RegExp(r'[0-9.,]')),
+                      _integer ? RegExp(r'[0-9]') : RegExp(r'[0-9.,]'),
+                    ),
                   ],
                   decoration: InputDecoration(
                     labelText: l.amountLabel,
@@ -168,9 +197,13 @@ class _StockChangeSheetState extends ConsumerState<_StockChangeSheet> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(_errorText(l, _error!),
-                style: TextStyle(color: theme.colorScheme.error)),
-            if (_error is ApiFailure && failureDetail(_error!) != null && _error is! ForbiddenFailure)
+            Text(
+              _errorText(l, _error!),
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+            if (_error is ApiFailure &&
+                failureDetail(_error!) != null &&
+                _error is! ForbiddenFailure)
               Text(failureDetail(_error!)!, style: theme.textTheme.bodySmall),
           ],
           const SizedBox(height: 16),
@@ -179,8 +212,14 @@ class _StockChangeSheetState extends ConsumerState<_StockChangeSheet> {
             onPressed: _busy ? null : _submit,
             icon: _busy
                 ? const SizedBox.square(
-                    dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Icon(withdraw ? Icons.remove_circle_outline : Icons.add_circle_outline),
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(
+                    withdraw
+                        ? Icons.remove_circle_outline
+                        : Icons.add_circle_outline,
+                  ),
             label: Text(withdraw ? l.withdraw : l.add),
           ),
         ],

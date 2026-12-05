@@ -37,12 +37,13 @@ abstract interface class SessionStore {
 /// Implementierung über iOS-Keychain / Android-Keystore.
 class SecureSessionStore implements SessionStore {
   SecureSessionStore([FlutterSecureStorage? storage])
-      : _storage = storage ??
-            const FlutterSecureStorage(
-              iOptions: IOSOptions(
-                accessibility: KeychainAccessibility.first_unlock_this_device,
-              ),
-            );
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            iOptions: IOSOptions(
+              accessibility: KeychainAccessibility.first_unlock_this_device,
+            ),
+          );
 
   final FlutterSecureStorage _storage;
 
@@ -61,9 +62,11 @@ class SecureSessionStore implements SessionStore {
     try {
       return Session(
         profile: ServerProfile.fromJson(
-            jsonDecode(profileJson) as Map<String, dynamic>),
-        credentials:
-            Credentials.fromJson(jsonDecode(credJson) as Map<String, dynamic>),
+          jsonDecode(profileJson) as Map<String, dynamic>,
+        ),
+        credentials: Credentials.fromJson(
+          jsonDecode(credJson) as Map<String, dynamic>,
+        ),
       );
     } on Object {
       // Beschädigte Daten -> wie abgemeldet behandeln.
@@ -76,18 +79,22 @@ class SecureSessionStore implements SessionStore {
   Future<void> saveSession(Session session) async {
     final id = session.profile.id;
     await _storage.write(
-        key: _profileKey(id), value: jsonEncode(session.profile.toJson()));
+      key: _profileKey(id),
+      value: jsonEncode(session.profile.toJson()),
+    );
     await _storage.write(
-        key: _credentialsKey(id),
-        value: jsonEncode(session.credentials.toJson()));
+      key: _credentialsKey(id),
+      value: jsonEncode(session.credentials.toJson()),
+    );
     await _storage.write(key: _activeKey, value: id);
   }
 
   @override
   Future<void> updateCredentials(String profileId, Credentials credentials) =>
       _storage.write(
-          key: _credentialsKey(profileId),
-          value: jsonEncode(credentials.toJson()));
+        key: _credentialsKey(profileId),
+        value: jsonEncode(credentials.toJson()),
+      );
 
   @override
   Future<void> clearSession() async {

@@ -74,7 +74,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       switch (dest) {
         case OpenPart(:final partId, :final highlightLotId):
           await context.push(
-              '/parts/$partId${highlightLotId == null ? '' : '?lot=$highlightLotId'}');
+            '/parts/$partId${highlightLotId == null ? '' : '?lot=$highlightLotId'}',
+          );
         case OpenStorageLocation(:final location):
           ref.read(partSearchProvider.notifier).showStorageLocation(location);
           context.go('/parts');
@@ -119,9 +120,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     child: Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text(l.cameraUnavailable,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white)),
+                        child: Text(
+                          l.cameraUnavailable,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white),
+                        ),
                       ),
                     ),
                   ),
@@ -141,11 +144,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   ColoredBox(
                     color: Colors.black45,
                     child: Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        const CircularProgressIndicator(),
-                        const SizedBox(height: 12),
-                        Text(l.resolving, style: const TextStyle(color: Colors.white)),
-                      ]),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CircularProgressIndicator(),
+                          const SizedBox(height: 12),
+                          Text(
+                            l.resolving,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -161,8 +170,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 children: [
                   if (_error != null) ...[
                     if (_error is UnknownBarcodeException)
-                      Text(l.unknownBarcode((_error! as UnknownBarcodeException).code),
-                          style: TextStyle(color: theme.colorScheme.error))
+                      Text(
+                        l.unknownBarcode(
+                          (_error! as UnknownBarcodeException).code,
+                        ),
+                        style: TextStyle(color: theme.colorScheme.error),
+                      )
                     else
                       ErrorBanner(_error!),
                     const SizedBox(height: 8),

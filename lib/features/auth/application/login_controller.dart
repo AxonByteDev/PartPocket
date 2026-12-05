@@ -41,13 +41,12 @@ class LoginState {
     Object? error,
     bool clearError = false,
     bool? needsClientId,
-  }) =>
-      LoginState(
-        server: server ?? this.server,
-        busy: busy ?? this.busy,
-        error: clearError ? null : (error ?? this.error),
-        needsClientId: needsClientId ?? this.needsClientId,
-      );
+  }) => LoginState(
+    server: server ?? this.server,
+    busy: busy ?? this.busy,
+    error: clearError ? null : (error ?? this.error),
+    needsClientId: needsClientId ?? this.needsClientId,
+  );
 }
 
 class LoginController extends Notifier<LoginState> {
@@ -74,8 +73,10 @@ class LoginController extends Notifier<LoginState> {
     if (server == null) return;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      final session = await _repo.loginWithOAuth(server,
-          manualClientId: manualClientId);
+      final session = await _repo.loginWithOAuth(
+        server,
+        manualClientId: manualClientId,
+      );
       state = state.copyWith(busy: false, needsClientId: false);
       ref.read(sessionControllerProvider.notifier).signedIn(session);
     } on ClientIdRequiredException {
@@ -103,5 +104,6 @@ class LoginController extends Notifier<LoginState> {
   void reset() => state = const LoginState();
 }
 
-final loginControllerProvider =
-    NotifierProvider<LoginController, LoginState>(LoginController.new);
+final loginControllerProvider = NotifierProvider<LoginController, LoginState>(
+  LoginController.new,
+);

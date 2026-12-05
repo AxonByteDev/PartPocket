@@ -36,7 +36,10 @@ void main() {
       '  P0042  ': const PartTarget(42),
     };
     cases.forEach((input, expected) {
-      test('"$input" → $expected', () => expect(parseInternalBarcode(input), expected));
+      test(
+        '"$input" → $expected',
+        () => expect(parseInternalBarcode(input), expected),
+      );
     });
   });
 
@@ -46,8 +49,14 @@ void main() {
 
     setUp(() {
       http = FakeAdapter();
-      resolver = BarcodeResolver(PartDbApi(
-          createDio(baseUrl: Uri.parse('https://parts.example.com'), adapter: http)));
+      resolver = BarcodeResolver(
+        PartDbApi(
+          createDio(
+            baseUrl: Uri.parse('https://parts.example.com'),
+            adapter: http,
+          ),
+        ),
+      );
     });
 
     test('Bauteil-Etikett', () async {
@@ -56,28 +65,57 @@ void main() {
       expect(http.requests, isEmpty); // keine API-Abfrage nötig
     });
 
-    test('Bestands-Etikett springt zum Bauteil und markiert den Bestand', () async {
-      http.onJson('GET', '/api/part_lots/221', 200, fixture('part_lot_221.json'));
-      final d = await resolver.resolve('https://parts.example.com/scan/lot/221');
-      expect(d, isA<OpenPart>()
-          .having((d) => d.partId, 'part', 226)
-          .having((d) => d.highlightLotId, 'lot', 221));
-    });
+    test(
+      'Bestands-Etikett springt zum Bauteil und markiert den Bestand',
+      () async {
+        http.onJson(
+          'GET',
+          '/api/part_lots/221',
+          200,
+          fixture('part_lot_221.json'),
+        );
+        final d = await resolver.resolve(
+          'https://parts.example.com/scan/lot/221',
+        );
+        expect(
+          d,
+          isA<OpenPart>()
+              .having((d) => d.partId, 'part', 226)
+              .having((d) => d.highlightLotId, 'lot', 221),
+        );
+      },
+    );
 
     test('Lagerort-Etikett', () async {
-      http.onJson('GET', '/api/storage_locations/32', 200,
-          {'id': 32, 'name': 'SB4', 'full_path': 'Werkstatt → SB4'});
+      http.onJson('GET', '/api/storage_locations/32', 200, {
+        'id': 32,
+        'name': 'SB4',
+        'full_path': 'Werkstatt → SB4',
+      });
       final d = await resolver.resolve('S0032');
-      expect(d, isA<OpenStorageLocation>()
-          .having((d) => d.location.fullPath, 'path', 'Werkstatt → SB4'));
+      expect(
+        d,
+        isA<OpenStorageLocation>().having(
+          (d) => d.location.fullPath,
+          'path',
+          'Werkstatt → SB4',
+        ),
+      );
     });
 
     test('Benutzer-Barcode eines Bestands', () async {
       http.on('GET', '/api/part_lots', (req) async {
         expect(req.queryParameters['user_barcode'], 'ABC-123');
-        return FakeResponse(200, [{'id': 221, 'amount': 3}]);
+        return FakeResponse(200, [
+          {'id': 221, 'amount': 3},
+        ]);
       });
-      http.onJson('GET', '/api/part_lots/221', 200, fixture('part_lot_221.json'));
+      http.onJson(
+        'GET',
+        '/api/part_lots/221',
+        200,
+        fixture('part_lot_221.json'),
+      );
       final d = await resolver.resolve('ABC-123');
       expect(d, isA<OpenPart>().having((d) => d.partId, 'part', 226));
     });
@@ -86,7 +124,9 @@ void main() {
       http.onJson('GET', '/api/part_lots', 200, []);
       http.on('GET', '/api/parts', (req) async {
         expect(req.queryParameters['ipn'], 'IPN-4711');
-        return FakeResponse(200, [{'id': 9, 'name': 'X'}]);
+        return FakeResponse(200, [
+          {'id': 9, 'name': 'X'},
+        ]);
       });
       final d = await resolver.resolve('IPN-4711');
       expect(d, isA<OpenPart>().having((d) => d.partId, 'part', 9));
@@ -95,7 +135,10 @@ void main() {
     test('unbekannter Code', () async {
       http.onJson('GET', '/api/part_lots', 200, []);
       http.onJson('GET', '/api/parts', 200, []);
-      await expectLater(resolver.resolve('nope'), throwsA(isA<UnknownBarcodeException>()));
+      await expectLater(
+        resolver.resolve('nope'),
+        throwsA(isA<UnknownBarcodeException>()),
+      );
     });
   });
 }

@@ -19,14 +19,13 @@ class PartSearchFilter {
     bool clearCategory = false,
     EntityRef? storageLocation,
     bool clearStorageLocation = false,
-  }) =>
-      PartSearchFilter(
-        text: text ?? this.text,
-        category: clearCategory ? null : (category ?? this.category),
-        storageLocation: clearStorageLocation
-            ? null
-            : (storageLocation ?? this.storageLocation),
-      );
+  }) => PartSearchFilter(
+    text: text ?? this.text,
+    category: clearCategory ? null : (category ?? this.category),
+    storageLocation: clearStorageLocation
+        ? null
+        : (storageLocation ?? this.storageLocation),
+  );
 }
 
 /// Fortsetzungspunkt einer Suche: nächste Seite je Suchfeld
@@ -73,19 +72,23 @@ class PartsRepository {
   ];
 
   SearchCursor initialCursor(PartSearchFilter filter) => SearchCursor({
-        for (final f in filter.text.trim().isEmpty
-            ? const [PartTextField.name]
-            : textFields)
-          f: 1,
-      });
+    for (final f
+        in filter.text.trim().isEmpty ? const [PartTextField.name] : textFields)
+      f: 1,
+  });
 
   /// Lädt die nächste Seite. [seenIds] enthält bereits angezeigte Bauteile
   /// (Duplikate über mehrere Suchfelder werden entfernt).
-  Future<SearchBatch> search(PartSearchFilter filter, SearchCursor cursor,
-      {Set<int> seenIds = const {}}) async {
+  Future<SearchBatch> search(
+    PartSearchFilter filter,
+    SearchCursor cursor, {
+    Set<int> seenIds = const {},
+  }) async {
     final text = filter.text.trim();
     final entries = cursor.nextPages.entries.toList();
-    final pages = await Future.wait(entries.map((e) => _api.getParts(
+    final pages = await Future.wait(
+      entries.map(
+        (e) => _api.getParts(
           PartsQuery(
             text: text.isEmpty ? null : text,
             textField: e.key,
@@ -94,13 +97,17 @@ class PartsRepository {
           ),
           page: e.value,
           itemsPerPage: pageSize,
-        )));
+        ),
+      ),
+    );
 
     final next = <PartTextField, int>{};
     final seen = {...seenIds};
     final items = <Part>[];
     for (var i = 0; i < entries.length; i++) {
-      if (pages[i].length >= pageSize) next[entries[i].key] = entries[i].value + 1;
+      if (pages[i].length >= pageSize) {
+        next[entries[i].key] = entries[i].value + 1;
+      }
       for (final p in pages[i]) {
         if (seen.add(p.id)) items.add(p);
       }
@@ -135,8 +142,10 @@ class PartsRepository {
     }
     final newAmount = lot.amount + delta;
     if (newAmount < 0) {
-      throw StockChangeException(StockChangeError.insufficient,
-          available: lot.amount);
+      throw StockChangeException(
+        StockChangeError.insufficient,
+        available: lot.amount,
+      );
     }
     return _api.updatePartLotAmount(lotId, newAmount, comment: comment);
   }

@@ -27,8 +27,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final server = state.server;
     final theme = Theme.of(context);
 
-    ref.listen(loginControllerProvider.select((s) => s.needsClientId),
-        (prev, next) {
+    ref.listen(loginControllerProvider.select((s) => s.needsClientId), (
+      prev,
+      next,
+    ) {
       if (next && prev != true) _askClientId();
     });
 
@@ -69,14 +71,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 16),
                   if (oauth?.upgradedToHttps ?? false) ...[
-                    InfoBanner(l.httpsUpgradeWarning,
-                        icon: Icons.warning_amber),
+                    InfoBanner(
+                      l.httpsUpgradeWarning,
+                      icon: Icons.warning_amber,
+                    ),
                     const SizedBox(height: 16),
                   ],
                   if (oauth == null) ...[
-                    InfoBanner(server.oauthError != null
-                        ? l.oauthMisconfigured
-                        : l.oauthNotAvailable),
+                    InfoBanner(
+                      server.oauthError != null
+                          ? l.oauthMisconfigured
+                          : l.oauthNotAvailable,
+                    ),
                     const SizedBox(height: 16),
                   ],
                   if (state.error != null) ...[
@@ -84,20 +90,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 16),
                   ],
                   if (!tokenMode) ...[
-                    Text(l.oauthLoginExplanation,
-                        style: theme.textTheme.bodyMedium),
+                    Text(
+                      l.oauthLoginExplanation,
+                      style: theme.textTheme.bodyMedium,
+                    ),
                     const SizedBox(height: 16),
                     FilledButton.icon(
                       onPressed: state.busy
                           ? null
                           : () => ref
-                              .read(loginControllerProvider.notifier)
-                              .loginWithOAuth(),
+                                .read(loginControllerProvider.notifier)
+                                .loginWithOAuth(),
                       icon: state.busy
                           ? const SizedBox.square(
                               dimension: 18,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2))
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Icon(Icons.login),
                       label: Text(l.oauthLoginButton),
                     ),
@@ -141,8 +149,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             children: [
               Text(l.clientIdExplanation),
               const SizedBox(height: 8),
-              SelectableText(l.clientIdRedirect(OAuthConfig.redirectUrl),
-                  style: const TextStyle(fontFamily: 'monospace')),
+              SelectableText(
+                l.clientIdRedirect(OAuthConfig.redirectUrl),
+                style: const TextStyle(fontFamily: 'monospace'),
+              ),
               const SizedBox(height: 16),
               TextField(
                 controller: controller,
@@ -154,11 +164,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(l.cancelButton)),
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.cancelButton),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, controller.text),
-              child: Text(l.continueButton)),
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(l.continueButton),
+          ),
         ],
       ),
     );
@@ -204,7 +216,9 @@ class _ApiTokenFormState extends ConsumerState<_ApiTokenForm> {
   Future<void> _submit() async {
     final l = AppLocalizations.of(context);
     final token = extractApiToken(_controller.text);
-    setState(() => _formatError = token == null ? l.apiTokenInvalidFormat : null);
+    setState(
+      () => _formatError = token == null ? l.apiTokenInvalidFormat : null,
+    );
     if (token == null) return;
     _controller.text = token;
     await ref.read(loginControllerProvider.notifier).loginWithApiToken(token);
@@ -254,7 +268,8 @@ class _ApiTokenFormState extends ConsumerState<_ApiTokenForm> {
           icon: busy
               ? const SizedBox.square(
                   dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2))
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Icon(Icons.login),
           label: Text(l.signInButton),
         ),

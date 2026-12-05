@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'credentials.dart';
 import 'session_store.dart';
 
-final sessionStoreProvider =
-    Provider<SessionStore>((ref) => SecureSessionStore());
+final sessionStoreProvider = Provider<SessionStore>(
+  (ref) => SecureSessionStore(),
+);
 
 class SessionState {
   const SessionState({this.session, this.expired = false});
@@ -46,10 +47,12 @@ class SessionController extends AsyncNotifier<SessionState> {
     if (current == null) return;
     await _store.updateCredentials(current.profile.id, credentials);
     state = AsyncData(
-        SessionState(session: current.copyWith(credentials: credentials)));
+      SessionState(session: current.copyWith(credentials: credentials)),
+    );
   }
 }
 
 final sessionControllerProvider =
     AsyncNotifierProvider<SessionController, SessionState>(
-        SessionController.new);
+      SessionController.new,
+    );

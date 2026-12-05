@@ -10,7 +10,12 @@ class InvalidServerUrlException implements Exception {
   String toString() => 'InvalidServerUrlException($reason)';
 }
 
-enum InvalidServerUrlReason { empty, insecureScheme, unsupportedScheme, invalid }
+enum InvalidServerUrlReason {
+  empty,
+  insecureScheme,
+  unsupportedScheme,
+  invalid,
+}
 
 /// Wandelt eine Eingabe wie `parts.example.com`, `https://parts.example.com/`
 /// oder `parts.example.com/en/` in eine kanonische Basis-URL um
@@ -33,11 +38,13 @@ Uri normalizeServerUrl(String input) {
     final scheme = schemeMatch.group(1)!.toLowerCase();
     if (scheme == 'http') {
       throw const InvalidServerUrlException(
-          InvalidServerUrlReason.insecureScheme);
+        InvalidServerUrlReason.insecureScheme,
+      );
     }
     if (scheme != 'https') {
       throw const InvalidServerUrlException(
-          InvalidServerUrlReason.unsupportedScheme);
+        InvalidServerUrlReason.unsupportedScheme,
+      );
     }
   }
 
@@ -55,10 +62,20 @@ Uri normalizeServerUrl(String input) {
 
   final segments = parsed.pathSegments.where((s) => s.isNotEmpty).toList();
   // Alles ab bekannten Part-DB-Routen abschneiden.
-  final cut = segments.indexWhere((s) =>
-      _localeSegment.hasMatch(s) ||
-      const {'api', 'login', 'oauth', 'part', 'category', 'user', 'tools', 'scan'}
-          .contains(s.toLowerCase()));
+  final cut = segments.indexWhere(
+    (s) =>
+        _localeSegment.hasMatch(s) ||
+        const {
+          'api',
+          'login',
+          'oauth',
+          'part',
+          'category',
+          'user',
+          'tools',
+          'scan',
+        }.contains(s.toLowerCase()),
+  );
   final basePath = cut == -1 ? segments : segments.sublist(0, cut);
 
   return Uri(
@@ -80,6 +97,7 @@ final _localeSegment = RegExp(r'^[a-z]{2}(_[A-Z]{2})?$');
 bool _looksLikeHost(String host) {
   // IPv6-Literal
   if (host.contains(':')) return true;
-  return RegExp(r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$')
-      .hasMatch(host);
+  return RegExp(
+    r'^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$',
+  ).hasMatch(host);
 }

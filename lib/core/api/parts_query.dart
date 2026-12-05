@@ -38,7 +38,10 @@ class PartsQuery {
   /// `true`: exakter Vergleich statt "enthält" (z. B. IPN-Barcode).
   final bool exact;
 
-  Map<String, dynamic> toQueryParameters({required int page, required int itemsPerPage}) {
+  Map<String, dynamic> toQueryParameters({
+    required int page,
+    required int itemsPerPage,
+  }) {
     final suffix = includeChildren ? '++' : '';
     final t = text?.trim();
     return {
@@ -47,7 +50,8 @@ class PartsQuery {
       'order[name]': 'asc',
       if (t != null && t.isNotEmpty) textField.param: exact ? t : '%$t%',
       if (categoryId != null) 'category': '$categoryId$suffix',
-      if (storageLocationId != null) 'storage_location': '$storageLocationId$suffix',
+      if (storageLocationId != null)
+        'storage_location': '$storageLocationId$suffix',
     };
   }
 }

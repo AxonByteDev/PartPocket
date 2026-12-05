@@ -16,15 +16,27 @@ import 'oauth_metadata_test.dart' show realMetadata;
 class FakeAuthClient implements AuthorizationClient {
   AuthorizationTokenRequest? lastRequest;
   Object? throwOnAuthorize;
-  String accessToken = fakeJwt({'sub': 'alice', 'scopes': ['edit']});
+  String accessToken = fakeJwt({
+    'sub': 'alice',
+    'scopes': ['edit'],
+  });
 
   @override
   Future<AuthorizationTokenResponse> authorizeAndExchangeCode(
-      AuthorizationTokenRequest request) async {
+    AuthorizationTokenRequest request,
+  ) async {
     lastRequest = request;
     if (throwOnAuthorize != null) throw throwOnAuthorize!;
-    return AuthorizationTokenResponse(accessToken, 'R1',
-        DateTime.utc(2026, 12, 5, 13), null, 'Bearer', ['edit'], null, null);
+    return AuthorizationTokenResponse(
+      accessToken,
+      'R1',
+      DateTime.utc(2026, 12, 5, 13),
+      null,
+      'Bearer',
+      ['edit'],
+      null,
+      null,
+    );
   }
 }
 
@@ -61,45 +73,58 @@ void main() {
       ServerDiscovery(baseUrl: base, oauth: m);
 
   group('OAuth', () {
-    test('registriert Client per DCR, meldet an und speichert Sitzung',
-        () async {
-      http.on('POST', '/oauth/register', (req) async {
-        expect(req.data, contains('dev.axonbyte.partpocket:/oauth/callback'));
-        return FakeResponse(201, {'client_id': 'dcr-123'});
-      });
+    test(
+      'registriert Client per DCR, meldet an und speichert Sitzung',
+      () async {
+        http.on('POST', '/oauth/register', (req) async {
+          expect(req.data, contains('dev.axonbyte.partpocket:/oauth/callback'));
+          return FakeResponse(201, {'client_id': 'dcr-123'});
+        });
 
-      final session = await repo.loginWithOAuth(server(meta));
+        final session = await repo.loginWithOAuth(server(meta));
 
-      expect(store.clientIds[base.toString()], 'dcr-123');
-      final req = authClient.lastRequest!;
-      expect(req.clientId, 'dcr-123');
-      expect(req.redirectUrl, OAuthConfig.redirectUrl);
-      expect(req.serviceConfiguration!.authorizationEndpoint,
-          'https://parts.example.com/oauth/authorize');
-      expect(req.scopes, ['read_only', 'edit']);
+        expect(store.clientIds[base.toString()], 'dcr-123');
+        final req = authClient.lastRequest!;
+        expect(req.clientId, 'dcr-123');
+        expect(req.redirectUrl, OAuthConfig.redirectUrl);
+        expect(
+          req.serviceConfiguration!.authorizationEndpoint,
+          'https://parts.example.com/oauth/authorize',
+        );
+        expect(req.scopes, ['read_only', 'edit']);
 
-      expect(session.profile.userName, 'alice');
-      expect(session.profile.serverVersion, '2.15.0');
-      expect(session.profile.displayName, 'Werkstatt');
-      final c = session.credentials as OAuthCredentials;
-      expect(c.refreshToken, 'R1');
-      expect(c.tokenEndpoint.toString(), 'https://parts.example.com/oauth/token');
-      expect(store.session, isNotNull);
-    });
+        expect(session.profile.userName, 'alice');
+        expect(session.profile.serverVersion, '2.15.0');
+        expect(session.profile.displayName, 'Werkstatt');
+        final c = session.credentials as OAuthCredentials;
+        expect(c.refreshToken, 'R1');
+        expect(
+          c.tokenEndpoint.toString(),
+          'https://parts.example.com/oauth/token',
+        );
+        expect(store.session, isNotNull);
+      },
+    );
 
     test('verwendet gespeicherte Client-ID ohne neue Registrierung', () async {
       store.clientIds[base.toString()] = 'known';
       await repo.loginWithOAuth(server(meta));
       expect(authClient.lastRequest!.clientId, 'known');
-      expect(http.requests.where((r) => r.uri.path == '/oauth/register'),
-          isEmpty);
+      expect(
+        http.requests.where((r) => r.uri.path == '/oauth/register'),
+        isEmpty,
+      );
     });
 
     test('ohne DCR wird eine manuelle Client-ID verlangt', () async {
       final noDcr = OAuthMetadata.parse(
-          Map.of(realMetadata)..remove('registration_endpoint'), base);
-      await expectLater(repo.loginWithOAuth(server(noDcr)),
-          throwsA(isA<ClientIdRequiredException>()));
+        Map.of(realMetadata)..remove('registration_endpoint'),
+        base,
+      );
+      await expectLater(
+        repo.loginWithOAuth(server(noDcr)),
+        throwsA(isA<ClientIdRequiredException>()),
+      );
       await repo.loginWithOAuth(server(noDcr), manualClientId: ' manual-1 ');
       expect(authClient.lastRequest!.clientId, 'manual-1');
     });
@@ -110,8 +135,10 @@ void main() {
         code: 'authorize_and_exchange_code_failed',
         platformErrorDetails: FlutterAppAuthPlatformErrorDetails(),
       );
-      await expectLater(repo.loginWithOAuth(server(meta)),
-          throwsA(isA<LoginCancelledFailure>()));
+      await expectLater(
+        repo.loginWithOAuth(server(meta)),
+        throwsA(isA<LoginCancelledFailure>()),
+      );
       expect(store.clientIds, isNotEmpty);
     });
 
@@ -119,11 +146,14 @@ void main() {
       store.clientIds[base.toString()] = 'deleted-on-server';
       authClient.throwOnAuthorize = FlutterAppAuthPlatformException(
         code: 'authorize_and_exchange_code_failed',
-        platformErrorDetails:
-            FlutterAppAuthPlatformErrorDetails(error: 'invalid_client'),
+        platformErrorDetails: FlutterAppAuthPlatformErrorDetails(
+          error: 'invalid_client',
+        ),
       );
       await expectLater(
-          repo.loginWithOAuth(server(meta)), throwsA(isA<OAuthFailure>()));
+        repo.loginWithOAuth(server(meta)),
+        throwsA(isA<OAuthFailure>()),
+      );
       expect(store.clientIds, isEmpty);
     });
 
@@ -131,14 +161,18 @@ void main() {
       store.clientIds[base.toString()] = 'known';
       authClient.throwOnAuthorize = PlatformException(code: 'x');
       await expectLater(
-          repo.loginWithOAuth(server(meta)), throwsA(isA<OAuthFailure>()));
+        repo.loginWithOAuth(server(meta)),
+        throwsA(isA<OAuthFailure>()),
+      );
     });
 
     test('Benutzer ohne API-Recht -> ForbiddenFailure', () async {
       store.clientIds[base.toString()] = 'known';
       http.onJson('GET', '/api/info', 403, {'detail': 'Access Denied.'});
       await expectLater(
-          repo.loginWithOAuth(server(meta)), throwsA(isA<ForbiddenFailure>()));
+        repo.loginWithOAuth(server(meta)),
+        throwsA(isA<ForbiddenFailure>()),
+      );
       expect(store.session, isNull);
     });
   });
@@ -162,14 +196,18 @@ void main() {
 
     test('ungültiger Token', () async {
       http.onJson('GET', '/api/tokens/current', 401, {'title': 'Unauthorized'});
-      await expectLater(repo.loginWithApiToken(base, 'tcp_wrong'),
-          throwsA(isA<UnauthorizedFailure>()));
+      await expectLater(
+        repo.loginWithApiToken(base, 'tcp_wrong'),
+        throwsA(isA<UnauthorizedFailure>()),
+      );
       expect(store.session, isNull);
     });
 
     test('falsches Format wird ohne Netzwerk abgelehnt', () async {
-      await expectLater(repo.loginWithApiToken(base, 'hallo'),
-          throwsA(isA<UnauthorizedFailure>()));
+      await expectLater(
+        repo.loginWithApiToken(base, 'hallo'),
+        throwsA(isA<UnauthorizedFailure>()),
+      );
       expect(http.requests, isEmpty);
     });
   });
@@ -197,10 +235,17 @@ void main() {
   });
 
   test('DioException wird nie an Aufrufer durchgereicht', () async {
-    http.fail('GET', '/api/tokens/current',
-        DioException.connectionError(
-            requestOptions: RequestOptions(), reason: 'x'));
-    await expectLater(repo.loginWithApiToken(base, 'tcp_x'),
-        throwsA(isA<ApiFailure>()));
+    http.fail(
+      'GET',
+      '/api/tokens/current',
+      DioException.connectionError(
+        requestOptions: RequestOptions(),
+        reason: 'x',
+      ),
+    );
+    await expectLater(
+      repo.loginWithApiToken(base, 'tcp_x'),
+      throwsA(isA<ApiFailure>()),
+    );
   });
 }

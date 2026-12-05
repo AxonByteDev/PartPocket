@@ -9,12 +9,12 @@ class PartDbInfo {
   });
 
   factory PartDbInfo.fromJson(Map<String, dynamic> json) => PartDbInfo(
-        version: json['version'] as String? ?? '?',
-        title: json['title'] as String? ?? 'Part-DB',
-        gitCommit: json['git_commit'] as String?,
-        defaultUri: json['default_uri'] as String?,
-        baseCurrency: json['base_currency'] as String?,
-      );
+    version: json['version'] as String? ?? '?',
+    title: json['title'] as String? ?? 'Part-DB',
+    gitCommit: json['git_commit'] as String?,
+    defaultUri: json['default_uri'] as String?,
+    baseCurrency: json['base_currency'] as String?,
+  );
 
   final String version;
   final String title;

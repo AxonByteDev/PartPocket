@@ -16,7 +16,7 @@ void main() {
   const unauthorized = {
     'title': 'Unauthorized',
     'detail':
-        'Authentication is required. Please pass a valid API token in the Authorization header.'
+        'Authentication is required. Please pass a valid API token in the Authorization header.',
   };
 
   setUp(() {
@@ -26,8 +26,12 @@ void main() {
 
   test('Part-DB mit OAuth (wie echte Instanz)', () async {
     http.onJson('GET', '/api/info', 401, unauthorized);
-    http.onJson('GET', '/.well-known/oauth-authorization-server', 200,
-        realMetadata);
+    http.onJson(
+      'GET',
+      '/.well-known/oauth-authorization-server',
+      200,
+      realMetadata,
+    );
 
     final r = await service.discover(base);
     expect(r.oauthAvailable, isTrue);
@@ -60,14 +64,20 @@ void main() {
   });
 
   test('beliebige Webseite ist keine Part-DB', () async {
-    http.on('GET', '/api/info',
-        (_) async => FakeResponse(200, '<html>Hello</html>'));
+    http.on(
+      'GET',
+      '/api/info',
+      (_) async => FakeResponse(200, '<html>Hello</html>'),
+    );
     expect(service.discover(base), throwsA(isA<NotPartDbFailure>()));
   });
 
   test('404 auf /api, Startseite ist Part-DB -> API nicht verfügbar', () async {
-    http.on('GET', '/',
-        (_) async => FakeResponse(200, '<html><title>Part-DB</title></html>'));
+    http.on(
+      'GET',
+      '/',
+      (_) async => FakeResponse(200, '<html><title>Part-DB</title></html>'),
+    );
     expect(service.discover(base), throwsA(isA<ApiUnavailableFailure>()));
   });
 
@@ -81,8 +91,11 @@ void main() {
   });
 
   test('TLS-Fehler -> Zertifikat', () async {
-    http.fail('GET', '/api/info',
-        const HandshakeException('CERTIFICATE_VERIFY_FAILED'));
+    http.fail(
+      'GET',
+      '/api/info',
+      const HandshakeException('CERTIFICATE_VERIFY_FAILED'),
+    );
     expect(service.discover(base), throwsA(isA<CertificateFailure>()));
   });
 

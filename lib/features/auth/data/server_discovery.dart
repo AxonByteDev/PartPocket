@@ -126,11 +126,14 @@ class ServerDiscoveryService {
 
   Future<bool> _rootLooksLikePartDb(Uri base) async {
     try {
-      final res = await _dio.getUri<dynamic>(_resolve(base, ''),
-          options: Options(
-              validateStatus: (_) => true,
-              responseType: ResponseType.plain,
-              headers: {'Accept': 'text/html'}));
+      final res = await _dio.getUri<dynamic>(
+        _resolve(base, ''),
+        options: Options(
+          validateStatus: (_) => true,
+          responseType: ResponseType.plain,
+          headers: {'Accept': 'text/html'},
+        ),
+      );
       return res.data.toString().contains('Part-DB');
     } on DioException {
       return false;

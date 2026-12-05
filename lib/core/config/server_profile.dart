@@ -12,12 +12,12 @@ class ServerProfile {
   });
 
   factory ServerProfile.fromJson(Map<String, dynamic> json) => ServerProfile(
-        id: json['id'] as String,
-        baseUrl: Uri.parse(json['base_url'] as String),
-        displayName: json['display_name'] as String?,
-        userName: json['user_name'] as String?,
-        serverVersion: json['server_version'] as String?,
-      );
+    id: json['id'] as String,
+    baseUrl: Uri.parse(json['base_url'] as String),
+    displayName: json['display_name'] as String?,
+    userName: json['user_name'] as String?,
+    serverVersion: json['server_version'] as String?,
+  );
 
   final String id;
   final Uri baseUrl;
@@ -33,20 +33,19 @@ class ServerProfile {
     String? displayName,
     String? userName,
     String? serverVersion,
-  }) =>
-      ServerProfile(
-        id: id,
-        baseUrl: baseUrl,
-        displayName: displayName ?? this.displayName,
-        userName: userName ?? this.userName,
-        serverVersion: serverVersion ?? this.serverVersion,
-      );
+  }) => ServerProfile(
+    id: id,
+    baseUrl: baseUrl,
+    displayName: displayName ?? this.displayName,
+    userName: userName ?? this.userName,
+    serverVersion: serverVersion ?? this.serverVersion,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'base_url': baseUrl.toString(),
-        'display_name': displayName,
-        'user_name': userName,
-        'server_version': serverVersion,
-      };
+    'id': id,
+    'base_url': baseUrl.toString(),
+    'display_name': displayName,
+    'user_name': userName,
+    'server_version': serverVersion,
+  };
 }

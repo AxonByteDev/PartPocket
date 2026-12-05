@@ -46,7 +46,9 @@ class OAuthMetadata {
       if (uri.scheme == 'http') {
         upgraded = true;
         uri = uri.replace(
-            scheme: 'https', port: base.hasPort ? base.port : null);
+          scheme: 'https',
+          port: base.hasPort ? base.port : null,
+        );
       } else if (uri.scheme != 'https') {
         throw InsecureOAuthConfigFailure('$key has scheme ${uri.scheme}');
       }
@@ -66,9 +68,8 @@ class OAuthMetadata {
       authorizationEndpoint: authorization,
       tokenEndpoint: token,
       registrationEndpoint: registration.host.isEmpty ? null : registration,
-      scopesSupported: (json['scopes_supported'] as List?)
-              ?.whereType<String>()
-              .toList() ??
+      scopesSupported:
+          (json['scopes_supported'] as List?)?.whereType<String>().toList() ??
           const [],
       upgradedToHttps: upgraded,
     );

@@ -29,14 +29,17 @@ void main() {
         profile: ServerProfile(id: 'x', baseUrl: base, userName: 'admin'),
         credentials: const ApiTokenCredentials('tcp_test'),
       );
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        sessionStoreProvider.overrideWithValue(store),
-        authenticatedDioProvider
-            .overrideWithValue(createDio(baseUrl: base, adapter: http)),
-      ],
-      child: const PartPocketApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sessionStoreProvider.overrideWithValue(store),
+          authenticatedDioProvider.overrideWithValue(
+            createDio(baseUrl: base, adapter: http),
+          ),
+        ],
+        child: const PartPocketApp(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -66,17 +69,25 @@ void main() {
 
     var patched = false;
     http.on('PATCH', '/api/part_lots/221', (req) async {
-      final body = req.data is String ? jsonDecode(req.data as String) : req.data;
+      final body = req.data is String
+          ? jsonDecode(req.data as String)
+          : req.data;
       expect(body, {'amount': 2.0});
       expect(req.queryParameters['_comment'], 'Test');
       patched = true;
-      return FakeResponse(200, {...fixture('part_lot_221.json') as Map<String, dynamic>, 'amount': 2});
+      return FakeResponse(200, {
+        ...fixture('part_lot_221.json') as Map<String, dynamic>,
+        'amount': 2,
+      });
     });
 
     await tester.tap(find.text('Entnehmen'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Entnehmen – SB4'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Kommentar (optional)'), 'Test');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Kommentar (optional)'),
+      'Test',
+    );
     await tester.tap(find.byKey(const Key('stock.submit')));
     await tester.pumpAndSettle();
 
@@ -97,12 +108,22 @@ void main() {
     expect(http.requests.where((r) => r.method == 'PATCH'), isEmpty);
   });
 
-  testWidgets('Detailansicht zeigt Einkauf, Details und Kommentar-Links', (tester) async {
+  testWidgets('Detailansicht zeigt Einkauf, Details und Kommentar-Links', (
+    tester,
+  ) async {
     final p1 = fixture('part_1.json') as Map<String, dynamic>;
     http.onJson('GET', '/api/parts', 200, [p1]);
-    http.onJson('GET', '/api/parts/1', 200,
-        {...p1, 'comment': 'Quelle: https://example.com/x', 'tags': 'smd,1206', 'manufacturing_status': 'active'});
-    http.onJson('GET', '/api/info', 200, {'version': '2.15.0', 'title': 'P', 'base_currency': 'EUR'});
+    http.onJson('GET', '/api/parts/1', 200, {
+      ...p1,
+      'comment': 'Quelle: https://example.com/x',
+      'tags': 'smd,1206',
+      'manufacturing_status': 'active',
+    });
+    http.onJson('GET', '/api/info', 200, {
+      'version': '2.15.0',
+      'title': 'P',
+      'base_currency': 'EUR',
+    });
     await pumpLoggedIn(tester);
     await tester.tap(find.text('RC1206FR-070RL'));
     await tester.pumpAndSettle();
@@ -115,14 +136,28 @@ void main() {
     expect(find.text('0,010\u00A0€'), findsOneWidget);
 
     final detailScroll = find
-        .descendant(of: find.byType(PartDetailScreen), matching: find.byType(Scrollable))
+        .descendant(
+          of: find.byType(PartDetailScreen),
+          matching: find.byType(Scrollable),
+        )
         .first;
-    await tester.scrollUntilVisible(find.text('Part-DB-ID'), 300, scrollable: detailScroll);
+    await tester.scrollUntilVisible(
+      find.text('Part-DB-ID'),
+      300,
+      scrollable: detailScroll,
+    );
     expect(find.text('Gewicht'), findsOneWidget);
     expect(find.text('0,016 g'), findsOneWidget);
     expect(find.text('Infoquelle'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Kommentar'), 300, scrollable: detailScroll);
+    await tester.scrollUntilVisible(
+      find.text('Kommentar'),
+      300,
+      scrollable: detailScroll,
+    );
     expect(find.text('smd'), findsOneWidget);
-    expect(find.textContaining('https://example.com/x', findRichText: true), findsOneWidget);
+    expect(
+      find.textContaining('https://example.com/x', findRichText: true),
+      findsOneWidget,
+    );
   });
 }

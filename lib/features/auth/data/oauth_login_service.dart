@@ -34,7 +34,8 @@ class ClientIdRequiredException implements Exception {
 /// Abstraktion über flutter_appauth, damit die Logik testbar ist.
 abstract interface class AuthorizationClient {
   Future<AuthorizationTokenResponse> authorizeAndExchangeCode(
-      AuthorizationTokenRequest request);
+    AuthorizationTokenRequest request,
+  );
 }
 
 class FlutterAppAuthClient implements AuthorizationClient {
@@ -43,8 +44,8 @@ class FlutterAppAuthClient implements AuthorizationClient {
 
   @override
   Future<AuthorizationTokenResponse> authorizeAndExchangeCode(
-          AuthorizationTokenRequest request) =>
-      _appAuth.authorizeAndExchangeCode(request);
+    AuthorizationTokenRequest request,
+  ) => _appAuth.authorizeAndExchangeCode(request);
 }
 
 class OAuthLoginService {
@@ -53,10 +54,10 @@ class OAuthLoginService {
     required SessionStore store,
     AuthorizationClient authClient = const FlutterAppAuthClient(),
     DateTime Function()? clock,
-  })  : _dio = dio,
-        _store = store,
-        _authClient = authClient,
-        _clock = clock ?? DateTime.now;
+  }) : _dio = dio,
+       _store = store,
+       _authClient = authClient,
+       _clock = clock ?? DateTime.now;
 
   final Dio _dio;
   final SessionStore _store;
@@ -65,8 +66,11 @@ class OAuthLoginService {
 
   /// Liefert die `client_id` für diesen Server: gespeichert → manuell
   /// angegeben → per Dynamic Client Registration (RFC 7591) neu angelegt.
-  Future<String> resolveClientId(Uri baseUrl, OAuthMetadata meta,
-      {String? manualClientId}) async {
+  Future<String> resolveClientId(
+    Uri baseUrl,
+    OAuthMetadata meta, {
+    String? manualClientId,
+  }) async {
     final manual = manualClientId?.trim();
     if (manual != null && manual.isNotEmpty) {
       await _store.saveClientId(baseUrl, manual);
@@ -89,7 +93,9 @@ class OAuthLoginService {
         }),
         options: Options(contentType: Headers.jsonContentType),
       );
-      final data = res.data is String ? jsonDecode(res.data as String) : res.data;
+      final data = res.data is String
+          ? jsonDecode(res.data as String)
+          : res.data;
       final id = (data as Map)['client_id'];
       if (id is! String || id.isEmpty) {
         throw const OAuthFailure('registration without client_id');
@@ -104,7 +110,10 @@ class OAuthLoginService {
   /// Öffnet die Part-DB-Loginseite im System-Browser-Sheet
   /// (ASWebAuthenticationSession / Custom Tab), PKCE erledigt AppAuth.
   Future<OAuthCredentials> authorize(
-      Uri baseUrl, OAuthMetadata meta, String clientId) async {
+    Uri baseUrl,
+    OAuthMetadata meta,
+    String clientId,
+  ) async {
     final AuthorizationTokenResponse res;
     try {
       res = await _authClient.authorizeAndExchangeCode(
@@ -131,9 +140,12 @@ class OAuthLoginService {
         await _store.deleteClientId(baseUrl);
       }
       throw OAuthFailure(
-          [error, details?.errorDescription, e.message].whereType<String>()
-              .where((s) => s.isNotEmpty)
-              .join(' – '));
+        [
+          error,
+          details?.errorDescription,
+          e.message,
+        ].whereType<String>().where((s) => s.isNotEmpty).join(' – '),
+      );
     }
 
     final access = res.accessToken;
@@ -141,7 +153,8 @@ class OAuthLoginService {
     return OAuthCredentials(
       accessToken: access,
       refreshToken: res.refreshToken,
-      expiresAt: res.accessTokenExpirationDateTime ??
+      expiresAt:
+          res.accessTokenExpirationDateTime ??
           _clock().add(const Duration(hours: 1)),
       clientId: clientId,
       tokenEndpoint: meta.tokenEndpoint,
@@ -163,7 +176,9 @@ String? userNameFromJwt(String token) {
   final parts = token.split('.');
   if (parts.length != 3) return null;
   try {
-    final payload = utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+    final payload = utf8.decode(
+      base64Url.decode(base64Url.normalize(parts[1])),
+    );
     final json = jsonDecode(payload);
     final sub = json is Map ? json['sub'] : null;
     return sub is String && sub.isNotEmpty ? sub : null;

@@ -17,10 +17,10 @@ class AuthRepository {
     required ServerDiscoveryService discovery,
     required OAuthLoginService oauth,
     required Dio Function(Uri baseUrl, String token) tokenDioFactory,
-  })  : _store = store,
-        _discovery = discovery,
-        _oauth = oauth,
-        _tokenDio = tokenDioFactory;
+  }) : _store = store,
+       _discovery = discovery,
+       _oauth = oauth,
+       _tokenDio = tokenDioFactory;
 
   final SessionStore _store;
   final ServerDiscoveryService _discovery;
@@ -42,15 +42,23 @@ class AuthRepository {
 
   /// Schritt 3: OAuth2-Login. Wirft [ClientIdRequiredException], wenn eine
   /// Client-ID manuell eingegeben werden muss.
-  Future<Session> loginWithOAuth(ServerDiscovery server,
-      {String? manualClientId}) async {
+  Future<Session> loginWithOAuth(
+    ServerDiscovery server, {
+    String? manualClientId,
+  }) async {
     final meta = server.oauth;
     if (meta == null) throw const OAuthFailure('OAuth not available');
-    final clientId = await _oauth.resolveClientId(server.baseUrl, meta,
-        manualClientId: manualClientId);
+    final clientId = await _oauth.resolveClientId(
+      server.baseUrl,
+      meta,
+      manualClientId: manualClientId,
+    );
     final credentials = await _oauth.authorize(server.baseUrl, meta, clientId);
-    return _finish(server.baseUrl, credentials,
-        userName: userNameFromJwt(credentials.accessToken));
+    return _finish(
+      server.baseUrl,
+      credentials,
+      userName: userNameFromJwt(credentials.accessToken),
+    );
   }
 
   /// Schritt 4: Login mit persönlichem API-Token.
@@ -59,12 +67,18 @@ class AuthRepository {
     if (token == null) throw const UnauthorizedFailure('invalid token format');
     final api = PartDbApi(_tokenDio(baseUrl, token));
     final tokenInfo = await api.getCurrentApiToken(); // 401 bei ungültig
-    return _finish(baseUrl, ApiTokenCredentials(token),
-        userName: tokenInfo.userName);
+    return _finish(
+      baseUrl,
+      ApiTokenCredentials(token),
+      userName: tokenInfo.userName,
+    );
   }
 
-  Future<Session> _finish(Uri baseUrl, Credentials credentials,
-      {String? userName}) async {
+  Future<Session> _finish(
+    Uri baseUrl,
+    Credentials credentials, {
+    String? userName,
+  }) async {
     final api = PartDbApi(_tokenDio(baseUrl, credentials.accessToken));
     // /api/info prüft zugleich, dass der Token für die API taugt
     // (403 = Benutzer hat keine API-Berechtigung).

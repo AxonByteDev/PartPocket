@@ -41,7 +41,9 @@ class _LinkifiedTextState extends State<LinkifiedText> {
     final spans = <TextSpan>[];
     var last = 0;
     for (final m in _urlPattern.allMatches(widget.text)) {
-      if (m.start > last) spans.add(TextSpan(text: widget.text.substring(last, m.start)));
+      if (m.start > last) {
+        spans.add(TextSpan(text: widget.text.substring(last, m.start)));
+      }
       // Satzzeichen am Ende gehören nicht zur URL.
       var url = m.group(0)!;
       var trailing = '';
@@ -50,16 +52,22 @@ class _LinkifiedTextState extends State<LinkifiedText> {
         url = url.substring(0, url.length - 1);
       }
       final recognizer = TapGestureRecognizer()
-        ..onTap = () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+        ..onTap = () =>
+            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
       _recognizers.add(recognizer);
       spans.add(TextSpan(text: url, style: linkStyle, recognizer: recognizer));
       if (trailing.isNotEmpty) spans.add(TextSpan(text: trailing));
       last = m.end;
     }
-    if (last < widget.text.length) spans.add(TextSpan(text: widget.text.substring(last)));
+    if (last < widget.text.length) {
+      spans.add(TextSpan(text: widget.text.substring(last)));
+    }
 
     return Text.rich(
-      TextSpan(style: widget.style ?? DefaultTextStyle.of(context).style, children: spans),
+      TextSpan(
+        style: widget.style ?? DefaultTextStyle.of(context).style,
+        children: spans,
+      ),
     );
   }
 }
