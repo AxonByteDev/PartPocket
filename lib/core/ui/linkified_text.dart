@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../util/safe_url.dart';
+
 final _urlPattern = RegExp(r'https?://[^\s<>"\)\]]+', caseSensitive: false);
 
 /// Text, in dem http(s)-Links antippbar sind (z. B. "Quelle: https://…" in
@@ -52,8 +54,12 @@ class _LinkifiedTextState extends State<LinkifiedText> {
         url = url.substring(0, url.length - 1);
       }
       final recognizer = TapGestureRecognizer()
-        ..onTap = () =>
-            launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+        ..onTap = () {
+          final safe = parseSafeWebUri(url);
+          if (safe != null) {
+            launchUrl(safe, mode: LaunchMode.externalApplication);
+          }
+        };
       _recognizers.add(recognizer);
       spans.add(TextSpan(text: url, style: linkStyle, recognizer: recognizer));
       if (trailing.isNotEmpty) spans.add(TextSpan(text: trailing));

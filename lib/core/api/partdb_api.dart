@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../util/safe_url.dart';
 import 'api_cache.dart';
 import 'api_failure.dart';
 import 'error_mapper.dart';
@@ -387,8 +388,9 @@ class PartDbApi {
     if (url == null || url.isEmpty) return null;
     final uri = Uri.tryParse(url);
     if (uri == null) return null;
-    if (uri.hasScheme) return uri;
-    return baseUrl.resolveUri(uri);
+    // Protokoll-relativ (`//host/…`) oder server-relativ (`/media/…`) wird
+    // gegen die Server-Adresse (https) aufgelöst; nur Web-Adressen zulassen.
+    return safeWebUri(uri.hasScheme ? uri : baseUrl.resolveUri(uri));
   }
 
   /// Seite des Bauteils in der Part-DB-Weboberfläche (leitet auf die

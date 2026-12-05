@@ -48,7 +48,9 @@ final authenticatedDioProvider = Provider<Dio?>((ref) {
 final apiCacheFactoryProvider = Provider<ApiCache Function(String profileId)>(
   (ref) =>
       (profileId) => FileApiCache(
-        () => getApplicationSupportDirectory().then(
+        // Caches-Verzeichnis: wird nicht in iCloud-/iTunes-Backups
+        // übernommen (Android: Backup ist ohnehin deaktiviert).
+        () => getApplicationCacheDirectory().then(
           (d) => Directory(
             '${d.path}/api_cache/${sha1.convert(utf8.encode(profileId))}',
           ),

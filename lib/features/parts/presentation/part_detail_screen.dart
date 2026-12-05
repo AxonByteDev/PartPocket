@@ -10,6 +10,7 @@ import '../../../core/api/models/label.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
 import '../../../core/ui/linkified_text.dart';
+import '../../../core/util/safe_url.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../labels/presentation/label_sheet.dart';
 import '../application/parts_providers.dart';
@@ -144,6 +145,7 @@ Future<void> openExternal(
 }) async {
   final l = AppLocalizations.of(context);
   var ok = false;
+  url = safeWebUri(url);
   if (url != null) {
     try {
       ok = await launchUrl(url, mode: mode);
