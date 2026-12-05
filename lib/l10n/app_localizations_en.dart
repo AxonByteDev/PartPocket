@@ -719,4 +719,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String offlineBanner(String date) {
     return 'Offline – showing saved data from $date';
   }
+
+  @override
+  String get shoppingTitle => 'Shopping list';
+
+  @override
+  String get shoppingEmpty =>
+      'Nothing to order. Parts below their minimum stock and lots marked as “needs refill” in Part-DB appear here.';
+
+  @override
+  String shoppingMissing(String missing, String min, String have) {
+    return 'Missing $missing · minimum $min · in stock $have';
+  }
+
+  @override
+  String shoppingRefill(String locations) {
+    return 'Refill: $locations';
+  }
+
+  @override
+  String get shoppingShare => 'Share list';
+
+  @override
+  String get shoppingOpenShop => 'Open at supplier';
+
+  @override
+  String get projectShareMissing => 'Share missing parts';
+
+  @override
+  String projectMissingListTitle(String project, int count) {
+    return 'Missing parts for $project ($count×)';
+  }
 }

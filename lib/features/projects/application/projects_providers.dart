@@ -129,3 +129,19 @@ final projectBuildProvider =
     AsyncNotifierProvider.family<ProjectBuildController, ProjectBuild, int>(
       ProjectBuildController.new,
     );
+
+/// Fehlteile als Text (Menge, die zusätzlich gekauft werden muss).
+String missingPartsText(
+  ProjectBuild b, {
+  required String title,
+  required String Function(BomLine line, double amount) amount,
+}) {
+  final buf = StringBuffer(title);
+  for (final line in b.sortedLines) {
+    if (line.part == null || line.enoughFor(b.buildCount)) continue;
+    final short = line.needed(b.buildCount) - line.available;
+    buf.write('\n- ${line.part!.name}: ${amount(line, short)}');
+    if (line.entry.label.isNotEmpty) buf.write(' (${line.entry.label})');
+  }
+  return buf.toString();
+}

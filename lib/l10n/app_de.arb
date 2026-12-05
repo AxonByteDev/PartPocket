@@ -463,5 +463,43 @@
         "type": "String"
       }
     }
+  },
+  "shoppingTitle": "Einkaufsliste",
+  "shoppingEmpty": "Nichts zu bestellen. Hier erscheinen Bauteile unter Mindestbestand und Bestände, die in Part-DB als „Nachfüllen“ markiert sind.",
+  "shoppingMissing": "Fehlen {missing} · Mindestbestand {min} · vorhanden {have}",
+  "@shoppingMissing": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "have": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingRefill": "Nachfüllen: {locations}",
+  "@shoppingRefill": {
+    "placeholders": {
+      "locations": {
+        "type": "String"
+      }
+    }
+  },
+  "shoppingShare": "Liste teilen",
+  "shoppingOpenShop": "Beim Lieferanten öffnen",
+  "projectShareMissing": "Fehlteile teilen",
+  "projectMissingListTitle": "Fehlteile für {project} ({count}×)",
+  "@projectMissingListTitle": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

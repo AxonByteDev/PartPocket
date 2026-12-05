@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
 import '../../../core/ui/linkified_text.dart';
+import '../../../core/ui/share.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../parts/application/parts_providers.dart';
 import '../../parts/presentation/part_widgets.dart';
@@ -99,6 +100,30 @@ class ProjectBuildScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(async.value?.project.name ?? l.navProjects),
         actions: [
+          if ((async.value?.missingCount ?? 0) > 0)
+            Builder(
+              builder: (context) => IconButton(
+                key: const Key('build.shareMissing'),
+                tooltip: l.projectShareMissing,
+                icon: const Icon(Icons.ios_share),
+                onPressed: () {
+                  final b = async.value!;
+                  shareText(
+                    context,
+                    missingPartsText(
+                      b,
+                      title: l.projectMissingListTitle(
+                        b.project.name,
+                        b.buildCount,
+                      ),
+                      amount: (line, v) =>
+                          formatAmount(context, v, line.part?.unit),
+                    ),
+                    subject: l.projectShareMissing,
+                  );
+                },
+              ),
+            ),
           if ((async.value?.picked.isNotEmpty ?? false))
             IconButton(
               tooltip: l.projectResetPicked,

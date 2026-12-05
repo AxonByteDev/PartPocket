@@ -53,6 +53,16 @@ class PartDbApi {
     query.toQueryParameters(page: page, itemsPerPage: itemsPerPage),
   ).then((l) => l.map(Part.fromJson).toList());
 
+  /// Bauteile mit gesetztem Mindestbestand (`minamount > 0`).
+  Future<List<Part>> getPartsWithMinimum() => _getAllPages('api/parts', {
+    'minamount[gt]': 0,
+    'order[name]': 'asc',
+  }, (j) => j is Map<String, dynamic> ? Part.fromJson(j) : null);
+
+  /// Bestände, die als "muss nachgefüllt werden" markiert sind.
+  Future<List<PartLot>> getLotsNeedingRefill() =>
+      _getAllPages('api/part_lots', {'needs_refill': 'true'}, PartLot.fromJson);
+
   /// `GET /api/parts/{id}` – enthält im Gegensatz zur Liste vollständige
   /// Parameter (inkl. `formatted`).
   Future<Part> getPart(int id) => _getJson('api/parts/$id').then(Part.fromJson);

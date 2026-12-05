@@ -13,6 +13,7 @@ import '../../features/parts/presentation/parts_search_screen.dart';
 import '../../features/projects/presentation/project_build_screen.dart';
 import '../../features/projects/presentation/projects_screen.dart';
 import '../../features/scanner/presentation/scan_screen.dart';
+import '../../features/shopping/presentation/shopping_list_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../api/api_providers.dart';
 import '../auth/session_controller.dart';
@@ -84,6 +85,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/parts',
             builder: (_, _) => const PartsSearchScreen(),
             routes: [
+              GoRoute(
+                path: 'shopping',
+                builder: (_, _) => const ShoppingListScreen(),
+              ),
               GoRoute(
                 path: ':id',
                 builder: (_, state) => PartDetailScreen(

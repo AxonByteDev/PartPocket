@@ -202,5 +202,13 @@
   "removeServer": "Remove",
   "removeServerConfirm": "Remove {name}? Its credentials will be deleted from this device.",
   "addServerCancel": "Cancel and go back",
-  "offlineBanner": "Offline – showing saved data from {date}"
+  "offlineBanner": "Offline – showing saved data from {date}",
+  "shoppingTitle": "Shopping list",
+  "shoppingEmpty": "Nothing to order. Parts below their minimum stock and lots marked as “needs refill” in Part-DB appear here.",
+  "shoppingMissing": "Missing {missing} · minimum {min} · in stock {have}",
+  "shoppingRefill": "Refill: {locations}",
+  "shoppingShare": "Share list",
+  "shoppingOpenShop": "Open at supplier",
+  "projectShareMissing": "Share missing parts",
+  "projectMissingListTitle": "Missing parts for {project} ({count}×)"
 }

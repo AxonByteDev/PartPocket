@@ -721,4 +721,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String offlineBanner(String date) {
     return 'Offline – gespeicherte Daten vom $date';
   }
+
+  @override
+  String get shoppingTitle => 'Einkaufsliste';
+
+  @override
+  String get shoppingEmpty =>
+      'Nichts zu bestellen. Hier erscheinen Bauteile unter Mindestbestand und Bestände, die in Part-DB als „Nachfüllen“ markiert sind.';
+
+  @override
+  String shoppingMissing(String missing, String min, String have) {
+    return 'Fehlen $missing · Mindestbestand $min · vorhanden $have';
+  }
+
+  @override
+  String shoppingRefill(String locations) {
+    return 'Nachfüllen: $locations';
+  }
+
+  @override
+  String get shoppingShare => 'Liste teilen';
+
+  @override
+  String get shoppingOpenShop => 'Beim Lieferanten öffnen';
+
+  @override
+  String get projectShareMissing => 'Fehlteile teilen';
+
+  @override
+  String projectMissingListTitle(String project, int count) {
+    return 'Fehlteile für $project ($count×)';
+  }
 }

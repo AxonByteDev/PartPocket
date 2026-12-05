@@ -91,6 +91,14 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.navParts),
+        actions: [
+          IconButton(
+            key: const Key('parts.shopping'),
+            tooltip: l.shoppingTitle,
+            icon: const Icon(Icons.shopping_cart_outlined),
+            onPressed: () => context.push('/parts/shopping'),
+          ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(112),
           child: Padding(

@@ -1315,6 +1315,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Offline – gespeicherte Daten vom {date}'**
   String offlineBanner(String date);
+
+  /// No description provided for @shoppingTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einkaufsliste'**
+  String get shoppingTitle;
+
+  /// No description provided for @shoppingEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts zu bestellen. Hier erscheinen Bauteile unter Mindestbestand und Bestände, die in Part-DB als „Nachfüllen“ markiert sind.'**
+  String get shoppingEmpty;
+
+  /// No description provided for @shoppingMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlen {missing} · Mindestbestand {min} · vorhanden {have}'**
+  String shoppingMissing(String missing, String min, String have);
+
+  /// No description provided for @shoppingRefill.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachfüllen: {locations}'**
+  String shoppingRefill(String locations);
+
+  /// No description provided for @shoppingShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste teilen'**
+  String get shoppingShare;
+
+  /// No description provided for @shoppingOpenShop.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Lieferanten öffnen'**
+  String get shoppingOpenShop;
+
+  /// No description provided for @projectShareMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlteile teilen'**
+  String get projectShareMissing;
+
+  /// No description provided for @projectMissingListTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Fehlteile für {project} ({count}×)'**
+  String projectMissingListTitle(String project, int count);
 }
 
 class _AppLocalizationsDelegate
