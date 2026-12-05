@@ -4,6 +4,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:partpocket/core/api/models/attachment_type.dart';
+import 'package:partpocket/core/api/models/label.dart';
+import 'package:partpocket/features/projects/data/projects_repository.dart';
+import 'package:partpocket/features/shopping/data/shopping_repository.dart';
 import 'package:partpocket/core/api/dio_factory.dart';
 import 'package:partpocket/core/api/partdb_api.dart';
 import 'package:partpocket/features/parts/data/parts_repository.dart';
@@ -111,6 +115,40 @@ void main() {
             dest,
             isA<OpenPart>().having((d) => d.partId, 'part', detail.id),
           );
+        }
+      },
+      skip: skip ?? (token == null ? 'PARTDB_TOKEN nicht gesetzt' : null),
+    );
+    test(
+      'Projekte, Inventur, Einkaufsliste, Anhangstypen, Etiketten',
+      () async {
+        final projects = await ProjectsRepository(api).projects();
+        expect(projects, isNotEmpty);
+        final (project, lines) = await ProjectsRepository(
+          api,
+        ).loadBuild(projects.last.id);
+        // ignore: avoid_print
+        print('Projekt ${project.name}: ${lines.length} Positionen');
+
+        final lots = await api.getAllPartLots();
+        expect(lots.every((l) => l.part != null), isTrue);
+
+        final shopping = await ShoppingRepository(api).load();
+        // ignore: avoid_print
+        print('Einkaufsliste: ${shopping.length} Einträge');
+
+        final types = await api.getAttachmentTypes();
+        // ignore: avoid_print
+        print('Foto-Anhangstyp: ${pickPhotoAttachmentType(types)?.name}');
+
+        final profiles = await api.getLabelProfiles();
+        if (profiles.isNotEmpty) {
+          final pdf = await api.generateLabelPdf(
+            profileId: profiles.first.id,
+            type: LabelElementType.part,
+            ids: [lots.first.part!.id],
+          );
+          expect(pdf.length, greaterThan(100));
         }
       },
       skip: skip ?? (token == null ? 'PARTDB_TOKEN nicht gesetzt' : null),
