@@ -1363,6 +1363,66 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Fehlteile für {project} ({count}×)'**
   String projectMissingListTitle(String project, int count);
+
+  /// No description provided for @move.
+  ///
+  /// In de, this message translates to:
+  /// **'Umlagern'**
+  String get move;
+
+  /// No description provided for @moveTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Umlagern – {location}'**
+  String moveTitle(String location);
+
+  /// No description provided for @moveTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel-Lagerort'**
+  String get moveTarget;
+
+  /// No description provided for @moveChooseTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel wählen …'**
+  String get moveChooseTarget;
+
+  /// No description provided for @moveAmountHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ganzer Bestand: {amount}'**
+  String moveAmountHint(String amount);
+
+  /// No description provided for @moveDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach {location} umgelagert'**
+  String moveDone(String location);
+
+  /// No description provided for @moveComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Umgelagert: {from} → {to}'**
+  String moveComment(String from, String to);
+
+  /// No description provided for @errorMoveSameLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Bestand liegt bereits dort. Bitte einen anderen Lagerort wählen.'**
+  String get errorMoveSameLocation;
+
+  /// No description provided for @errorMoveNoTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Ziel-Lagerort wählen.'**
+  String get errorMoveNoTarget;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Aktionen'**
+  String get moreActions;
 }
 
 class _AppLocalizationsDelegate

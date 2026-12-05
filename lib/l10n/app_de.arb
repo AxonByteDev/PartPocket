@@ -501,5 +501,46 @@
         "type": "int"
       }
     }
-  }
+  },
+  "move": "Umlagern",
+  "moveTitle": "Umlagern – {location}",
+  "@moveTitle": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "moveTarget": "Ziel-Lagerort",
+  "moveChooseTarget": "Ziel wählen …",
+  "moveAmountHint": "Ganzer Bestand: {amount}",
+  "@moveAmountHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDone": "Nach {location} umgelagert",
+  "@moveDone": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "moveComment": "Umgelagert: {from} → {to}",
+  "@moveComment": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "errorMoveSameLocation": "Der Bestand liegt bereits dort. Bitte einen anderen Lagerort wählen.",
+  "errorMoveNoTarget": "Bitte einen Ziel-Lagerort wählen.",
+  "moreActions": "Weitere Aktionen"
 }

@@ -42,7 +42,12 @@ class SearchBatch {
   final SearchCursor cursor;
 }
 
-enum StockChangeError { amountUnknown, insufficient, invalidAmount }
+enum StockChangeError {
+  sameLocation,
+  amountUnknown,
+  insufficient,
+  invalidAmount,
+}
 
 class StockChangeException implements Exception {
   const StockChangeException(this.error, {this.available});
@@ -148,5 +153,83 @@ class PartsRepository {
       );
     }
     return _api.updatePartLotAmount(lotId, newAmount, comment: comment);
+  }
+
+  /// Umlagern von [amount] aus Bestand [fromLotId] nach [target].
+  ///
+  /// - Gibt es dort schon einen Bestand dieses Bauteils, wird zuerst dort
+  ///   hinzugefügt und danach an der Quelle abgezogen (wie "Verschieben" in
+  ///   Part-DB).
+  /// - Sonst wird der ganze Bestand verschoben bzw. bei einer Teilmenge ein
+  ///   neuer Bestand angelegt.
+  ///
+  /// Gibt den Ziel-Bestand zurück.
+  Future<PartLot> moveStock({
+    required int partId,
+    required int fromLotId,
+    required EntityRef target,
+    required double amount,
+    required bool integerOnly,
+    String? comment,
+  }) async {
+    if (amount <= 0 || amount.isNaN || amount.isInfinite) {
+      throw const StockChangeException(StockChangeError.invalidAmount);
+    }
+    if (integerOnly && amount != amount.roundToDouble()) {
+      throw const StockChangeException(StockChangeError.invalidAmount);
+    }
+    final (from, part) = await (
+      _api.getPartLot(fromLotId),
+      _api.getPart(partId),
+    ).wait;
+    if (from.storageLocation?.id == target.id) {
+      throw const StockChangeException(StockChangeError.sameLocation);
+    }
+    if (from.instockUnknown) {
+      throw const StockChangeException(StockChangeError.amountUnknown);
+    }
+    if (amount > from.amount + 1e-9) {
+      throw StockChangeException(
+        StockChangeError.insufficient,
+        available: from.amount,
+      );
+    }
+    final existing = part.lots
+        .where(
+          (l) =>
+              l.id != from.id &&
+              l.storageLocation?.id == target.id &&
+              !l.instockUnknown,
+        )
+        .firstOrNull;
+
+    if (existing != null) {
+      final to = await _api.updatePartLotAmount(
+        existing.id,
+        existing.amount + amount,
+        comment: comment,
+      );
+      await _api.updatePartLotAmount(
+        from.id,
+        from.amount - amount,
+        comment: comment,
+      );
+      return to;
+    }
+    if ((amount - from.amount).abs() < 1e-9) {
+      return _api.moveWholePartLot(from.id, target.id, comment: comment);
+    }
+    final created = await _api.createPartLot(
+      partId: partId,
+      storageLocationId: target.id,
+      amount: amount,
+      comment: comment,
+    );
+    await _api.updatePartLotAmount(
+      from.id,
+      from.amount - amount,
+      comment: comment,
+    );
+    return created;
   }
 }

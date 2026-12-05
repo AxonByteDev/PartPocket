@@ -750,4 +750,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String projectMissingListTitle(String project, int count) {
     return 'Missing parts for $project ($count×)';
   }
+
+  @override
+  String get move => 'Move';
+
+  @override
+  String moveTitle(String location) {
+    return 'Move – $location';
+  }
+
+  @override
+  String get moveTarget => 'Target location';
+
+  @override
+  String get moveChooseTarget => 'Choose target …';
+
+  @override
+  String moveAmountHint(String amount) {
+    return 'Whole lot: $amount';
+  }
+
+  @override
+  String moveDone(String location) {
+    return 'Moved to $location';
+  }
+
+  @override
+  String moveComment(String from, String to) {
+    return 'Moved: $from → $to';
+  }
+
+  @override
+  String get errorMoveSameLocation =>
+      'The lot is already there. Please choose another location.';
+
+  @override
+  String get errorMoveNoTarget => 'Please choose a target location.';
+
+  @override
+  String get moreActions => 'More actions';
 }

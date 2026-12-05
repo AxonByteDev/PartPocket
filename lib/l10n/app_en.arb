@@ -210,5 +210,15 @@
   "shoppingShare": "Share list",
   "shoppingOpenShop": "Open at supplier",
   "projectShareMissing": "Share missing parts",
-  "projectMissingListTitle": "Missing parts for {project} ({count}×)"
+  "projectMissingListTitle": "Missing parts for {project} ({count}×)",
+  "move": "Move",
+  "moveTitle": "Move – {location}",
+  "moveTarget": "Target location",
+  "moveChooseTarget": "Choose target …",
+  "moveAmountHint": "Whole lot: {amount}",
+  "moveDone": "Moved to {location}",
+  "moveComment": "Moved: {from} → {to}",
+  "errorMoveSameLocation": "The lot is already there. Please choose another location.",
+  "errorMoveNoTarget": "Please choose a target location.",
+  "moreActions": "More actions"
 }

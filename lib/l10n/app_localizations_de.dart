@@ -752,4 +752,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String projectMissingListTitle(String project, int count) {
     return 'Fehlteile für $project ($count×)';
   }
+
+  @override
+  String get move => 'Umlagern';
+
+  @override
+  String moveTitle(String location) {
+    return 'Umlagern – $location';
+  }
+
+  @override
+  String get moveTarget => 'Ziel-Lagerort';
+
+  @override
+  String get moveChooseTarget => 'Ziel wählen …';
+
+  @override
+  String moveAmountHint(String amount) {
+    return 'Ganzer Bestand: $amount';
+  }
+
+  @override
+  String moveDone(String location) {
+    return 'Nach $location umgelagert';
+  }
+
+  @override
+  String moveComment(String from, String to) {
+    return 'Umgelagert: $from → $to';
+  }
+
+  @override
+  String get errorMoveSameLocation =>
+      'Der Bestand liegt bereits dort. Bitte einen anderen Lagerort wählen.';
+
+  @override
+  String get errorMoveNoTarget => 'Bitte einen Ziel-Lagerort wählen.';
+
+  @override
+  String get moreActions => 'Weitere Aktionen';
 }

@@ -101,6 +101,84 @@ class PartDbApi {
     }
   }
 
+  /// Verschiebt einen ganzen Bestand an einen anderen Lagerort.
+  /// Beziehungen werden in Part-DB als IRI übergeben.
+  Future<PartLot> moveWholePartLot(
+    int id,
+    int storageLocationId, {
+    String? comment,
+  }) => _write(
+    'PATCH',
+    'api/part_lots/$id',
+    {'storage_location': storageLocationIri(storageLocationId)},
+    comment: comment,
+    parse: _parseLot,
+  );
+
+  /// Legt einen neuen Bestand an (`POST /api/part_lots`).
+  Future<PartLot> createPartLot({
+    required int partId,
+    int? storageLocationId,
+    required double amount,
+    String description = '',
+    String? comment,
+  }) => _write(
+    'POST',
+    'api/part_lots',
+    {
+      'part': partIri(partId),
+      'storage_location': ?(storageLocationId == null
+          ? null
+          : storageLocationIri(storageLocationId)),
+      'amount': amount,
+      if (description.isNotEmpty) 'description': description,
+    },
+    comment: comment,
+    parse: _parseLot,
+  );
+
+  static String partIri(int id) => '/api/parts/$id';
+  static String storageLocationIri(int id) => '/api/storage_locations/$id';
+  static String categoryIri(int id) => '/api/categories/$id';
+  static String attachmentTypeIri(int id) => '/api/attachment_types/$id';
+
+  static PartLot _parseLot(Map<String, dynamic> json) {
+    final lot = PartLot.fromJson(json);
+    if (lot == null) throw const UnknownFailure('invalid part lot');
+    return lot;
+  }
+
+  /// POST (JSON) bzw. PATCH (JSON Merge Patch) mit Änderungskommentar.
+  Future<T> _write<T>(
+    String method,
+    String path,
+    Map<String, dynamic> data, {
+    String? comment,
+    required T Function(Map<String, dynamic>) parse,
+  }) async {
+    try {
+      final res = await _dio.request<Map<String, dynamic>>(
+        path,
+        queryParameters: {
+          if (comment != null && comment.trim().isNotEmpty)
+            '_comment': comment.trim(),
+        },
+        data: data,
+        options: Options(
+          method: method,
+          contentType: method == 'PATCH'
+              ? 'application/merge-patch+json'
+              : 'application/json',
+        ),
+      );
+      final body = res.data;
+      if (body == null) throw const UnknownFailure('empty response');
+      return parse(body);
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
   /// Alle Bestände (inkl. Bauteil-Referenz und Lagerort) für die Inventur.
   Future<List<PartLot>> getAllPartLots() async {
     const pageSize = 500;

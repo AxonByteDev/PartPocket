@@ -12,6 +12,7 @@ import '../../../core/ui/linkified_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/parts_providers.dart';
 import 'part_widgets.dart';
+import 'move_stock_sheet.dart';
 import 'stock_change_sheet.dart';
 
 /// Detailansicht: Bild, Status, Bestände, Parameter, Einkauf, Details,
@@ -119,6 +120,25 @@ class _PartDetailBody extends ConsumerWidget {
     try {
       final fresh = await ref.refresh(partDetailProvider(part.id).future);
       // Liste aktualisieren, damit der neue Bestand dort ebenfalls stimmt.
+      ref.read(partSearchProvider.notifier).updatePart(fresh);
+    } on Object {
+      // Fehler zeigt die Detailansicht selbst an.
+    }
+  }
+
+  Future<void> _move(BuildContext context, WidgetRef ref, PartLot lot) async {
+    final l = AppLocalizations.of(context);
+    final target = await showMoveStockSheet(context, part: part, lot: lot);
+    if (target == null || !context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l.moveDone(target.fullPath))));
+    await _refresh(ref);
+  }
+
+  Future<void> _refresh(WidgetRef ref) async {
+    try {
+      final fresh = await ref.refresh(partDetailProvider(part.id).future);
       ref.read(partSearchProvider.notifier).updatePart(fresh);
     } on Object {
       // Fehler zeigt die Detailansicht selbst an.
@@ -312,6 +332,14 @@ class _PartDetailBody extends ConsumerWidget {
             onShowLocation: lot.storageLocation == null
                 ? null
                 : () => _showLocation(context, ref, lot.storageLocation!),
+            extraActions: [
+              LotAction(
+                Icons.swap_horiz,
+                l.move,
+                () => _move(context, ref, lot),
+                enabled: !lot.instockUnknown && lot.amount > 0,
+              ),
+            ],
           ),
 
         // ---------------------------------------------------- Parameter
@@ -733,6 +761,15 @@ class _OrderDetailCard extends StatelessWidget {
   }
 }
 
+/// Eintrag im Menü einer Bestandskarte.
+class LotAction {
+  const LotAction(this.icon, this.label, this.onTap, {this.enabled = true});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool enabled;
+}
+
 class _LotCard extends StatelessWidget {
   const _LotCard({
     required this.part,
@@ -741,6 +778,7 @@ class _LotCard extends StatelessWidget {
     required this.onWithdraw,
     required this.onAdd,
     this.onShowLocation,
+    this.extraActions = const [],
   });
 
   final Part part;
@@ -749,6 +787,9 @@ class _LotCard extends StatelessWidget {
   final VoidCallback onWithdraw;
   final VoidCallback onAdd;
   final VoidCallback? onShowLocation;
+
+  /// Weitere Aktionen im Menü (Umlagern, Etikett …).
+  final List<LotAction> extraActions;
 
   @override
   Widget build(BuildContext context) {
@@ -864,6 +905,26 @@ class _LotCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
+                if (extraActions.isNotEmpty) ...[
+                  PopupMenuButton<LotAction>(
+                    key: Key('lot.${lot.id}.more'),
+                    tooltip: l.moreActions,
+                    onSelected: (a) => a.onTap(),
+                    itemBuilder: (_) => [
+                      for (final a in extraActions)
+                        PopupMenuItem(
+                          value: a,
+                          enabled: a.enabled,
+                          child: ListTile(
+                            leading: Icon(a.icon),
+                            title: Text(a.label),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const Spacer(),
+                ],
                 TextButton.icon(
                   onPressed: lot.instockUnknown || lot.amount <= 0
                       ? null
