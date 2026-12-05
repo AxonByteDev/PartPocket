@@ -1309,6 +1309,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Abbrechen und zurück'**
   String get addServerCancel;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In de, this message translates to:
+  /// **'Offline – gespeicherte Daten vom {date}'**
+  String offlineBanner(String date);
 }
 
 class _AppLocalizationsDelegate

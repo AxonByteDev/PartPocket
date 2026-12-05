@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import 'api_cache.dart';
 import 'api_failure.dart';
 import 'error_mapper.dart';
 import 'models/part.dart';
@@ -17,9 +18,16 @@ import 'parts_query.dart';
 /// nacktes Array ohne Gesamtanzahl. "Weitere Seiten vorhanden" wird daran
 /// erkannt, dass eine Seite voll ist.
 class PartDbApi {
-  PartDbApi(this._dio);
+  PartDbApi(this._dio, {ApiCache? cache, this.onOfflineChanged})
+    : _cache = cache;
 
   final Dio _dio;
+  final ApiCache? _cache;
+
+  /// Wird mit dem Speicherzeitpunkt aufgerufen, wenn statt des Servers
+  /// gespeicherte Daten geliefert werden, und mit `null`, sobald der Server
+  /// wieder antwortet.
+  final void Function(DateTime? cachedAt)? onOfflineChanged;
 
   Uri get baseUrl => Uri.parse(_dio.options.baseUrl);
 
@@ -220,7 +228,7 @@ class PartDbApi {
     return result;
   }
 
-  Future<List<Map<String, dynamic>>> _getList(
+  Future<List<Map<String, dynamic>>> _getListNetwork(
     String path,
     Map<String, dynamic> query,
   ) async {
@@ -237,7 +245,7 @@ class PartDbApi {
     }
   }
 
-  Future<Map<String, dynamic>> _getJson(
+  Future<Map<String, dynamic>> _getJsonNetwork(
     String path, {
     Map<String, dynamic>? query,
   }) async {
@@ -254,6 +262,58 @@ class PartDbApi {
     } on TypeError catch (e) {
       // z. B. HTML statt JSON
       throw UnknownFailure('unexpected response: $e');
+    }
+  }
+
+  // ------------------------------------------------------ Offline-Cache
+
+  Future<Map<String, dynamic>> _getJson(
+    String path, {
+    Map<String, dynamic>? query,
+  }) async {
+    final data = await _cached(
+      path,
+      query,
+      () => _getJsonNetwork(path, query: query),
+    );
+    if (data is Map) return data.cast<String, dynamic>();
+    throw const UnknownFailure('unexpected cached data');
+  }
+
+  Future<List<Map<String, dynamic>>> _getList(
+    String path,
+    Map<String, dynamic> query,
+  ) async {
+    final data = await _cached(path, query, () => _getListNetwork(path, query));
+    if (data is List) {
+      return data
+          .whereType<Map>()
+          .map((e) => e.cast<String, dynamic>())
+          .toList();
+    }
+    throw const UnknownFailure('unexpected cached data');
+  }
+
+  /// Netzwerk zuerst; nur wenn der Server nicht erreichbar ist, die
+  /// zuletzt gespeicherte Antwort.
+  Future<Object> _cached(
+    String path,
+    Map<String, dynamic>? query,
+    Future<Object> Function() network,
+  ) async {
+    final cache = _cache;
+    if (cache == null) return network();
+    final key = cacheKey(path, query);
+    try {
+      final data = await network();
+      onOfflineChanged?.call(null);
+      await cache.write(key, data);
+      return data;
+    } on ServerUnreachableFailure {
+      final hit = await cache.read(key);
+      if (hit == null) rethrow;
+      onOfflineChanged?.call(hit.savedAt);
+      return hit.data;
     }
   }
 }

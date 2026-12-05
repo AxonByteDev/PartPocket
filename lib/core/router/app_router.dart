@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../features/account/presentation/account_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
@@ -13,6 +14,7 @@ import '../../features/projects/presentation/project_build_screen.dart';
 import '../../features/projects/presentation/projects_screen.dart';
 import '../../features/scanner/presentation/scan_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../api/api_providers.dart';
 import '../auth/session_controller.dart';
 
 /// Brücke zwischen Riverpod-Sitzungszustand und go_router-Refresh.
@@ -119,7 +121,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
-class _MainShell extends StatelessWidget {
+class _MainShell extends ConsumerWidget {
   const _MainShell({required this.location, required this.child});
 
   final String location;
@@ -134,13 +136,27 @@ class _MainShell extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    final offline = ref.watch(offlineStatusProvider);
     final index = _tabs
         .indexWhere(location.startsWith)
         .clamp(0, _tabs.length - 1);
     return Scaffold(
-      body: child,
+      body: offline == null
+          ? child
+          : Column(
+              children: [
+                _OfflineBar(cachedAt: offline),
+                Expanded(
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: child,
+                  ),
+                ),
+              ],
+            ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         onDestinationSelected: (i) => context.go(_tabs[i]),
@@ -169,6 +185,46 @@ class _MainShell extends StatelessWidget {
             label: l.navAccount,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _OfflineBar extends StatelessWidget {
+  const _OfflineBar({required this.cachedAt});
+  final DateTime cachedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return Material(
+      color: scheme.tertiaryContainer,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Row(
+            children: [
+              Icon(
+                Icons.cloud_off,
+                size: 18,
+                color: scheme.onTertiaryContainer,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l.offlineBanner(
+                    DateFormat.yMd(locale).add_Hm().format(cachedAt.toLocal()),
+                  ),
+                  key: const Key('offline.banner'),
+                  style: TextStyle(color: scheme.onTertiaryContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

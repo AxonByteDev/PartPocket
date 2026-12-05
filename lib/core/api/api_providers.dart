@@ -1,8 +1,14 @@
 import 'package:dio/dio.dart';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../auth/session_controller.dart';
 import '../auth/token_manager.dart';
+import 'api_cache.dart';
 import 'auth_interceptor.dart';
 import 'dio_factory.dart';
 import 'partdb_api.dart';
@@ -38,8 +44,46 @@ final authenticatedDioProvider = Provider<Dio?>((ref) {
   return dio;
 });
 
+/// Offline-Zwischenspeicher je Server-Profil.
+final apiCacheFactoryProvider = Provider<ApiCache Function(String profileId)>(
+  (ref) =>
+      (profileId) => FileApiCache(
+        () => getApplicationSupportDirectory().then(
+          (d) => Directory(
+            '${d.path}/api_cache/${sha1.convert(utf8.encode(profileId))}',
+          ),
+        ),
+      ),
+);
+
+/// Zeitpunkt der angezeigten gespeicherten Daten, solange der Server nicht
+/// erreichbar ist; sonst `null`.
+class OfflineStatus extends Notifier<DateTime?> {
+  @override
+  DateTime? build() {
+    ref.watch(_activeProfileIdProvider);
+    return null;
+  }
+
+  void set(DateTime? cachedAt) {
+    if (state != cachedAt) state = cachedAt;
+  }
+}
+
+final offlineStatusProvider = NotifierProvider<OfflineStatus, DateTime?>(
+  OfflineStatus.new,
+);
+
 /// Zentrale API-Fassade. `null`, wenn nicht angemeldet.
 final partDbApiProvider = Provider<PartDbApi?>((ref) {
   final dio = ref.watch(authenticatedDioProvider);
-  return dio == null ? null : PartDbApi(dio);
+  final profileId = ref.watch(_activeProfileIdProvider);
+  if (dio == null || profileId == null) return null;
+  final offline = ref.read(offlineStatusProvider.notifier);
+  return PartDbApi(
+    dio,
+    cache: ref.watch(apiCacheFactoryProvider)(profileId),
+    // Nicht während eines Provider-Builds ändern.
+    onOfflineChanged: (t) => Future.microtask(() => offline.set(t)),
+  );
 });

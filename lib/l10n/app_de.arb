@@ -455,5 +455,13 @@
       }
     }
   },
-  "addServerCancel": "Abbrechen und zurück"
+  "addServerCancel": "Abbrechen und zurück",
+  "offlineBanner": "Offline – gespeicherte Daten vom {date}",
+  "@offlineBanner": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

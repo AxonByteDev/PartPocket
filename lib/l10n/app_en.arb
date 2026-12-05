@@ -201,5 +201,6 @@
   "switchedServer": "Switched to {name}",
   "removeServer": "Remove",
   "removeServerConfirm": "Remove {name}? Its credentials will be deleted from this device.",
-  "addServerCancel": "Cancel and go back"
+  "addServerCancel": "Cancel and go back",
+  "offlineBanner": "Offline – showing saved data from {date}"
 }

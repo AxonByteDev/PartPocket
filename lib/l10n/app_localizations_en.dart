@@ -714,4 +714,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addServerCancel => 'Cancel and go back';
+
+  @override
+  String offlineBanner(String date) {
+    return 'Offline – showing saved data from $date';
+  }
 }

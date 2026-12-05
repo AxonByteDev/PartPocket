@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../api/api_providers.dart';
 import '../config/server_profile.dart';
 import 'credentials.dart';
 import 'session_store.dart';
@@ -37,6 +38,8 @@ class SessionController extends AsyncNotifier<SessionState> {
   /// Abmelden vom aktiven Server. Sind weitere Server gespeichert, wird
   /// zum nächsten gewechselt.
   Future<void> logout() async {
+    final id = state.value?.session?.profile.id;
+    if (id != null) await ref.read(apiCacheFactoryProvider)(id).clear();
     await _store.clearSession();
     state = AsyncData(SessionState(session: await _activateFirst()));
   }
@@ -55,6 +58,7 @@ class SessionController extends AsyncNotifier<SessionState> {
   /// Gespeicherten (nicht aktiven) Server entfernen.
   Future<void> removeProfile(String profileId) async {
     if (state.value?.session?.profile.id == profileId) return logout();
+    await ref.read(apiCacheFactoryProvider)(profileId).clear();
     await _store.removeProfile(profileId);
     ref.invalidate(profilesProvider);
   }

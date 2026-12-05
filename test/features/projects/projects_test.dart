@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:partpocket/app.dart';
+import 'package:partpocket/core/api/api_cache.dart';
 import 'package:partpocket/core/api/api_providers.dart';
 import 'package:partpocket/core/api/dio_factory.dart';
 import 'package:partpocket/core/api/models/project.dart';
@@ -192,6 +193,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         sessionStoreProvider.overrideWithValue(store),
+        apiCacheFactoryProvider.overrideWithValue((_) => MemoryApiCache()),
         authenticatedDioProvider.overrideWithValue(
           createDio(baseUrl: base, adapter: http),
         ),
