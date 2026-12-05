@@ -1,6 +1,6 @@
 # PartPocket – Companion für Part-DB
 
-Kostenlose, quelloffene Mobile-App (iOS + Android) für selbstgehostete
+Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
 [Part-DB](https://github.com/Part-DB/Part-DB-server)-Instanzen.
 
 > PartPocket ist ein unabhängiges Projekt und kein offizielles Produkt des
@@ -125,4 +125,11 @@ Alle Pfade und Feldnamen der Part-DB-API stehen nur in `lib/core/api/`.
 
 ## Lizenz
 
-[AGPL-3.0](LICENSE), wie Part-DB.
+[PolyForm Noncommercial 1.0.0](LICENSE.md): Nutzung, Änderung und Weitergabe
+sind für nicht-kommerzielle Zwecke erlaubt (u. a. privat, Hobby, Forschung,
+gemeinnützige Organisationen, Bildungseinrichtungen). Kommerzielle Nutzung
+braucht eine gesonderte Erlaubnis.
+
+Hinweis: Das ist eine „Source-available“-Lizenz und keine
+OSI-Open-Source-Lizenz. PartPocket nutzt keinen Part-DB-Code, sondern spricht
+nur mit dessen API. Die AGPL von Part-DB gilt deshalb nicht für diese App.
