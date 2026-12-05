@@ -7,6 +7,7 @@ import 'package:partpocket/app.dart';
 import 'package:partpocket/core/api/api_cache.dart';
 import 'package:partpocket/core/api/api_providers.dart';
 import 'package:partpocket/core/api/dio_factory.dart';
+import 'package:partpocket/core/api/models/part.dart';
 import 'package:partpocket/core/api/models/project.dart';
 import 'package:partpocket/core/api/partdb_api.dart';
 import 'package:partpocket/core/auth/credentials.dart';
@@ -248,5 +249,160 @@ void main() {
       container.read(appRouterProvider).state.matchedLocation,
       '/projects/4',
     );
+  });
+
+  group('Ausbuchen planen', () {
+    Part part(int id, List<PartLot> lots, {bool integer = true}) => Part(
+      id: id,
+      name: 'P$id',
+      lots: lots,
+      totalInstock: lots.fold(0, (s, l) => s + l.amount),
+      unit: integer
+          ? null
+          : const MeasurementUnitRef(
+              name: 'Meter',
+              unit: 'm',
+              isInteger: false,
+            ),
+    );
+    PartLot lot(int id, double amount, String loc) => PartLot(
+      id: id,
+      amount: amount,
+      storageLocation: EntityRef(id: id, name: loc, fullPath: loc),
+    );
+
+    test('über mehrere Bestände, nach Lagerort', () {
+      final line = BomLine(
+        const BomEntry(id: 1, quantity: 4),
+        part(1, [lot(2, 3, 'B'), lot(1, 2, 'A')]),
+      );
+      final plan = planBookOut([line], 1).single;
+      expect(plan.possible, isTrue);
+      expect(plan.allocations.map((a) => (a.lot.id, a.amount)), [
+        (1, 2.0),
+        (2, 2.0),
+      ]);
+    });
+
+    test('gleiches Bauteil in zwei Positionen teilt sich den Bestand', () {
+      final p = part(1, [lot(1, 5, 'A')]);
+      final plans = planBookOut([
+        BomLine(const BomEntry(id: 1, quantity: 3), p),
+        BomLine(const BomEntry(id: 2, quantity: 3), p),
+      ], 1);
+      expect(plans[0].possible, isTrue);
+      expect(plans[1].possible, isFalse); // nur noch 2 übrig
+      expect(plans[1].allocated, 2);
+    });
+
+    test('Bau-Anzahl, ganze Stück aufrunden, ohne Bauteil ignoriert', () {
+      final plans = planBookOut([
+        BomLine(
+          const BomEntry(id: 1, quantity: 0.5),
+          part(1, [lot(1, 9, 'A')]),
+        ),
+        const BomLine(BomEntry(id: 2, quantity: 1, name: 'Kabel'), null),
+      ], 3);
+      expect(plans, hasLength(1));
+      expect(plans.single.needed, 2); // 1,5 → 2 Stück
+    });
+  });
+
+  testWidgets('Gepickte ausbuchen nur nach Übersicht und Bestätigung', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.localeTestValue = const Locale('de');
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    final http = FakeAdapter();
+    http.onJson('GET', '/api/parts', 200, []);
+    _project(http);
+    http.onJson(
+      'GET',
+      '/api/part_lots/100',
+      200,
+      _lot(100, 50, _loc(2, 'B-Kiste')),
+    );
+    final patches = <Object?>[];
+    http.on('PATCH', '/api/part_lots/100', (req) async {
+      patches.add(
+        req.data is String ? jsonDecode(req.data as String) : req.data,
+      );
+      return FakeResponse(200, _lot(100, 49, _loc(2, 'B-Kiste')));
+    });
+
+    final store = MemorySessionStore()
+      ..session = Session(
+        profile: ServerProfile(id: 'x', baseUrl: base, userName: 'admin'),
+        credentials: const ApiTokenCredentials('tcp_test'),
+      );
+    final container = ProviderContainer(
+      overrides: [
+        sessionStoreProvider.overrideWithValue(store),
+        apiCacheFactoryProvider.overrideWithValue((_) => MemoryApiCache()),
+        authenticatedDioProvider.overrideWithValue(
+          createDio(baseUrl: base, adapter: http),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const PartPocketApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    container.read(appRouterProvider).go('/projects/4');
+    await tester.pumpAndSettle();
+
+    // R1,R2 und U1 abhaken (U1 hat keinen Bestand)
+    final ctrl = container.read(projectBuildProvider(4).notifier);
+    ctrl.setPicked(24, true);
+    ctrl.setPicked(25, true);
+    await tester.pumpAndSettle();
+    expect(find.text('Gepickte ausbuchen (2)'), findsOneWidget);
+
+    // 1. Übersicht → Abbrechen: nichts passiert
+    await tester.tap(find.byKey(const Key('build.bookOut')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ausbuchen prüfen'), findsOneWidget);
+    expect(find.text('1 aus Werkstatt → B-Kiste'), findsOneWidget);
+    expect(find.textContaining('Wird übersprungen'), findsOneWidget);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Abbrechen'));
+    await tester.pumpAndSettle();
+    expect(patches, isEmpty);
+
+    // 2. Übersicht → Weiter → Rückfrage abbrechen: nichts passiert
+    await tester.tap(find.byKey(const Key('build.bookOut')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('build.bookOut.review')));
+    await tester.pumpAndSettle();
+    expect(find.text('Jetzt ausbuchen?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Abbrechen'));
+    await tester.pumpAndSettle();
+    expect(patches, isEmpty);
+
+    // 3. bestätigen → genau eine Buchung
+    await tester.tap(find.byKey(const Key('build.bookOut')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('build.bookOut.review')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('build.bookOut.confirm')));
+    await tester.pumpAndSettle();
+    expect(patches, [
+      {'amount': 49.0},
+    ]);
+    final patch = http.requests.singleWhere((r) => r.method == 'PATCH');
+    expect(patch.queryParameters['_comment'], 'Projekt: LED-Steuerung (1×)');
+    expect(find.text('1 Position ausgebucht'), findsOneWidget);
+    expect(find.text('Ausgebucht'), findsOneWidget);
+    expect(container.read(projectBuildProvider(4)).value!.withdrawn, {24});
+    // U1 bleibt offen
+    expect(find.text('Gepickte ausbuchen (1)'), findsOneWidget);
   });
 }

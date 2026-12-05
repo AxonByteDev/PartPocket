@@ -600,5 +600,88 @@
   "labelGenerating": "Etikett wird erzeugt …",
   "labelHint": "Das PDF lässt sich danach drucken (z. B. AirPrint), speichern oder teilen.",
   "imageLoadFailed": "Bild konnte nicht geladen werden.",
-  "imageEnlarge": "Bild vergrößern"
+  "imageEnlarge": "Bild vergrößern",
+  "bookOutButton": "Gepickte ausbuchen ({count})",
+  "@bookOutButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookOutHint": "Häkchen = Teil liegt bereit. Mit „Ausbuchen“ werden danach alle gepickten Positionen in Part-DB vom Bestand abgezogen – erst nach deiner Bestätigung.",
+  "bookOutTitle": "Ausbuchen prüfen",
+  "bookOutIntro": "Diese Mengen werden für {project} ({count}×) vom Bestand abgezogen:",
+  "@bookOutIntro": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookOutFrom": "{amount} aus {location}",
+  "@bookOutFrom": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "bookOutSkipped": "Wird übersprungen: nur {available} von {needed} vorhanden",
+  "@bookOutSkipped": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
+  "bookOutContinue": "Weiter",
+  "bookOutConfirmTitle": "Jetzt ausbuchen?",
+  "bookOutConfirmBody": "{count, plural, =1{1 Position wird} other{{count} Positionen werden}} in Part-DB vom Bestand abgezogen. Rückgängig machen geht nur über „Hinzufügen“.",
+  "@bookOutConfirmBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookOutConfirmButton": "Ja, ausbuchen",
+  "bookOutNothing": "Für keine gepickte Position ist genug Bestand vorhanden.",
+  "bookOutProgress": "Buche aus … {done} von {total}",
+  "@bookOutProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bookOutDone": "{count, plural, =1{1 Position ausgebucht} other{{count} Positionen ausgebucht}}",
+  "@bookOutDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookOutFailed": "Nicht ausgebucht: {items}",
+  "@bookOutFailed": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "bomWithdrawn": "Ausgebucht"
 }

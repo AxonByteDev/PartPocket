@@ -98,3 +98,57 @@ class ProjectsRepository {
     return result;
   }
 }
+
+/// Teilentnahme aus einem Bestand.
+class BookOutAllocation {
+  const BookOutAllocation(this.lot, this.amount);
+  final PartLot lot;
+  final double amount;
+}
+
+/// Was beim Ausbuchen einer Position passiert.
+class BookOutPlan {
+  const BookOutPlan(this.line, this.needed, this.allocations);
+
+  final BomLine line;
+  final double needed;
+  final List<BookOutAllocation> allocations;
+
+  double get allocated => allocations.fold(0.0, (s, a) => s + a.amount);
+
+  /// Genug Bestand vorhanden → wird ausgebucht; sonst übersprungen.
+  bool get possible => allocated + 1e-9 >= needed;
+}
+
+/// Plant das Ausbuchen mehrerer Positionen: entnimmt je Position aus den
+/// Beständen in Lagerort-Reihenfolge. Kommt dasselbe Bauteil in mehreren
+/// Positionen vor, wird der bereits verplante Bestand berücksichtigt.
+List<BookOutPlan> planBookOut(Iterable<BomLine> lines, int buildCount) {
+  final remaining = <int, double>{};
+  final plans = <BookOutPlan>[];
+  for (final line in lines) {
+    final part = line.part;
+    if (part == null) continue;
+    var needed = line.needed(buildCount);
+    if (part.usesIntegerAmounts) needed = needed.ceilToDouble();
+    final allocations = <BookOutAllocation>[];
+    var rest = needed;
+    for (final lot in line.stockedLots) {
+      if (rest <= 1e-9) break;
+      final free = remaining[lot.id] ?? lot.amount;
+      if (free <= 1e-9) continue;
+      final take = free < rest ? free : rest;
+      allocations.add(BookOutAllocation(lot, take));
+      rest -= take;
+    }
+    final plan = BookOutPlan(line, needed, allocations);
+    if (plan.possible) {
+      // Nur tatsächlich auszubuchende Mengen reservieren.
+      for (final a in allocations) {
+        remaining[a.lot.id] = (remaining[a.lot.id] ?? a.lot.amount) - a.amount;
+      }
+    }
+    plans.add(plan);
+  }
+  return plans;
+}

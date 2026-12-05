@@ -264,5 +264,20 @@
   "labelGenerating": "Generating label …",
   "labelHint": "You can then print (e.g. AirPrint), save or share the PDF.",
   "imageLoadFailed": "Could not load the image.",
-  "imageEnlarge": "Enlarge image"
+  "imageEnlarge": "Enlarge image",
+  "bookOutButton": "Book out picked ({count})",
+  "bookOutHint": "Checkmark = part is ready. “Book out” then deducts all picked items from the stock in Part-DB – only after you confirm.",
+  "bookOutTitle": "Review book-out",
+  "bookOutIntro": "These amounts will be deducted for {project} ({count}×):",
+  "bookOutFrom": "{amount} from {location}",
+  "bookOutSkipped": "Skipped: only {available} of {needed} in stock",
+  "bookOutContinue": "Continue",
+  "bookOutConfirmTitle": "Book out now?",
+  "bookOutConfirmBody": "{count, plural, =1{1 item} other{{count} items}} will be deducted from the stock in Part-DB. To undo, you have to add the amounts back.",
+  "bookOutConfirmButton": "Yes, book out",
+  "bookOutNothing": "None of the picked items has enough stock.",
+  "bookOutProgress": "Booking out … {done} of {total}",
+  "bookOutDone": "{count, plural, =1{1 item booked out} other{{count} items booked out}}",
+  "bookOutFailed": "Not booked out: {items}",
+  "bomWithdrawn": "Booked out"
 }

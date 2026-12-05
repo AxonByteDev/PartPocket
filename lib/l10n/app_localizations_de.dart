@@ -933,4 +933,79 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get imageEnlarge => 'Bild vergrößern';
+
+  @override
+  String bookOutButton(int count) {
+    return 'Gepickte ausbuchen ($count)';
+  }
+
+  @override
+  String get bookOutHint =>
+      'Häkchen = Teil liegt bereit. Mit „Ausbuchen“ werden danach alle gepickten Positionen in Part-DB vom Bestand abgezogen – erst nach deiner Bestätigung.';
+
+  @override
+  String get bookOutTitle => 'Ausbuchen prüfen';
+
+  @override
+  String bookOutIntro(String project, int count) {
+    return 'Diese Mengen werden für $project ($count×) vom Bestand abgezogen:';
+  }
+
+  @override
+  String bookOutFrom(String amount, String location) {
+    return '$amount aus $location';
+  }
+
+  @override
+  String bookOutSkipped(String available, String needed) {
+    return 'Wird übersprungen: nur $available von $needed vorhanden';
+  }
+
+  @override
+  String get bookOutContinue => 'Weiter';
+
+  @override
+  String get bookOutConfirmTitle => 'Jetzt ausbuchen?';
+
+  @override
+  String bookOutConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Positionen werden',
+      one: '1 Position wird',
+    );
+    return '$_temp0 in Part-DB vom Bestand abgezogen. Rückgängig machen geht nur über „Hinzufügen“.';
+  }
+
+  @override
+  String get bookOutConfirmButton => 'Ja, ausbuchen';
+
+  @override
+  String get bookOutNothing =>
+      'Für keine gepickte Position ist genug Bestand vorhanden.';
+
+  @override
+  String bookOutProgress(int done, int total) {
+    return 'Buche aus … $done von $total';
+  }
+
+  @override
+  String bookOutDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Positionen ausgebucht',
+      one: '1 Position ausgebucht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookOutFailed(String items) {
+    return 'Nicht ausgebucht: $items';
+  }
+
+  @override
+  String get bomWithdrawn => 'Ausgebucht';
 }

@@ -930,4 +930,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageEnlarge => 'Enlarge image';
+
+  @override
+  String bookOutButton(int count) {
+    return 'Book out picked ($count)';
+  }
+
+  @override
+  String get bookOutHint =>
+      'Checkmark = part is ready. “Book out” then deducts all picked items from the stock in Part-DB – only after you confirm.';
+
+  @override
+  String get bookOutTitle => 'Review book-out';
+
+  @override
+  String bookOutIntro(String project, int count) {
+    return 'These amounts will be deducted for $project ($count×):';
+  }
+
+  @override
+  String bookOutFrom(String amount, String location) {
+    return '$amount from $location';
+  }
+
+  @override
+  String bookOutSkipped(String available, String needed) {
+    return 'Skipped: only $available of $needed in stock';
+  }
+
+  @override
+  String get bookOutContinue => 'Continue';
+
+  @override
+  String get bookOutConfirmTitle => 'Book out now?';
+
+  @override
+  String bookOutConfirmBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0 will be deducted from the stock in Part-DB. To undo, you have to add the amounts back.';
+  }
+
+  @override
+  String get bookOutConfirmButton => 'Yes, book out';
+
+  @override
+  String get bookOutNothing => 'None of the picked items has enough stock.';
+
+  @override
+  String bookOutProgress(int done, int total) {
+    return 'Booking out … $done of $total';
+  }
+
+  @override
+  String bookOutDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items booked out',
+      one: '1 item booked out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bookOutFailed(String items) {
+    return 'Not booked out: $items';
+  }
+
+  @override
+  String get bomWithdrawn => 'Booked out';
 }

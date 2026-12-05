@@ -1687,6 +1687,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bild vergrößern'**
   String get imageEnlarge;
+
+  /// No description provided for @bookOutButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Gepickte ausbuchen ({count})'**
+  String bookOutButton(int count);
+
+  /// No description provided for @bookOutHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Häkchen = Teil liegt bereit. Mit „Ausbuchen“ werden danach alle gepickten Positionen in Part-DB vom Bestand abgezogen – erst nach deiner Bestätigung.'**
+  String get bookOutHint;
+
+  /// No description provided for @bookOutTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausbuchen prüfen'**
+  String get bookOutTitle;
+
+  /// No description provided for @bookOutIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Mengen werden für {project} ({count}×) vom Bestand abgezogen:'**
+  String bookOutIntro(String project, int count);
+
+  /// No description provided for @bookOutFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'{amount} aus {location}'**
+  String bookOutFrom(String amount, String location);
+
+  /// No description provided for @bookOutSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird übersprungen: nur {available} von {needed} vorhanden'**
+  String bookOutSkipped(String available, String needed);
+
+  /// No description provided for @bookOutContinue.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get bookOutContinue;
+
+  /// No description provided for @bookOutConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt ausbuchen?'**
+  String get bookOutConfirmTitle;
+
+  /// No description provided for @bookOutConfirmBody.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Position wird} other{{count} Positionen werden}} in Part-DB vom Bestand abgezogen. Rückgängig machen geht nur über „Hinzufügen“.'**
+  String bookOutConfirmBody(int count);
+
+  /// No description provided for @bookOutConfirmButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Ja, ausbuchen'**
+  String get bookOutConfirmButton;
+
+  /// No description provided for @bookOutNothing.
+  ///
+  /// In de, this message translates to:
+  /// **'Für keine gepickte Position ist genug Bestand vorhanden.'**
+  String get bookOutNothing;
+
+  /// No description provided for @bookOutProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'Buche aus … {done} von {total}'**
+  String bookOutProgress(int done, int total);
+
+  /// No description provided for @bookOutDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Position ausgebucht} other{{count} Positionen ausgebucht}}'**
+  String bookOutDone(int count);
+
+  /// No description provided for @bookOutFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht ausgebucht: {items}'**
+  String bookOutFailed(String items);
+
+  /// No description provided for @bomWithdrawn.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgebucht'**
+  String get bomWithdrawn;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -91,6 +93,104 @@ class ProjectBuildScreen extends ConsumerWidget {
     if (fresh != null) ref.read(partSearchProvider.notifier).updatePart(fresh);
   }
 
+  /// Gepickte Positionen ausbuchen: 1. Übersicht prüfen, 2. ausdrücklich
+  /// bestätigen, erst dann wird in Part-DB gebucht.
+  Future<void> _bookOut(
+    BuildContext context,
+    WidgetRef ref,
+    ProjectBuild build,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final plans = planBookOut(build.pendingBookOut, build.buildCount);
+    final possible = plans.where((p) => p.possible).length;
+
+    final reviewed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _BookOutReview(data: build, plans: plans),
+    );
+    if (reviewed != true || possible == 0 || !context.mounted) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.outbox_outlined),
+        title: Text(l.bookOutConfirmTitle),
+        content: Text(l.bookOutConfirmBody(possible)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancelButton),
+          ),
+          FilledButton(
+            key: const Key('build.bookOut.confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.bookOutConfirmButton),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final progress = ValueNotifier((0, possible));
+    final nav = Navigator.of(context, rootNavigator: true);
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            content: ValueListenableBuilder(
+              valueListenable: progress,
+              builder: (context, v, _) => Row(
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(width: 20),
+                  Expanded(child: Text(l.bookOutProgress(v.$1, v.$2))),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final BookOutResult result;
+    try {
+      result = await ref
+          .read(projectBuildProvider(projectId).notifier)
+          .bookOut(
+            plans,
+            comment: l.pickComment(build.project.name, build.buildCount),
+            onProgress: (d, t) => progress.value = (d, t),
+          );
+    } finally {
+      nav.pop();
+      progress.dispose();
+    }
+    final failed = result.failed
+        .map(
+          (f) => f.$1.line.entry.label.isNotEmpty
+              ? f.$1.line.entry.label
+              : f.$1.line.part!.name,
+        )
+        .join(', ');
+    messenger.showSnackBar(
+      SnackBar(
+        duration: Duration(seconds: result.failed.isEmpty ? 4 : 10),
+        content: Text(
+          [
+            if (result.doneCount > 0) l.bookOutDone(result.doneCount),
+            if (failed.isNotEmpty) l.bookOutFailed(failed),
+          ].join('\n'),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -141,6 +241,7 @@ class ProjectBuildScreen extends ConsumerWidget {
             onPick: (line) => _pick(context, ref, value, line),
             onToggle: (line, v) => ctrl.setPicked(line.entry.id, v),
             onCount: ctrl.setBuildCount,
+            onBookOut: () => _bookOut(context, ref, value),
           ),
         ),
         AsyncValue(:final error?) => ListView(
@@ -165,12 +266,14 @@ class _BuildView extends StatelessWidget {
     required this.onPick,
     required this.onToggle,
     required this.onCount,
+    required this.onBookOut,
   });
 
   final ProjectBuild data;
   final void Function(BomLine) onPick;
   final void Function(BomLine, bool) onToggle;
   final void Function(int) onCount;
+  final VoidCallback onBookOut;
 
   @override
   Widget build(BuildContext context) {
@@ -284,6 +387,17 @@ class _BuildView extends StatelessWidget {
                         : theme.colorScheme.error,
                   ),
                 ),
+                const SizedBox(height: 8),
+                Text(l.bookOutHint, style: theme.textTheme.bodySmall),
+                if (b.pendingBookOut.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    key: const Key('build.bookOut'),
+                    onPressed: onBookOut,
+                    icon: const Icon(Icons.outbox_outlined),
+                    label: Text(l.bookOutButton(b.pendingBookOut.length)),
+                  ),
+                ],
               ],
             ),
           ),
@@ -305,6 +419,7 @@ class _BuildView extends StatelessWidget {
             line: line,
             buildCount: b.buildCount,
             picked: b.picked.contains(line.entry.id),
+            withdrawn: b.withdrawn.contains(line.entry.id),
             onTap: () => onPick(line),
             onToggle: (v) => onToggle(line, v),
           ),
@@ -321,11 +436,13 @@ class _BomTile extends StatelessWidget {
     required this.picked,
     required this.onTap,
     required this.onToggle,
+    this.withdrawn = false,
   });
 
   final BomLine line;
   final int buildCount;
   final bool picked;
+  final bool withdrawn;
   final VoidCallback onTap;
   final void Function(bool) onToggle;
 
@@ -367,6 +484,20 @@ class _BomTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (withdrawn)
+            Row(
+              children: [
+                Icon(Icons.outbox, size: 14, color: theme.colorScheme.primary),
+                const SizedBox(width: 4),
+                Text(
+                  l.bomWithdrawn,
+                  style: TextStyle(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           if (status != null)
             Text(
               status,
@@ -527,4 +658,110 @@ class _ExpandableTextState extends State<_ExpandableText> {
           : Text(widget.text, maxLines: 3, overflow: TextOverflow.ellipsis),
     ),
   );
+}
+
+/// Übersicht vor dem Ausbuchen: was wird woraus abgezogen, was übersprungen.
+class _BookOutReview extends StatelessWidget {
+  const _BookOutReview({required this.data, required this.plans});
+
+  final ProjectBuild data;
+  final List<BookOutPlan> plans;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final possible = plans.where((p) => p.possible).length;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.bookOutTitle, style: theme.textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(l.bookOutIntro(data.project.name, data.buildCount)),
+            ],
+          ),
+        ),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final p in plans)
+                ListTile(
+                  leading: Icon(
+                    p.possible ? Icons.outbox_outlined : Icons.block,
+                    color: p.possible ? null : theme.colorScheme.error,
+                  ),
+                  title: Text(
+                    [
+                      if (p.line.entry.label.isNotEmpty) p.line.entry.label,
+                      p.line.part!.name,
+                    ].join(' · '),
+                  ),
+                  subtitle: Text(
+                    p.possible
+                        ? p.allocations
+                              .map(
+                                (a) => l.bookOutFrom(
+                                  formatAmount(
+                                    context,
+                                    a.amount,
+                                    p.line.part!.unit,
+                                  ),
+                                  a.lot.storageLocation?.fullPath ??
+                                      l.noStorageLocation,
+                                ),
+                              )
+                              .join('\n')
+                        : l.bookOutSkipped(
+                            formatAmount(
+                              context,
+                              p.allocated,
+                              p.line.part!.unit,
+                            ),
+                            formatAmount(context, p.needed, p.line.part!.unit),
+                          ),
+                    style: p.possible
+                        ? null
+                        : TextStyle(color: theme.colorScheme.error),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+          child: possible == 0
+              ? Text(
+                  l.bookOutNothing,
+                  style: TextStyle(color: theme.colorScheme.error),
+                )
+              : Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: Text(l.cancelButton),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        key: const Key('build.bookOut.review'),
+                        onPressed: () => Navigator.pop(context, true),
+                        child: Text(l.bookOutContinue),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
 }
