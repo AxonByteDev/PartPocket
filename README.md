@@ -29,6 +29,12 @@ Bestandsänderung und Etiketten-Scan funktionieren.
 - **Etiketten scannen** (QR-Code, Code39/93/128, DataMatrix, EAN): Part-DB-
   Etiketten für Bauteile, Bestände und Lagerorte, außerdem Benutzer-Barcodes
   von Beständen und IPNs. Codes lassen sich auch von Hand eingeben.
+- **Inventur:** Als *Stichprobe* stehen die Bestände oben, die noch nie oder
+  am längsten nicht gezählt wurden. Bei der *Vollinventur* zählt man Lagerort
+  für Lagerort. Gezählte Bestände verschwinden aus der Liste, ein Balken zeigt
+  den Fortschritt. Jede Zählung („Stimmt“ oder „Korrigieren“) setzt in Part-DB
+  die Menge und das Datum „Zuletzt gezählt“, so wie die Inventur-Funktion von
+  Part-DB selbst. Ein Lagerort-Filter berücksichtigt auch die Unterorte.
 - Nur HTTPS, Material 3, Hell-/Dunkelmodus, Deutsch und Englisch
 
 ### Einschränkungen (Part-DB-API 2.15)

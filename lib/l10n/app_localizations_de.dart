@@ -516,4 +516,95 @@ class AppLocalizationsDe extends AppLocalizations {
   String copiedToClipboard(String value) {
     return 'Kopiert: $value';
   }
+
+  @override
+  String get navInventory => 'Inventur';
+
+  @override
+  String get inventorySpotTitle => 'Stichprobe';
+
+  @override
+  String get inventorySpotHint =>
+      'Ganz oben stehen Bestände, die noch nie oder am längsten nicht gezählt wurden. Antippen zum Zählen.';
+
+  @override
+  String get inventoryFullStart => 'Vollinventur starten';
+
+  @override
+  String get inventoryFullTitle => 'Vollinventur';
+
+  @override
+  String inventoryFullSince(String date) {
+    return 'Läuft seit $date';
+  }
+
+  @override
+  String inventoryFullProgress(int counted, int total) {
+    return '$counted von $total gezählt';
+  }
+
+  @override
+  String get inventoryFullFinish => 'Beenden';
+
+  @override
+  String get inventoryFinishTitle => 'Vollinventur beenden?';
+
+  @override
+  String inventoryFinishMessage(int open) {
+    return '$open Bestände sind noch nicht gezählt. Die bisherigen Zählungen bleiben gespeichert.';
+  }
+
+  @override
+  String get inventoryFullDone => 'Alles gezählt 🎉';
+
+  @override
+  String get inventoryShowCounted => 'Gezählte anzeigen';
+
+  @override
+  String get inventoryAllLocations => 'Alle Lagerorte';
+
+  @override
+  String get inventoryEmpty => 'Keine Bestände gefunden.';
+
+  @override
+  String get inventoryNeverCounted => 'Noch nie gezählt';
+
+  @override
+  String inventoryCountedOn(String date) {
+    return 'Gezählt am $date';
+  }
+
+  @override
+  String get inventoryAmountUnknown => 'Menge unbekannt';
+
+  @override
+  String countExpected(String amount) {
+    return 'Laut Part-DB: $amount';
+  }
+
+  @override
+  String get countFieldLabel => 'Gezählte Menge';
+
+  @override
+  String get countConfirm => 'Stimmt';
+
+  @override
+  String get countCorrect => 'Korrigieren';
+
+  @override
+  String countDifference(String diff) {
+    return 'Abweichung: $diff';
+  }
+
+  @override
+  String get countSaved => 'Zählung gespeichert';
+
+  @override
+  String get countInvalid => 'Bitte eine gültige Menge (0 oder mehr) eingeben.';
+
+  @override
+  String get countOpenPart => 'Bauteil öffnen';
+
+  @override
+  String get countDefaultComment => 'Inventur';
 }

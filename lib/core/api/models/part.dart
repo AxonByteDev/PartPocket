@@ -8,10 +8,10 @@
 library;
 
 double? _toDouble(Object? v) => switch (v) {
-      num n => n.toDouble(),
-      String s => double.tryParse(s),
-      _ => null,
-    };
+  num n => n.toDouble(),
+  String s => double.tryParse(s),
+  _ => null,
+};
 
 String _str(Object? v) => v is String ? v : '';
 
@@ -27,7 +27,7 @@ List<Map<String, dynamic>> _list(Object? v) => v is List
 /// Referenz auf eine Struktur-Entität (Kategorie, Lagerort, Hersteller …).
 class EntityRef {
   const EntityRef({required this.id, required this.name, String? fullPath})
-      : fullPath = fullPath ?? name;
+    : fullPath = fullPath ?? name;
 
   static EntityRef? fromJson(Object? json) {
     final m = _map(json);
@@ -55,7 +55,11 @@ class EntityRef {
 
 /// Maßeinheit eines Bauteils. `null` am Bauteil bedeutet "Stück" (ganzzahlig).
 class MeasurementUnitRef {
-  const MeasurementUnitRef({required this.name, this.unit, this.isInteger = false});
+  const MeasurementUnitRef({
+    required this.name,
+    this.unit,
+    this.isInteger = false,
+  });
 
   static MeasurementUnitRef? fromJson(Object? json) {
     final m = _map(json);
@@ -107,7 +111,8 @@ class Attachment {
 
   String get _lowerTarget => (mediaUrl ?? name).toLowerCase().split('?').first;
 
-  bool get isPdf => _lowerTarget.endsWith('.pdf') || name.toLowerCase().endsWith('.pdf');
+  bool get isPdf =>
+      _lowerTarget.endsWith('.pdf') || name.toLowerCase().endsWith('.pdf');
 
   bool get looksLikeImage =>
       isPicture ??
@@ -206,11 +211,28 @@ class PartLot {
   final bool needsRefill;
   final DateTime? expirationDate;
 
-  /// Nur bei `GET /api/part_lots/{id}` gesetzt.
+  /// Nur bei `/api/part_lots` gesetzt (nicht innerhalb eines Bauteils).
   final EntityRef? part;
   final String? userBarcode;
   final DateTime? lastStocktakeAt;
   final EntityRef? owner;
+
+  /// Für lokale Aktualisierung nach der Inventur (Server liefert ggf. nicht
+  /// alle Felder, z. B. `part`, zurück).
+  PartLot mergedWith(PartLot server) => PartLot(
+    id: id,
+    amount: server.amount,
+    storageLocation: server.storageLocation ?? storageLocation,
+    description: server.description,
+    comment: server.comment,
+    instockUnknown: server.instockUnknown,
+    needsRefill: server.needsRefill,
+    expirationDate: server.expirationDate,
+    part: server.part ?? part,
+    userBarcode: server.userBarcode,
+    lastStocktakeAt: server.lastStocktakeAt ?? lastStocktakeAt,
+    owner: server.owner ?? owner,
+  );
 
   bool isExpired(DateTime now) =>
       expirationDate != null && expirationDate!.isBefore(now);
@@ -227,7 +249,8 @@ class PriceDetail {
   static PriceDetail? fromJson(Object? json) {
     final m = _map(json);
     if (m == null) return null;
-    final perUnit = _toDouble(m['price_per_unit']) ??
+    final perUnit =
+        _toDouble(m['price_per_unit']) ??
         () {
           final price = _toDouble(m['price']);
           final qty = _toDouble(m['price_related_quantity']) ?? 1;
@@ -239,7 +262,8 @@ class PriceDetail {
       minQuantity: _toDouble(m['min_discount_quantity']) ?? 1,
       pricePerUnit: perUnit,
       // null = Basiswährung der Instanz (siehe /api/info base_currency)
-      currencyIso: _strOrNull(m['currency_iso_code']) ??
+      currencyIso:
+          _strOrNull(m['currency_iso_code']) ??
           _strOrNull(currency?['iso_code']),
     );
   }
@@ -265,18 +289,20 @@ class OrderDetail {
     final m = _map(json);
     final id = m?['id'];
     if (m == null || id is! int) return null;
-    final prices = _list(m['pricedetails'])
-        .map(PriceDetail.fromJson)
-        .whereType<PriceDetail>()
-        .toList()
-      ..sort((a, b) => a.minQuantity.compareTo(b.minQuantity));
+    final prices =
+        _list(
+            m['pricedetails'],
+          ).map(PriceDetail.fromJson).whereType<PriceDetail>().toList()
+          ..sort((a, b) => a.minQuantity.compareTo(b.minQuantity));
     return OrderDetail(
       id: id,
       supplier: EntityRef.fromJson(m['supplier']),
       supplierPartNumber: _str(m['supplierpartnr']),
       url: _strOrNull(m['supplier_product_url']),
       obsolete: m['obsolete'] == true,
-      pricesIncludeVat: m['prices_includes_vat'] is bool ? m['prices_includes_vat'] as bool : null,
+      pricesIncludeVat: m['prices_includes_vat'] is bool
+          ? m['prices_includes_vat'] as bool
+          : null,
       prices: prices,
     );
   }
@@ -290,12 +316,18 @@ class OrderDetail {
   final List<PriceDetail> prices;
 
   /// Nur eingebettete Referenz ohne Inhalt (wie in der Bauteilliste).
-  bool get isEmpty => supplier == null && supplierPartNumber.isEmpty && prices.isEmpty;
+  bool get isEmpty =>
+      supplier == null && supplierPartNumber.isEmpty && prices.isEmpty;
 }
 
 /// Woher die Daten stammen (Info-Provider wie Mouser, LCSC …).
 class ProviderReference {
-  const ProviderReference({required this.providerKey, this.providerId, this.url, this.lastUpdated});
+  const ProviderReference({
+    required this.providerKey,
+    this.providerId,
+    this.url,
+    this.lastUpdated,
+  });
 
   static ProviderReference? fromJson(Object? json) {
     final m = _map(json);
@@ -360,7 +392,9 @@ class Part {
   });
 
   factory Part.fromJson(Map<String, dynamic> json) {
-    final lots = _list(json['partLots']).map(PartLot.fromJson).whereType<PartLot>().toList();
+    final lots = _list(
+      json['partLots'],
+    ).map(PartLot.fromJson).whereType<PartLot>().toList();
     return Part(
       id: json['id'] as int,
       name: _str(json['name']),
@@ -372,25 +406,28 @@ class Part {
       manufacturerProductNumber: _str(json['manufacturer_product_number']),
       ipn: _strOrNull(json['ipn']),
       tags: _str(json['tags']),
-      totalInstock: _toDouble(json['total_instock']) ??
-          lots.where((l) => !l.instockUnknown).fold<double>(0, (s, l) => s + l.amount),
+      totalInstock:
+          _toDouble(json['total_instock']) ??
+          lots
+              .where((l) => !l.instockUnknown)
+              .fold<double>(0, (s, l) => s + l.amount),
       minAmount: _toDouble(json['minamount']) ?? 0,
       unit: MeasurementUnitRef.fromJson(json['partUnit']),
       lots: lots,
-      attachments: _list(json['attachments'])
-          .map(Attachment.fromJson)
-          .whereType<Attachment>()
-          .toList(),
+      attachments: _list(
+        json['attachments'],
+      ).map(Attachment.fromJson).whereType<Attachment>().toList(),
       masterPicture: Attachment.fromJson(json['master_picture_attachment']),
-      parameters: _list(json['parameters'])
-          .map(PartParameter.fromJson)
-          .whereType<PartParameter>()
-          .toList(),
+      parameters: _list(
+        json['parameters'],
+      ).map(PartParameter.fromJson).whereType<PartParameter>().toList(),
       favorite: json['favorite'] == true,
       needsReview: json['needs_review'] == true,
       mass: _toDouble(json['mass']),
       gtin: _strOrNull(json['gtin']),
-      manufacturingStatus: ManufacturingStatus.parse(json['manufacturing_status']),
+      manufacturingStatus: ManufacturingStatus.parse(
+        json['manufacturing_status'],
+      ),
       manufacturerProductUrl: _strOrNull(json['manufacturer_product_url']),
       customState: EntityRef.fromJson(json['partCustomState']),
       providerReference: ProviderReference.fromJson(json['providerReference']),
@@ -443,11 +480,11 @@ class Part {
 
   /// Bild für Vorschau: Hauptbild, sonst erstes Bild-Attachment.
   Attachment? get previewPicture =>
-      masterPicture ??
-      attachments.where((a) => a.looksLikeImage).firstOrNull;
+      masterPicture ?? attachments.where((a) => a.looksLikeImage).firstOrNull;
 
-  Attachment? get datasheet =>
-      attachments.where((a) => a.looksLikeDatasheet && a.mediaUrl != null).firstOrNull;
+  Attachment? get datasheet => attachments
+      .where((a) => a.looksLikeDatasheet && a.mediaUrl != null)
+      .firstOrNull;
 
   bool get isBelowMinimum => minAmount > 0 && totalInstock < minAmount;
 }

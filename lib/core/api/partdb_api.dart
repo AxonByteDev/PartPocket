@@ -35,16 +35,18 @@ class PartDbApi {
 
   // --------------------------------------------------------------- Parts
 
-  Future<List<Part>> getParts(PartsQuery query,
-          {int page = 1, int itemsPerPage = 30}) =>
-      _getList('api/parts',
-              query.toQueryParameters(page: page, itemsPerPage: itemsPerPage))
-          .then((l) => l.map(Part.fromJson).toList());
+  Future<List<Part>> getParts(
+    PartsQuery query, {
+    int page = 1,
+    int itemsPerPage = 30,
+  }) => _getList(
+    'api/parts',
+    query.toQueryParameters(page: page, itemsPerPage: itemsPerPage),
+  ).then((l) => l.map(Part.fromJson).toList());
 
   /// `GET /api/parts/{id}` – enthält im Gegensatz zur Liste vollständige
   /// Parameter (inkl. `formatted`).
-  Future<Part> getPart(int id) =>
-      _getJson('api/parts/$id').then(Part.fromJson);
+  Future<Part> getPart(int id) => _getJson('api/parts/$id').then(Part.fromJson);
 
   // ----------------------------------------------------------- Part lots
 
@@ -57,8 +59,11 @@ class PartDbApi {
   /// Setzt die Menge eines Bestands (`PATCH /api/part_lots/{id}`, JSON Merge
   /// Patch). Part-DB protokolliert die Änderung; [comment] landet über den
   /// `_comment`-Parameter im Änderungsprotokoll.
-  Future<PartLot> updatePartLotAmount(int id, double amount,
-      {String? comment}) async {
+  Future<PartLot> updatePartLotAmount(
+    int id,
+    double amount, {
+    String? comment,
+  }) async {
     try {
       final res = await _dio.patch<Map<String, dynamic>>(
         'api/part_lots/$id',
@@ -77,10 +82,57 @@ class PartDbApi {
     }
   }
 
+  /// Alle Bestände (inkl. Bauteil-Referenz und Lagerort) für die Inventur.
+  Future<List<PartLot>> getAllPartLots() async {
+    const pageSize = 500;
+    final result = <PartLot>[];
+    for (var page = 1; page < 100; page++) {
+      final items = await _getList('api/part_lots', {
+        'page': page,
+        'itemsPerPage': pageSize,
+      });
+      result.addAll(items.map(PartLot.fromJson).whereType<PartLot>());
+      if (items.length < pageSize) break;
+    }
+    return result;
+  }
+
+  /// Inventur eines Bestands – wie `PartLotWithdrawAddHelper::stocktake()` in
+  /// Part-DB: gezählte Menge setzen, "Menge unbekannt" zurücksetzen und das
+  /// Zähldatum (`last_stocktake_at`) auf [at] setzen.
+  Future<PartLot> stocktakePartLot(
+    int id,
+    double countedAmount, {
+    required DateTime at,
+    String? comment,
+  }) async {
+    try {
+      final res = await _dio.patch<Map<String, dynamic>>(
+        'api/part_lots/$id',
+        queryParameters: {
+          if (comment != null && comment.trim().isNotEmpty)
+            '_comment': comment.trim(),
+        },
+        data: {
+          'amount': countedAmount,
+          'instock_unknown': false,
+          'last_stocktake_at': at.toUtc().toIso8601String(),
+        },
+        options: Options(contentType: 'application/merge-patch+json'),
+      );
+      final lot = PartLot.fromJson(res.data);
+      if (lot == null) throw const UnknownFailure('invalid part lot');
+      return lot;
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
   /// Bestände mit exakt diesem vom Nutzer vergebenen Barcode.
-  Future<List<PartLot>> findPartLotsByUserBarcode(String code) =>
-      _getList('api/part_lots', {'user_barcode': code, 'itemsPerPage': 5})
-          .then((l) => l.map(PartLot.fromJson).whereType<PartLot>().toList());
+  Future<List<PartLot>> findPartLotsByUserBarcode(String code) => _getList(
+    'api/part_lots',
+    {'user_barcode': code, 'itemsPerPage': 5},
+  ).then((l) => l.map(PartLot.fromJson).whereType<PartLot>().toList());
 
   // ----------------------------------------------------- Struktur-Daten
 
@@ -125,27 +177,38 @@ class PartDbApi {
       result.addAll(items.map(EntityRef.fromJson).whereType<EntityRef>());
       if (items.length < pageSize) break;
     }
-    result.sort((a, b) => a.fullPath.toLowerCase().compareTo(b.fullPath.toLowerCase()));
+    result.sort(
+      (a, b) => a.fullPath.toLowerCase().compareTo(b.fullPath.toLowerCase()),
+    );
     return result;
   }
 
   Future<List<Map<String, dynamic>>> _getList(
-      String path, Map<String, dynamic> query) async {
+    String path,
+    Map<String, dynamic> query,
+  ) async {
     try {
       final res = await _dio.get<dynamic>(path, queryParameters: query);
       final data = res.data;
       if (data is! List) throw const UnknownFailure('expected a list');
-      return data.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList();
+      return data
+          .whereType<Map>()
+          .map((e) => e.cast<String, dynamic>())
+          .toList();
     } on DioException catch (e) {
       throw mapDioException(e);
     }
   }
 
-  Future<Map<String, dynamic>> _getJson(String path,
-      {Map<String, dynamic>? query}) async {
+  Future<Map<String, dynamic>> _getJson(
+    String path, {
+    Map<String, dynamic>? query,
+  }) async {
     try {
-      final res =
-          await _dio.get<Map<String, dynamic>>(path, queryParameters: query);
+      final res = await _dio.get<Map<String, dynamic>>(
+        path,
+        queryParameters: query,
+      );
       final data = res.data;
       if (data == null) throw const UnknownFailure('empty response');
       return data;

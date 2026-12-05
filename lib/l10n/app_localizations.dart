@@ -979,6 +979,162 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kopiert: {value}'**
   String copiedToClipboard(String value);
+
+  /// No description provided for @navInventory.
+  ///
+  /// In de, this message translates to:
+  /// **'Inventur'**
+  String get navInventory;
+
+  /// No description provided for @inventorySpotTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Stichprobe'**
+  String get inventorySpotTitle;
+
+  /// No description provided for @inventorySpotHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ganz oben stehen Bestände, die noch nie oder am längsten nicht gezählt wurden. Antippen zum Zählen.'**
+  String get inventorySpotHint;
+
+  /// No description provided for @inventoryFullStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollinventur starten'**
+  String get inventoryFullStart;
+
+  /// No description provided for @inventoryFullTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollinventur'**
+  String get inventoryFullTitle;
+
+  /// No description provided for @inventoryFullSince.
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft seit {date}'**
+  String inventoryFullSince(String date);
+
+  /// No description provided for @inventoryFullProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'{counted} von {total} gezählt'**
+  String inventoryFullProgress(int counted, int total);
+
+  /// No description provided for @inventoryFullFinish.
+  ///
+  /// In de, this message translates to:
+  /// **'Beenden'**
+  String get inventoryFullFinish;
+
+  /// No description provided for @inventoryFinishTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollinventur beenden?'**
+  String get inventoryFinishTitle;
+
+  /// No description provided for @inventoryFinishMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'{open} Bestände sind noch nicht gezählt. Die bisherigen Zählungen bleiben gespeichert.'**
+  String inventoryFinishMessage(int open);
+
+  /// No description provided for @inventoryFullDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles gezählt 🎉'**
+  String get inventoryFullDone;
+
+  /// No description provided for @inventoryShowCounted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gezählte anzeigen'**
+  String get inventoryShowCounted;
+
+  /// No description provided for @inventoryAllLocations.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Lagerorte'**
+  String get inventoryAllLocations;
+
+  /// No description provided for @inventoryEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Bestände gefunden.'**
+  String get inventoryEmpty;
+
+  /// No description provided for @inventoryNeverCounted.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nie gezählt'**
+  String get inventoryNeverCounted;
+
+  /// No description provided for @inventoryCountedOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Gezählt am {date}'**
+  String inventoryCountedOn(String date);
+
+  /// No description provided for @inventoryAmountUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge unbekannt'**
+  String get inventoryAmountUnknown;
+
+  /// No description provided for @countExpected.
+  ///
+  /// In de, this message translates to:
+  /// **'Laut Part-DB: {amount}'**
+  String countExpected(String amount);
+
+  /// No description provided for @countFieldLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Gezählte Menge'**
+  String get countFieldLabel;
+
+  /// No description provided for @countConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Stimmt'**
+  String get countConfirm;
+
+  /// No description provided for @countCorrect.
+  ///
+  /// In de, this message translates to:
+  /// **'Korrigieren'**
+  String get countCorrect;
+
+  /// No description provided for @countDifference.
+  ///
+  /// In de, this message translates to:
+  /// **'Abweichung: {diff}'**
+  String countDifference(String diff);
+
+  /// No description provided for @countSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählung gespeichert'**
+  String get countSaved;
+
+  /// No description provided for @countInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine gültige Menge (0 oder mehr) eingeben.'**
+  String get countInvalid;
+
+  /// No description provided for @countOpenPart.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil öffnen'**
+  String get countOpenPart;
+
+  /// No description provided for @countDefaultComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Inventur'**
+  String get countDefaultComment;
 }
 
 class _AppLocalizationsDelegate

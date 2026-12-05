@@ -293,5 +293,76 @@
         "type": "String"
       }
     }
-  }
+  },
+  "navInventory": "Inventur",
+  "inventorySpotTitle": "Stichprobe",
+  "inventorySpotHint": "Ganz oben stehen Bestände, die noch nie oder am längsten nicht gezählt wurden. Antippen zum Zählen.",
+  "inventoryFullStart": "Vollinventur starten",
+  "inventoryFullTitle": "Vollinventur",
+  "inventoryFullSince": "Läuft seit {date}",
+  "@inventoryFullSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryFullProgress": "{counted} von {total} gezählt",
+  "@inventoryFullProgress": {
+    "placeholders": {
+      "counted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryFullFinish": "Beenden",
+  "inventoryFinishTitle": "Vollinventur beenden?",
+  "inventoryFinishMessage": "{open} Bestände sind noch nicht gezählt. Die bisherigen Zählungen bleiben gespeichert.",
+  "@inventoryFinishMessage": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryFullDone": "Alles gezählt 🎉",
+  "inventoryShowCounted": "Gezählte anzeigen",
+  "inventoryAllLocations": "Alle Lagerorte",
+  "inventoryEmpty": "Keine Bestände gefunden.",
+  "inventoryNeverCounted": "Noch nie gezählt",
+  "inventoryCountedOn": "Gezählt am {date}",
+  "@inventoryCountedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryAmountUnknown": "Menge unbekannt",
+  "countExpected": "Laut Part-DB: {amount}",
+  "@countExpected": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "countFieldLabel": "Gezählte Menge",
+  "countConfirm": "Stimmt",
+  "countCorrect": "Korrigieren",
+  "countDifference": "Abweichung: {diff}",
+  "@countDifference": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "countSaved": "Zählung gespeichert",
+  "countInvalid": "Bitte eine gültige Menge (0 oder mehr) eingeben.",
+  "countOpenPart": "Bauteil öffnen",
+  "countDefaultComment": "Inventur"
 }

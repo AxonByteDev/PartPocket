@@ -514,4 +514,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String copiedToClipboard(String value) {
     return 'Copied: $value';
   }
+
+  @override
+  String get navInventory => 'Inventory';
+
+  @override
+  String get inventorySpotTitle => 'Spot check';
+
+  @override
+  String get inventorySpotHint =>
+      'Lots that were never counted or not counted for the longest time are at the top. Tap to count.';
+
+  @override
+  String get inventoryFullStart => 'Start full inventory';
+
+  @override
+  String get inventoryFullTitle => 'Full inventory';
+
+  @override
+  String inventoryFullSince(String date) {
+    return 'Running since $date';
+  }
+
+  @override
+  String inventoryFullProgress(int counted, int total) {
+    return '$counted of $total counted';
+  }
+
+  @override
+  String get inventoryFullFinish => 'Finish';
+
+  @override
+  String get inventoryFinishTitle => 'Finish full inventory?';
+
+  @override
+  String inventoryFinishMessage(int open) {
+    return '$open lots have not been counted yet. Counts done so far are kept.';
+  }
+
+  @override
+  String get inventoryFullDone => 'Everything counted 🎉';
+
+  @override
+  String get inventoryShowCounted => 'Show counted';
+
+  @override
+  String get inventoryAllLocations => 'All locations';
+
+  @override
+  String get inventoryEmpty => 'No stock lots found.';
+
+  @override
+  String get inventoryNeverCounted => 'Never counted';
+
+  @override
+  String inventoryCountedOn(String date) {
+    return 'Counted on $date';
+  }
+
+  @override
+  String get inventoryAmountUnknown => 'Amount unknown';
+
+  @override
+  String countExpected(String amount) {
+    return 'Part-DB says: $amount';
+  }
+
+  @override
+  String get countFieldLabel => 'Counted amount';
+
+  @override
+  String get countConfirm => 'Correct';
+
+  @override
+  String get countCorrect => 'Correct amount';
+
+  @override
+  String countDifference(String diff) {
+    return 'Difference: $diff';
+  }
+
+  @override
+  String get countSaved => 'Count saved';
+
+  @override
+  String get countInvalid => 'Please enter a valid amount (0 or more).';
+
+  @override
+  String get countOpenPart => 'Open part';
+
+  @override
+  String get countDefaultComment => 'Inventory';
 }

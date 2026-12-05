@@ -6,6 +6,7 @@ import '../../features/account/presentation/account_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/token_scan_screen.dart';
+import '../../features/inventory/presentation/inventory_screen.dart';
 import '../../features/parts/presentation/part_detail_screen.dart';
 import '../../features/parts/presentation/parts_search_screen.dart';
 import '../../features/scanner/presentation/scan_screen.dart';
@@ -33,7 +34,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         // Ursprüngliches Ziel merken, damit es nach dem Laden erhalten bleibt.
         return loc == '/splash'
             ? null
-            : Uri(path: '/splash', queryParameters: {'from': state.uri.toString()}).toString();
+            : Uri(
+                path: '/splash',
+                queryParameters: {'from': state.uri.toString()},
+              ).toString();
       }
       final loggedIn = session.value?.isLoggedIn ?? false;
       final inAuth = loc.startsWith('/onboarding') || loc.startsWith('/login');
@@ -41,7 +45,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (!loggedIn) return inAuth ? null : '/onboarding';
       if (loc == '/splash') {
         final from = state.uri.queryParameters['from'];
-        final valid = from != null &&
+        final valid =
+            from != null &&
             from.startsWith('/') &&
             !from.startsWith('/splash') &&
             !from.startsWith('/onboarding') &&
@@ -78,7 +83,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: ':id',
                 builder: (_, state) => PartDetailScreen(
                   partId: int.parse(state.pathParameters['id']!),
-                  highlightLotId: int.tryParse(state.uri.queryParameters['lot'] ?? ''),
+                  highlightLotId: int.tryParse(
+                    state.uri.queryParameters['lot'] ?? '',
+                  ),
                 ),
               ),
             ],
@@ -86,6 +93,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           // Eigene Route (nicht IndexedStack), damit die Kamera nur läuft,
           // solange der Scan-Tab sichtbar ist.
           GoRoute(path: '/scan', builder: (_, _) => const ScanScreen()),
+          GoRoute(
+            path: '/inventory',
+            builder: (_, _) => const InventoryScreen(),
+          ),
           GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
         ],
       ),
@@ -99,12 +110,14 @@ class _MainShell extends StatelessWidget {
   final String location;
   final Widget child;
 
-  static const _tabs = ['/parts', '/scan', '/account'];
+  static const _tabs = ['/parts', '/scan', '/inventory', '/account'];
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final index = _tabs.indexWhere(location.startsWith).clamp(0, _tabs.length - 1);
+    final index = _tabs
+        .indexWhere(location.startsWith)
+        .clamp(0, _tabs.length - 1);
     return Scaffold(
       body: child,
       bottomNavigationBar: NavigationBar(
@@ -112,13 +125,23 @@ class _MainShell extends StatelessWidget {
         onDestinationSelected: (i) => context.go(_tabs[i]),
         destinations: [
           NavigationDestination(
-              icon: const Icon(Icons.search), label: l.navParts),
+            icon: const Icon(Icons.search),
+            label: l.navParts,
+          ),
           NavigationDestination(
-              icon: const Icon(Icons.qr_code_scanner), label: l.navScan),
+            icon: const Icon(Icons.qr_code_scanner),
+            label: l.navScan,
+          ),
           NavigationDestination(
-              icon: const Icon(Icons.person_outline),
-              selectedIcon: const Icon(Icons.person),
-              label: l.navAccount),
+            icon: const Icon(Icons.fact_check_outlined),
+            selectedIcon: const Icon(Icons.fact_check),
+            label: l.navInventory,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: l.navAccount,
+          ),
         ],
       ),
     );
