@@ -22,6 +22,9 @@ void main() {
   final base = Uri.parse('https://parts.example.com');
 
   Future<void> pumpLoggedIn(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1200, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     tester.platformDispatcher.localeTestValue = const Locale('de');
     tester.platformDispatcher.localesTestValue = const [Locale('de')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
