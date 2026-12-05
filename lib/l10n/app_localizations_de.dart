@@ -927,4 +927,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get labelHint =>
       'Das PDF lässt sich danach drucken (z. B. AirPrint), speichern oder teilen.';
+
+  @override
+  String get imageLoadFailed => 'Bild konnte nicht geladen werden.';
+
+  @override
+  String get imageEnlarge => 'Bild vergrößern';
 }

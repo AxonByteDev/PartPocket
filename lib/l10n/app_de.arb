@@ -598,5 +598,7 @@
   "labelOtherProfiles": "Weitere Profile",
   "labelNoProfiles": "In Part-DB ist noch kein Etikettenprofil angelegt (Werkzeuge → Etikettengenerator).",
   "labelGenerating": "Etikett wird erzeugt …",
-  "labelHint": "Das PDF lässt sich danach drucken (z. B. AirPrint), speichern oder teilen."
+  "labelHint": "Das PDF lässt sich danach drucken (z. B. AirPrint), speichern oder teilen.",
+  "imageLoadFailed": "Bild konnte nicht geladen werden.",
+  "imageEnlarge": "Bild vergrößern"
 }

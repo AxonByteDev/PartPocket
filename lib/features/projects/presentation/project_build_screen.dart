@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
+import '../../../core/ui/image_viewer.dart';
 import '../../../core/ui/linkified_text.dart';
 import '../../../core/ui/share.dart';
 import '../../../l10n/app_localizations.dart';
@@ -193,6 +194,8 @@ class _BuildView extends StatelessWidget {
                 size: 96,
                 icon: Icons.developer_board,
                 useFullImage: true,
+                enlargeOnTap: true,
+                title: p.name,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -397,7 +400,9 @@ class _BomTile extends StatelessWidget {
             ),
         ],
       ),
-      trailing: part == null ? null : PartThumbnail(part: part, size: 40),
+      trailing: part == null
+          ? null
+          : PartThumbnail(part: part, size: 40, enlargeOnTap: true),
     );
   }
 }

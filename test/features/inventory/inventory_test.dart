@@ -16,6 +16,7 @@ import 'package:partpocket/core/auth/session_controller.dart';
 import 'package:partpocket/core/auth/session_store.dart';
 import 'package:partpocket/core/config/server_profile.dart';
 import 'package:partpocket/core/router/app_router.dart';
+import 'package:partpocket/core/ui/image_viewer.dart';
 import 'package:partpocket/features/inventory/application/inventory_controller.dart';
 import 'package:partpocket/features/inventory/data/inventory_repository.dart';
 
@@ -324,5 +325,73 @@ void main() {
     expect(find.text('Laut Part-DB: 5'), findsOneWidget);
     expect(find.byKey(const Key('count.submit')), findsOneWidget);
     expect(find.text('Werkstatt → B'), findsWidgets);
+  });
+
+  testWidgets('Inventur: Vorschaubild antippen öffnet die Großansicht', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localeTestValue = const Locale('de');
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    final http = FakeAdapter();
+    final base = Uri.parse('https://parts.example.com');
+    http.on('GET', '/api/parts', (r) async {
+      final props = r.queryParameters['properties[]'];
+      if (props is List && props.contains('master_picture_attachment')) {
+        return FakeResponse(200, [
+          {
+            'id': 20,
+            'master_picture_attachment': {
+              'id': 5,
+              'name': 'Bild',
+              'thumbnail_url': '//parts.example.com/media/cache/t/d.png',
+              'media_url': '/media/part/d.png',
+            },
+          },
+        ]);
+      }
+      return FakeResponse(200, []);
+    });
+    http.onJson('GET', '/api/part_lots', 200, [_lotJson(2, 'B', 'Diode')]);
+
+    final store = MemorySessionStore()
+      ..session = Session(
+        profile: ServerProfile(id: 'x', baseUrl: base, userName: 'admin'),
+        credentials: const ApiTokenCredentials('tcp_test'),
+      );
+    final container = ProviderContainer(
+      overrides: [
+        sessionStoreProvider.overrideWithValue(store),
+        apiCacheFactoryProvider.overrideWithValue((_) => MemoryApiCache()),
+        authenticatedDioProvider.overrideWithValue(
+          createDio(baseUrl: base, adapter: http),
+        ),
+        inventoryStoreProvider.overrideWithValue(MemoryInventoryStore()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const PartPocketApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    container.read(appRouterProvider).go('/inventory');
+    await tester.pumpAndSettle();
+
+    final pic = container
+        .read(inventoryProvider)
+        .pictureOf(container.read(inventoryProvider).lots.single);
+    expect(pic!.mediaUrl, '/media/part/d.png');
+
+    await tester.tap(find.byType(AttachmentThumbnail));
+    await tester.pumpAndSettle();
+    final viewer = tester.widget<ImageViewerScreen>(
+      find.byType(ImageViewerScreen),
+    );
+    expect(viewer.url.toString(), 'https://parts.example.com/media/part/d.png');
+    expect(viewer.title, 'Diode');
   });
 }

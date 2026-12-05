@@ -59,6 +59,24 @@ class PartDbApi {
     query.toQueryParameters(page: page, itemsPerPage: itemsPerPage),
   ).then((l) => l.map(Part.fromJson).toList());
 
+  /// Vorschaubild je Bauteil-ID (nur `master_picture_attachment`, für
+  /// Listen wie die Inventur; ca. 300 Byte je Bauteil).
+  Future<Map<int, Attachment>> getPartPictures() async {
+    final items = await _getAllPages<(int, Attachment)>(
+      'api/parts',
+      {
+        'properties[]': ['id', 'master_picture_attachment'],
+      },
+      (json) {
+        if (json is! Map) return null;
+        final id = json['id'];
+        final a = Attachment.fromJson(json['master_picture_attachment']);
+        return id is int && a != null ? (id, a) : null;
+      },
+    );
+    return {for (final (id, a) in items) id: a};
+  }
+
   /// Bauteile mit gesetztem Mindestbestand (`minamount > 0`).
   Future<List<Part>> getPartsWithMinimum() => _getAllPages('api/parts', {
     'minamount[gt]': 0,

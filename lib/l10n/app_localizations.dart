@@ -1675,6 +1675,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Das PDF lässt sich danach drucken (z. B. AirPrint), speichern oder teilen.'**
   String get labelHint;
+
+  /// No description provided for @imageLoadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild konnte nicht geladen werden.'**
+  String get imageLoadFailed;
+
+  /// No description provided for @imageEnlarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild vergrößern'**
+  String get imageEnlarge;
 }
 
 class _AppLocalizationsDelegate

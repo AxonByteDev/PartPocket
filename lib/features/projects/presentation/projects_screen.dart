@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/api/api_providers.dart';
-import '../../../core/api/models/part.dart';
 import '../../../core/api/models/project.dart';
 import '../../../core/ui/failure_messages.dart';
+import '../../../core/ui/image_viewer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/projects_providers.dart';
 
@@ -77,59 +76,6 @@ class ProjectsScreen extends ConsumerWidget {
                     );
                   },
                 ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Vorschaubild eines Anhangs (z. B. Projektbild) mit Platzhalter.
-class AttachmentThumbnail extends ConsumerWidget {
-  const AttachmentThumbnail({
-    super.key,
-    required this.attachment,
-    this.size = 48,
-    this.icon = Icons.image_outlined,
-    this.useFullImage = false,
-  });
-
-  final Attachment? attachment;
-  final double size;
-  final IconData icon;
-  final bool useFullImage;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final api = ref.watch(partDbApiProvider);
-    final a = attachment;
-    final scheme = Theme.of(context).colorScheme;
-    final url = api?.resolveMediaUrl(
-      useFullImage
-          ? (a?.mediaUrl ?? a?.thumbnailUrl)
-          : (a?.thumbnailUrl ?? a?.mediaUrl),
-    );
-    final placeholder = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Icon(icon, color: scheme.onSurfaceVariant, size: size * 0.5),
-    );
-    if (url == null) return placeholder;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        color: Colors.white,
-        width: size,
-        height: size,
-        child: Image.network(
-          url.toString(),
-          fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => placeholder,
-          loadingBuilder: (context, child, progress) =>
-              progress == null ? child : placeholder,
         ),
       ),
     );

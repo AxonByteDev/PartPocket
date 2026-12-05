@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
+import '../../../core/ui/image_viewer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../parts/application/parts_providers.dart';
 import '../../parts/presentation/entity_picker_sheet.dart';
@@ -216,6 +217,7 @@ class InventoryScreen extends ConsumerWidget {
                       s.fullStart != null &&
                       visible[i].lastStocktakeAt != null &&
                       !visible[i].lastStocktakeAt!.isBefore(s.fullStart!),
+                  picture: s.pictureOf(visible[i]),
                   onTap: () => _count(context, visible[i]),
                 ),
               ),
@@ -314,10 +316,12 @@ class _LotTile extends StatelessWidget {
     required this.lot,
     required this.counted,
     required this.onTap,
+    this.picture,
   });
   final PartLot lot;
   final bool counted;
   final VoidCallback onTap;
+  final Attachment? picture;
 
   @override
   Widget build(BuildContext context) {
@@ -332,13 +336,12 @@ class _LotTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
-      leading: Icon(
-        counted
-            ? Icons.check_circle
-            : (last == null ? Icons.help_outline : Icons.inventory_2_outlined),
-        color: counted
-            ? theme.colorScheme.primary
-            : theme.colorScheme.onSurfaceVariant,
+      leading: AttachmentThumbnail(
+        attachment: picture,
+        size: 52,
+        icon: Icons.memory,
+        enlargeOnTap: true,
+        title: lot.part?.name,
       ),
       title: Text(
         lot.part?.name ?? '#${lot.id}',
@@ -355,9 +358,24 @@ class _LotTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       isThreeLine: true,
-      trailing: Text(
-        lot.instockUnknown ? '?' : formatLotAmount(context, lot.amount),
-        style: theme.textTheme.titleMedium,
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            lot.instockUnknown ? '?' : formatLotAmount(context, lot.amount),
+            style: theme.textTheme.titleMedium,
+          ),
+          Icon(
+            counted
+                ? Icons.check_circle
+                : (last == null ? Icons.help_outline : Icons.history),
+            size: 18,
+            color: counted
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurfaceVariant,
+          ),
+        ],
       ),
     );
   }

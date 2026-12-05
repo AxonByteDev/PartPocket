@@ -100,7 +100,7 @@ class _ShoppingTile extends StatelessWidget {
     final url = o?.url == null ? null : Uri.tryParse(o!.url!);
 
     return ListTile(
-      leading: PartThumbnail(part: p, size: 44),
+      leading: PartThumbnail(part: p, size: 44, enlargeOnTap: true),
       title: Text(p.name),
       onTap: () => context.push('/parts/${p.id}'),
       subtitle: Column(

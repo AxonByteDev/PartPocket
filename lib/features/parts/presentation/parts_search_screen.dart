@@ -285,7 +285,7 @@ class PartListTile extends StatelessWidget {
         part.lots.isNotEmpty && part.lots.every((lot) => lot.instockUnknown);
 
     return ListTile(
-      leading: PartThumbnail(part: part),
+      leading: PartThumbnail(part: part, enlargeOnTap: true),
       title: Text(part.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -9,6 +9,7 @@ import '../../../core/api/api_providers.dart';
 import '../../../core/api/models/label.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
+import '../../../core/ui/image_viewer.dart';
 import '../../../core/ui/linkified_text.dart';
 import '../../../core/util/safe_url.dart';
 import '../../../l10n/app_localizations.dart';
@@ -322,7 +323,12 @@ class _PartDetailBody extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PartThumbnail(part: part, size: 112, useFullImage: true),
+              PartThumbnail(
+                part: part,
+                size: 112,
+                useFullImage: true,
+                enlargeOnTap: true,
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -540,11 +546,19 @@ class _PartDetailBody extends ConsumerWidget {
                   : const Icon(Icons.open_in_new, size: 18),
               onTap: a.mediaUrl == null
                   ? null
-                  : () => openExternal(
-                      context,
-                      api?.resolveMediaUrl(a.mediaUrl),
-                      mode: LaunchMode.inAppBrowserView,
-                    ),
+                  : () {
+                      final url = api?.resolveMediaUrl(a.mediaUrl);
+                      // Bilder in der App groß anzeigen, sonst Browser.
+                      if (a.looksLikeImage && !a.isPdf && url != null) {
+                        showImageViewer(context, url, title: a.name);
+                      } else {
+                        openExternal(
+                          context,
+                          url,
+                          mode: LaunchMode.inAppBrowserView,
+                        );
+                      }
+                    },
             ),
         ],
       ],

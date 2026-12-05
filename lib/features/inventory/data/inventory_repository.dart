@@ -72,6 +72,15 @@ class InventoryRepository {
 
   Future<List<PartLot>> loadLots() => _api.getAllPartLots();
 
+  /// Vorschaubilder; Fehler sind nicht kritisch (Liste geht auch ohne).
+  Future<Map<int, Attachment>> loadPictures() async {
+    try {
+      return await _api.getPartPictures();
+    } on Object {
+      return const {};
+    }
+  }
+
   Future<PartLot> count(
     PartLot lot,
     double counted, {

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
+import '../../../core/ui/image_viewer.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/inventory_controller.dart';
 
@@ -127,9 +128,25 @@ class _CountSheetState extends ConsumerState<_CountSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            lot.part?.name ?? '#${lot.id}',
-            style: theme.textTheme.titleLarge,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AttachmentThumbnail(
+                attachment: ref.watch(inventoryProvider).pictureOf(lot),
+                size: 72,
+                icon: Icons.memory,
+                useFullImage: true,
+                enlargeOnTap: true,
+                title: lot.part?.name,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  lot.part?.name ?? '#${lot.id}',
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
           Text(

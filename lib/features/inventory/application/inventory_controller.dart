@@ -23,6 +23,7 @@ class InventoryState {
     this.fullStart,
     this.location,
     this.showCounted = false,
+    this.pictures = const {},
   });
 
   final List<PartLot> lots;
@@ -35,6 +36,12 @@ class InventoryState {
 
   /// Vollinventur: bereits gezählte trotzdem anzeigen.
   final bool showCounted;
+
+  /// Vorschaubild je Bauteil-ID.
+  final Map<int, Attachment> pictures;
+
+  Attachment? pictureOf(PartLot lot) =>
+      lot.part == null ? null : pictures[lot.part!.id];
 
   bool get fullMode => fullStart != null;
 
@@ -66,6 +73,7 @@ class InventoryState {
     EntityRef? location,
     bool clearLocation = false,
     bool? showCounted,
+    Map<int, Attachment>? pictures,
   }) => InventoryState(
     lots: lots ?? this.lots,
     loading: loading ?? this.loading,
@@ -73,6 +81,7 @@ class InventoryState {
     fullStart: clearFullStart ? null : (fullStart ?? this.fullStart),
     location: clearLocation ? null : (location ?? this.location),
     showCounted: showCounted ?? this.showCounted,
+    pictures: pictures ?? this.pictures,
   );
 }
 
@@ -92,15 +101,23 @@ class InventoryController extends Notifier<InventoryState> {
     state = state.copyWith(loading: true, clearError: true);
     try {
       final id = _profileId;
-      final results = await Future.wait([
+      final (lots, start, pictures) = await (
         _repo.loadLots(),
-        if (id != null) _repo.fullInventoryStart(id),
-      ]);
+        id == null ? Future<DateTime?>.value() : _repo.fullInventoryStart(id),
+        _repo.loadPictures(),
+      ).wait;
       state = state.copyWith(
-        lots: results[0] as List<PartLot>,
-        fullStart: results.length > 1 ? results[1] as DateTime? : null,
-        clearFullStart: results.length < 2 || results[1] == null,
+        lots: lots,
+        fullStart: start,
+        clearFullStart: start == null,
+        pictures: pictures,
         loading: false,
+      );
+    } on ParallelWaitError<dynamic, dynamic> catch (e) {
+      final errors = e.errors as (AsyncError?, AsyncError?, AsyncError?);
+      state = state.copyWith(
+        loading: false,
+        error: (errors.$1 ?? errors.$2 ?? errors.$3)?.error ?? e,
       );
     } on Object catch (e) {
       state = state.copyWith(loading: false, error: e);
