@@ -28,13 +28,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final session = ref.read(sessionControllerProvider);
-      if (session.isLoading) return '/splash';
-      final loggedIn = session.value?.isLoggedIn ?? false;
       final loc = state.matchedLocation;
+      if (session.isLoading) {
+        // Ursprüngliches Ziel merken, damit es nach dem Laden erhalten bleibt.
+        return loc == '/splash'
+            ? null
+            : Uri(path: '/splash', queryParameters: {'from': state.uri.toString()}).toString();
+      }
+      final loggedIn = session.value?.isLoggedIn ?? false;
       final inAuth = loc.startsWith('/onboarding') || loc.startsWith('/login');
 
       if (!loggedIn) return inAuth ? null : '/onboarding';
-      if (inAuth || loc == '/splash' || loc == '/') return '/parts';
+      if (loc == '/splash') {
+        final from = state.uri.queryParameters['from'];
+        final valid = from != null &&
+            from.startsWith('/') &&
+            !from.startsWith('/splash') &&
+            !from.startsWith('/onboarding') &&
+            !from.startsWith('/login') &&
+            from != '/';
+        return valid ? from : '/parts';
+      }
+      if (inAuth || loc == '/') return '/parts';
       return null;
     },
     routes: [

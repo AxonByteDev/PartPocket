@@ -5,6 +5,7 @@ class PartDbInfo {
     required this.title,
     this.gitCommit,
     this.defaultUri,
+    this.baseCurrency,
   });
 
   factory PartDbInfo.fromJson(Map<String, dynamic> json) => PartDbInfo(
@@ -12,12 +13,16 @@ class PartDbInfo {
         title: json['title'] as String? ?? 'Part-DB',
         gitCommit: json['git_commit'] as String?,
         defaultUri: json['default_uri'] as String?,
+        baseCurrency: json['base_currency'] as String?,
       );
 
   final String version;
   final String title;
   final String? gitCommit;
   final String? defaultUri;
+
+  /// ISO-Code der Basiswährung (Preise ohne eigene Währung).
+  final String? baseCurrency;
 }
 
 /// Antwort von `GET /api/tokens/current` (nur für API-Tokens, nicht OAuth).

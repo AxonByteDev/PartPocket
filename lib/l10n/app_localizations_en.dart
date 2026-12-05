@@ -391,4 +391,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get torch => 'Torch';
+
+  @override
+  String get sectionPurchase => 'Purchase';
+
+  @override
+  String get sectionComment => 'Comment';
+
+  @override
+  String get openInPartDb => 'Open in Part-DB';
+
+  @override
+  String get openManufacturerPage => 'Manufacturer page';
+
+  @override
+  String orderNumber(String number) {
+    return 'Order no. $number';
+  }
+
+  @override
+  String get obsolete => 'No longer available';
+
+  @override
+  String priceTier(String quantity) {
+    return 'from $quantity';
+  }
+
+  @override
+  String get pricesInclVat => 'Prices incl. VAT';
+
+  @override
+  String get pricesExclVat => 'Prices excl. VAT';
+
+  @override
+  String get detailGtin => 'GTIN';
+
+  @override
+  String get detailMass => 'Weight';
+
+  @override
+  String get detailUnit => 'Unit';
+
+  @override
+  String get detailMinAmount => 'Minimum stock';
+
+  @override
+  String get detailId => 'Part-DB ID';
+
+  @override
+  String get detailAdded => 'Created';
+
+  @override
+  String get detailModified => 'Last modified';
+
+  @override
+  String get detailSource => 'Info source';
+
+  @override
+  String get detailStatus => 'Status';
+
+  @override
+  String get detailCustomState => 'State';
+
+  @override
+  String get statusAnnounced => 'Announced';
+
+  @override
+  String get statusActive => 'Active';
+
+  @override
+  String get statusNrfnd => 'Not recommended for new designs';
+
+  @override
+  String get statusEol => 'End of life';
+
+  @override
+  String get statusDiscontinued => 'Discontinued';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get needsReview => 'Needs review';
+
+  @override
+  String lotExpires(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String lotExpired(String date) {
+    return 'Expired since $date';
+  }
+
+  @override
+  String lotBarcode(String code) {
+    return 'Barcode: $code';
+  }
+
+  @override
+  String lotStocktake(String date) {
+    return 'Last stocktake: $date';
+  }
+
+  @override
+  String lotOwner(String name) {
+    return 'Owner: $name';
+  }
+
+  @override
+  String sourceUpdated(String date) {
+    return 'Updated $date';
+  }
+
+  @override
+  String get showPartsInCategory => 'All parts in this category';
+
+  @override
+  String get showPartsInLocation => 'All parts at this location';
+
+  @override
+  String copiedToClipboard(String value) {
+    return 'Copied: $value';
+  }
 }

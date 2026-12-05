@@ -96,4 +96,33 @@ void main() {
     expect(find.text('Nicht genug Bestand (verfügbar: 3).'), findsOneWidget);
     expect(http.requests.where((r) => r.method == 'PATCH'), isEmpty);
   });
+
+  testWidgets('Detailansicht zeigt Einkauf, Details und Kommentar-Links', (tester) async {
+    final p1 = fixture('part_1.json') as Map<String, dynamic>;
+    http.onJson('GET', '/api/parts', 200, [p1]);
+    http.onJson('GET', '/api/parts/1', 200,
+        {...p1, 'comment': 'Quelle: https://example.com/x', 'tags': 'smd,1206', 'manufacturing_status': 'active'});
+    http.onJson('GET', '/api/info', 200, {'version': '2.15.0', 'title': 'P', 'base_currency': 'EUR'});
+    await pumpLoggedIn(tester);
+    await tester.tap(find.text('RC1206FR-070RL'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aktiv'), findsOneWidget);
+    expect(find.text('Mouser'), findsOneWidget);
+    expect(find.text('Bestellnr. 603-RC1206FR-070RL'), findsOneWidget);
+    // einheitlich 3 Nachkommastellen (intl setzt ein geschütztes Leerzeichen)
+    expect(find.text('0,095\u00A0€'), findsOneWidget);
+    expect(find.text('0,010\u00A0€'), findsOneWidget);
+
+    final detailScroll = find
+        .descendant(of: find.byType(PartDetailScreen), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(find.text('Part-DB-ID'), 300, scrollable: detailScroll);
+    expect(find.text('Gewicht'), findsOneWidget);
+    expect(find.text('0,016 g'), findsOneWidget);
+    expect(find.text('Infoquelle'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Kommentar'), 300, scrollable: detailScroll);
+    expect(find.text('smd'), findsOneWidget);
+    expect(find.textContaining('https://example.com/x', findRichText: true), findsOneWidget);
+  });
 }

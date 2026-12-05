@@ -393,4 +393,127 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get torch => 'Taschenlampe';
+
+  @override
+  String get sectionPurchase => 'Einkauf';
+
+  @override
+  String get sectionComment => 'Kommentar';
+
+  @override
+  String get openInPartDb => 'In Part-DB öffnen';
+
+  @override
+  String get openManufacturerPage => 'Herstellerseite';
+
+  @override
+  String orderNumber(String number) {
+    return 'Bestellnr. $number';
+  }
+
+  @override
+  String get obsolete => 'Nicht mehr lieferbar';
+
+  @override
+  String priceTier(String quantity) {
+    return 'ab $quantity';
+  }
+
+  @override
+  String get pricesInclVat => 'Preise inkl. MwSt.';
+
+  @override
+  String get pricesExclVat => 'Preise zzgl. MwSt.';
+
+  @override
+  String get detailGtin => 'GTIN';
+
+  @override
+  String get detailMass => 'Gewicht';
+
+  @override
+  String get detailUnit => 'Maßeinheit';
+
+  @override
+  String get detailMinAmount => 'Mindestbestand';
+
+  @override
+  String get detailId => 'Part-DB-ID';
+
+  @override
+  String get detailAdded => 'Angelegt';
+
+  @override
+  String get detailModified => 'Zuletzt geändert';
+
+  @override
+  String get detailSource => 'Infoquelle';
+
+  @override
+  String get detailStatus => 'Status';
+
+  @override
+  String get detailCustomState => 'Zustand';
+
+  @override
+  String get statusAnnounced => 'Angekündigt';
+
+  @override
+  String get statusActive => 'Aktiv';
+
+  @override
+  String get statusNrfnd => 'Nicht für Neuentwicklungen';
+
+  @override
+  String get statusEol => 'Auslaufend (EOL)';
+
+  @override
+  String get statusDiscontinued => 'Abgekündigt';
+
+  @override
+  String get favorite => 'Favorit';
+
+  @override
+  String get needsReview => 'Prüfung nötig';
+
+  @override
+  String lotExpires(String date) {
+    return 'Haltbar bis $date';
+  }
+
+  @override
+  String lotExpired(String date) {
+    return 'Abgelaufen seit $date';
+  }
+
+  @override
+  String lotBarcode(String code) {
+    return 'Barcode: $code';
+  }
+
+  @override
+  String lotStocktake(String date) {
+    return 'Letzte Inventur: $date';
+  }
+
+  @override
+  String lotOwner(String name) {
+    return 'Besitzer: $name';
+  }
+
+  @override
+  String sourceUpdated(String date) {
+    return 'Stand $date';
+  }
+
+  @override
+  String get showPartsInCategory => 'Alle Bauteile dieser Kategorie';
+
+  @override
+  String get showPartsInLocation => 'Alle Bauteile an diesem Lagerort';
+
+  @override
+  String copiedToClipboard(String value) {
+    return 'Kopiert: $value';
+  }
 }

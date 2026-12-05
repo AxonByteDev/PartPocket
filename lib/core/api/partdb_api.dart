@@ -107,6 +107,10 @@ class PartDbApi {
     return baseUrl.resolveUri(uri);
   }
 
+  /// Seite des Bauteils in der Part-DB-Weboberfläche (leitet auf die
+  /// Sprachversion weiter).
+  Uri webUrlForPart(int id) => baseUrl.resolve('part/$id');
+
   // ------------------------------------------------------------ Helfer
 
   Future<List<EntityRef>> _getAllRefs(String path) async {

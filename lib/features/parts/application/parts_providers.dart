@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/models/part.dart';
+import '../../../core/api/models/partdb_info.dart';
 import '../data/parts_repository.dart';
 
 final partsRepositoryProvider = Provider<PartsRepository>((ref) {
@@ -17,6 +18,10 @@ final categoriesProvider = FutureProvider<List<EntityRef>>(
 /// Alle Lagerorte (für den Filter), sortiert nach vollem Pfad.
 final storageLocationsProvider = FutureProvider<List<EntityRef>>(
     (ref) => ref.watch(partsRepositoryProvider).api.getAllStorageLocations());
+
+/// Infos zur Instanz (u. a. Basiswährung für Preise), einmal je Sitzung.
+final partDbInfoProvider = FutureProvider<PartDbInfo>(
+    (ref) => ref.watch(partsRepositoryProvider).api.getInfo());
 
 final partDetailProvider = FutureProvider.autoDispose.family<Part, int>(
     (ref, id) => ref.watch(partsRepositoryProvider).getPart(id));
@@ -84,6 +89,10 @@ class PartSearchController extends Notifier<PartSearchState> {
   void setStorageLocation(EntityRef? location) => _apply(location == null
       ? state.filter.copyWith(clearStorageLocation: true)
       : state.filter.copyWith(storageLocation: location));
+
+  /// Zeigt alle Bauteile einer Kategorie.
+  void showCategory(EntityRef category) =>
+      _apply(PartSearchFilter(category: category));
 
   /// Zeigt alle Bauteile eines Lagerorts (z. B. nach Etiketten-Scan).
   void showStorageLocation(EntityRef location) =>

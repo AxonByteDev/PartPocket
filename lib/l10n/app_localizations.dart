@@ -769,6 +769,216 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Taschenlampe'**
   String get torch;
+
+  /// No description provided for @sectionPurchase.
+  ///
+  /// In de, this message translates to:
+  /// **'Einkauf'**
+  String get sectionPurchase;
+
+  /// No description provided for @sectionComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar'**
+  String get sectionComment;
+
+  /// No description provided for @openInPartDb.
+  ///
+  /// In de, this message translates to:
+  /// **'In Part-DB öffnen'**
+  String get openInPartDb;
+
+  /// No description provided for @openManufacturerPage.
+  ///
+  /// In de, this message translates to:
+  /// **'Herstellerseite'**
+  String get openManufacturerPage;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestellnr. {number}'**
+  String orderNumber(String number);
+
+  /// No description provided for @obsolete.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mehr lieferbar'**
+  String get obsolete;
+
+  /// No description provided for @priceTier.
+  ///
+  /// In de, this message translates to:
+  /// **'ab {quantity}'**
+  String priceTier(String quantity);
+
+  /// No description provided for @pricesInclVat.
+  ///
+  /// In de, this message translates to:
+  /// **'Preise inkl. MwSt.'**
+  String get pricesInclVat;
+
+  /// No description provided for @pricesExclVat.
+  ///
+  /// In de, this message translates to:
+  /// **'Preise zzgl. MwSt.'**
+  String get pricesExclVat;
+
+  /// No description provided for @detailGtin.
+  ///
+  /// In de, this message translates to:
+  /// **'GTIN'**
+  String get detailGtin;
+
+  /// No description provided for @detailMass.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewicht'**
+  String get detailMass;
+
+  /// No description provided for @detailUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Maßeinheit'**
+  String get detailUnit;
+
+  /// No description provided for @detailMinAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestbestand'**
+  String get detailMinAmount;
+
+  /// No description provided for @detailId.
+  ///
+  /// In de, this message translates to:
+  /// **'Part-DB-ID'**
+  String get detailId;
+
+  /// No description provided for @detailAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Angelegt'**
+  String get detailAdded;
+
+  /// No description provided for @detailModified.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt geändert'**
+  String get detailModified;
+
+  /// No description provided for @detailSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Infoquelle'**
+  String get detailSource;
+
+  /// No description provided for @detailStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'Status'**
+  String get detailStatus;
+
+  /// No description provided for @detailCustomState.
+  ///
+  /// In de, this message translates to:
+  /// **'Zustand'**
+  String get detailCustomState;
+
+  /// No description provided for @statusAnnounced.
+  ///
+  /// In de, this message translates to:
+  /// **'Angekündigt'**
+  String get statusAnnounced;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv'**
+  String get statusActive;
+
+  /// No description provided for @statusNrfnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht für Neuentwicklungen'**
+  String get statusNrfnd;
+
+  /// No description provided for @statusEol.
+  ///
+  /// In de, this message translates to:
+  /// **'Auslaufend (EOL)'**
+  String get statusEol;
+
+  /// No description provided for @statusDiscontinued.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgekündigt'**
+  String get statusDiscontinued;
+
+  /// No description provided for @favorite.
+  ///
+  /// In de, this message translates to:
+  /// **'Favorit'**
+  String get favorite;
+
+  /// No description provided for @needsReview.
+  ///
+  /// In de, this message translates to:
+  /// **'Prüfung nötig'**
+  String get needsReview;
+
+  /// No description provided for @lotExpires.
+  ///
+  /// In de, this message translates to:
+  /// **'Haltbar bis {date}'**
+  String lotExpires(String date);
+
+  /// No description provided for @lotExpired.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelaufen seit {date}'**
+  String lotExpired(String date);
+
+  /// No description provided for @lotBarcode.
+  ///
+  /// In de, this message translates to:
+  /// **'Barcode: {code}'**
+  String lotBarcode(String code);
+
+  /// No description provided for @lotStocktake.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzte Inventur: {date}'**
+  String lotStocktake(String date);
+
+  /// No description provided for @lotOwner.
+  ///
+  /// In de, this message translates to:
+  /// **'Besitzer: {name}'**
+  String lotOwner(String name);
+
+  /// No description provided for @sourceUpdated.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand {date}'**
+  String sourceUpdated(String date);
+
+  /// No description provided for @showPartsInCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Bauteile dieser Kategorie'**
+  String get showPartsInCategory;
+
+  /// No description provided for @showPartsInLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Bauteile an diesem Lagerort'**
+  String get showPartsInLocation;
+
+  /// No description provided for @copiedToClipboard.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopiert: {value}'**
+  String copiedToClipboard(String value);
 }
 
 class _AppLocalizationsDelegate

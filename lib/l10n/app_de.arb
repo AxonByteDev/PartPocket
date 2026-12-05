@@ -195,5 +195,103 @@
     }
   },
   "cameraUnavailable": "Kamera nicht verfügbar. Du kannst den Code unten manuell eingeben.",
-  "torch": "Taschenlampe"
+  "torch": "Taschenlampe",
+  "sectionPurchase": "Einkauf",
+  "sectionComment": "Kommentar",
+  "openInPartDb": "In Part-DB öffnen",
+  "openManufacturerPage": "Herstellerseite",
+  "orderNumber": "Bestellnr. {number}",
+  "@orderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "obsolete": "Nicht mehr lieferbar",
+  "priceTier": "ab {quantity}",
+  "@priceTier": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "pricesInclVat": "Preise inkl. MwSt.",
+  "pricesExclVat": "Preise zzgl. MwSt.",
+  "detailGtin": "GTIN",
+  "detailMass": "Gewicht",
+  "detailUnit": "Maßeinheit",
+  "detailMinAmount": "Mindestbestand",
+  "detailId": "Part-DB-ID",
+  "detailAdded": "Angelegt",
+  "detailModified": "Zuletzt geändert",
+  "detailSource": "Infoquelle",
+  "detailStatus": "Status",
+  "detailCustomState": "Zustand",
+  "statusAnnounced": "Angekündigt",
+  "statusActive": "Aktiv",
+  "statusNrfnd": "Nicht für Neuentwicklungen",
+  "statusEol": "Auslaufend (EOL)",
+  "statusDiscontinued": "Abgekündigt",
+  "favorite": "Favorit",
+  "needsReview": "Prüfung nötig",
+  "lotExpires": "Haltbar bis {date}",
+  "@lotExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lotExpired": "Abgelaufen seit {date}",
+  "@lotExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lotBarcode": "Barcode: {code}",
+  "@lotBarcode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "lotStocktake": "Letzte Inventur: {date}",
+  "@lotStocktake": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lotOwner": "Besitzer: {name}",
+  "@lotOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceUpdated": "Stand {date}",
+  "@sourceUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "showPartsInCategory": "Alle Bauteile dieser Kategorie",
+  "showPartsInLocation": "Alle Bauteile an diesem Lagerort",
+  "copiedToClipboard": "Kopiert: {value}",
+  "@copiedToClipboard": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
 }

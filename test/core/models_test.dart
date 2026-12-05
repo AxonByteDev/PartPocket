@@ -36,6 +36,44 @@ void main() {
       expect(list.every((p) => p.name.isNotEmpty), isTrue);
     });
 
+    test('Einkauf, Infoquelle, Gewicht, Datum (Bauteil 1)', () {
+      final p = Part.fromJson(fixture('part_1.json') as Map<String, dynamic>);
+      expect(p.mass, 0.016);
+      expect(p.addedDate, DateTime.utc(2025, 1, 4, 7, 32, 59));
+      expect(p.providerReference!.providerKey, 'mouser');
+      expect(p.providerReference!.url, startsWith('https://www.mouser.de/'));
+      expect(p.manufacturingStatus, isNull); // "" = nicht gesetzt
+      expect(p.orderDetails, hasLength(1));
+      final o = p.orderDetails.single;
+      expect(o.supplier!.name, 'Mouser');
+      expect(o.supplierPartNumber, '603-RC1206FR-070RL');
+      expect(o.prices.map((x) => x.minQuantity), [1, 10, 100, 500, 2500, 5000]);
+      expect(o.prices.first.pricePerUnit, closeTo(0.095, 1e-9));
+      expect(o.prices.first.currencyIso, isNull); // = Basiswährung
+    });
+
+    test('Listenansicht: Orderdetails nur als Referenz → ausgeblendet', () {
+      final p = Part.fromJson({'id': 1, 'name': 'X', 'orderdetails': [{'id': 1}]});
+      expect(p.orderDetails, isEmpty);
+    });
+
+    test('Status, Tags, Bestandsfelder', () {
+      final p = Part.fromJson({
+        'id': 1, 'name': 'X', 'manufacturing_status': 'nrfnd', 'tags': 'smd, 0805,,  rot ',
+        'partLots': [
+          {'id': 1, 'amount': 1, 'user_barcode': 'ABC', 'expiration_date': '2020-01-01T00:00:00+00:00',
+           'last_stocktake_at': '2026-01-01T10:00:00+00:00', 'owner': {'id': 3, 'name': 'max'}},
+        ],
+      });
+      expect(p.manufacturingStatus, ManufacturingStatus.nrfnd);
+      expect(p.tagList, ['smd', '0805', 'rot']);
+      final lot = p.lots.single;
+      expect(lot.userBarcode, 'ABC');
+      expect(lot.isExpired(DateTime.utc(2026)), isTrue);
+      expect(lot.owner!.name, 'max');
+      expect(lot.lastStocktakeAt, isNotNull);
+    });
+
     test('Bestand mit Bauteil-Referenz', () {
       final lot = PartLot.fromJson(fixture('part_lot_221.json'))!;
       expect(lot.id, 221);

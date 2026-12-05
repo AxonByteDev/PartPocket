@@ -172,6 +172,9 @@ class PartLot {
     this.needsRefill = false,
     this.expirationDate,
     this.part,
+    this.userBarcode,
+    this.lastStocktakeAt,
+    this.owner,
   });
 
   static PartLot? fromJson(Object? json) {
@@ -188,6 +191,9 @@ class PartLot {
       needsRefill: m['needs_refill'] == true,
       expirationDate: DateTime.tryParse(_str(m['expiration_date'])),
       part: EntityRef.fromJson(m['part']),
+      userBarcode: _strOrNull(m['user_barcode']),
+      lastStocktakeAt: DateTime.tryParse(_str(m['last_stocktake_at'])),
+      owner: EntityRef.fromJson(m['owner']),
     );
   }
 
@@ -202,6 +208,123 @@ class PartLot {
 
   /// Nur bei `GET /api/part_lots/{id}` gesetzt.
   final EntityRef? part;
+  final String? userBarcode;
+  final DateTime? lastStocktakeAt;
+  final EntityRef? owner;
+
+  bool isExpired(DateTime now) =>
+      expirationDate != null && expirationDate!.isBefore(now);
+}
+
+/// Staffelpreis eines Lieferanten.
+class PriceDetail {
+  const PriceDetail({
+    required this.minQuantity,
+    required this.pricePerUnit,
+    this.currencyIso,
+  });
+
+  static PriceDetail? fromJson(Object? json) {
+    final m = _map(json);
+    if (m == null) return null;
+    final perUnit = _toDouble(m['price_per_unit']) ??
+        () {
+          final price = _toDouble(m['price']);
+          final qty = _toDouble(m['price_related_quantity']) ?? 1;
+          return price == null || qty == 0 ? null : price / qty;
+        }();
+    if (perUnit == null) return null;
+    final currency = _map(m['currency']);
+    return PriceDetail(
+      minQuantity: _toDouble(m['min_discount_quantity']) ?? 1,
+      pricePerUnit: perUnit,
+      // null = Basiswährung der Instanz (siehe /api/info base_currency)
+      currencyIso: _strOrNull(m['currency_iso_code']) ??
+          _strOrNull(currency?['iso_code']),
+    );
+  }
+
+  final double minQuantity;
+  final double pricePerUnit;
+  final String? currencyIso;
+}
+
+/// Bezugsquelle (Part-DB "Orderdetail").
+class OrderDetail {
+  const OrderDetail({
+    required this.id,
+    this.supplier,
+    this.supplierPartNumber = '',
+    this.url,
+    this.obsolete = false,
+    this.pricesIncludeVat,
+    this.prices = const [],
+  });
+
+  static OrderDetail? fromJson(Object? json) {
+    final m = _map(json);
+    final id = m?['id'];
+    if (m == null || id is! int) return null;
+    final prices = _list(m['pricedetails'])
+        .map(PriceDetail.fromJson)
+        .whereType<PriceDetail>()
+        .toList()
+      ..sort((a, b) => a.minQuantity.compareTo(b.minQuantity));
+    return OrderDetail(
+      id: id,
+      supplier: EntityRef.fromJson(m['supplier']),
+      supplierPartNumber: _str(m['supplierpartnr']),
+      url: _strOrNull(m['supplier_product_url']),
+      obsolete: m['obsolete'] == true,
+      pricesIncludeVat: m['prices_includes_vat'] is bool ? m['prices_includes_vat'] as bool : null,
+      prices: prices,
+    );
+  }
+
+  final int id;
+  final EntityRef? supplier;
+  final String supplierPartNumber;
+  final String? url;
+  final bool obsolete;
+  final bool? pricesIncludeVat;
+  final List<PriceDetail> prices;
+
+  /// Nur eingebettete Referenz ohne Inhalt (wie in der Bauteilliste).
+  bool get isEmpty => supplier == null && supplierPartNumber.isEmpty && prices.isEmpty;
+}
+
+/// Woher die Daten stammen (Info-Provider wie Mouser, LCSC …).
+class ProviderReference {
+  const ProviderReference({required this.providerKey, this.providerId, this.url, this.lastUpdated});
+
+  static ProviderReference? fromJson(Object? json) {
+    final m = _map(json);
+    final key = _strOrNull(m?['provider_key']);
+    if (m == null || key == null) return null;
+    return ProviderReference(
+      providerKey: key,
+      providerId: _strOrNull(m['provider_id']),
+      url: _strOrNull(m['provider_url']),
+      lastUpdated: DateTime.tryParse(_str(m['last_updated'])),
+    );
+  }
+
+  final String providerKey;
+  final String? providerId;
+  final String? url;
+  final DateTime? lastUpdated;
+}
+
+/// Herstellungsstatus laut Part-DB (`manufacturing_status`).
+enum ManufacturingStatus {
+  announced,
+  active,
+  nrfnd,
+  eol,
+  discontinued;
+
+  static ManufacturingStatus? parse(Object? v) =>
+      ManufacturingStatus.values.where((s) => s.name == v).firstOrNull;
 }
 
 class Part {
@@ -225,6 +348,15 @@ class Part {
     this.parameters = const [],
     this.favorite = false,
     this.needsReview = false,
+    this.mass,
+    this.gtin,
+    this.manufacturingStatus,
+    this.manufacturerProductUrl,
+    this.customState,
+    this.providerReference,
+    this.orderDetails = const [],
+    this.addedDate,
+    this.lastModified,
   });
 
   factory Part.fromJson(Map<String, dynamic> json) {
@@ -256,6 +388,19 @@ class Part {
           .toList(),
       favorite: json['favorite'] == true,
       needsReview: json['needs_review'] == true,
+      mass: _toDouble(json['mass']),
+      gtin: _strOrNull(json['gtin']),
+      manufacturingStatus: ManufacturingStatus.parse(json['manufacturing_status']),
+      manufacturerProductUrl: _strOrNull(json['manufacturer_product_url']),
+      customState: EntityRef.fromJson(json['partCustomState']),
+      providerReference: ProviderReference.fromJson(json['providerReference']),
+      orderDetails: _list(json['orderdetails'])
+          .map(OrderDetail.fromJson)
+          .whereType<OrderDetail>()
+          .where((o) => !o.isEmpty)
+          .toList(),
+      addedDate: DateTime.tryParse(_str(json['addedDate'])),
+      lastModified: DateTime.tryParse(_str(json['lastModified'])),
     );
   }
 
@@ -278,6 +423,20 @@ class Part {
   final List<PartParameter> parameters;
   final bool favorite;
   final bool needsReview;
+
+  /// Gewicht einer Einheit in Gramm.
+  final double? mass;
+  final String? gtin;
+  final ManufacturingStatus? manufacturingStatus;
+  final String? manufacturerProductUrl;
+  final EntityRef? customState;
+  final ProviderReference? providerReference;
+  final List<OrderDetail> orderDetails;
+  final DateTime? addedDate;
+  final DateTime? lastModified;
+
+  List<String> get tagList =>
+      tags.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList();
 
   /// Ohne Maßeinheit zählt Part-DB in Stück (ganzzahlig).
   bool get usesIntegerAmounts => unit == null || unit!.isInteger;

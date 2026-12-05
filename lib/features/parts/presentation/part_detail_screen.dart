@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
+import '../../../core/ui/linkified_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/parts_providers.dart';
 import 'part_widgets.dart';
 import 'stock_change_sheet.dart';
 
-/// Detailansicht: Bild, Beschreibung, Bestände, Parameter, Anhänge.
+/// Detailansicht: Bild, Status, Bestände, Parameter, Einkauf, Details,
+/// Kommentar, Anhänge.
 class PartDetailScreen extends ConsumerWidget {
   const PartDetailScreen({super.key, required this.partId, this.highlightLotId});
 
@@ -23,9 +28,20 @@ class PartDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final async = ref.watch(partDetailProvider(partId));
+    final api = ref.watch(partDbApiProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(async.value?.name ?? '')),
+      appBar: AppBar(
+        title: Text(async.value?.name ?? ''),
+        actions: [
+          if (api != null)
+            IconButton(
+              tooltip: l.openInPartDb,
+              icon: const Icon(Icons.open_in_browser),
+              onPressed: () => openExternal(context, api.webUrlForPart(partId)),
+            ),
+        ],
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ListView(padding: const EdgeInsets.all(16), children: [
@@ -41,6 +57,24 @@ class PartDetailScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Öffnet eine URL; zeigt bei Fehler eine Meldung.
+Future<void> openExternal(BuildContext context, Uri? url,
+    {LaunchMode mode = LaunchMode.externalApplication}) async {
+  final l = AppLocalizations.of(context);
+  var ok = false;
+  if (url != null) {
+    try {
+      ok = await launchUrl(url, mode: mode);
+    } on Object {
+      ok = false;
+    }
+  }
+  if (!ok && context.mounted) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l.openAttachmentFailed)));
   }
 }
 
@@ -67,42 +101,69 @@ class _PartDetailBody extends ConsumerWidget {
     }
   }
 
-  Future<void> _open(BuildContext context, WidgetRef ref, Attachment a) async {
-    final l = AppLocalizations.of(context);
-    final url = ref.read(partDbApiProvider)?.resolveMediaUrl(a.mediaUrl);
-    var ok = false;
-    if (url != null) {
-      try {
-        ok = await launchUrl(url, mode: LaunchMode.inAppBrowserView);
-      } on Object {
-        ok = false;
-      }
-    }
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.openAttachmentFailed)));
-    }
+  void _showCategory(BuildContext context, WidgetRef ref, EntityRef category) {
+    ref.read(partSearchProvider.notifier).showCategory(category);
+    context.go('/parts');
+  }
+
+  void _showLocation(BuildContext context, WidgetRef ref, EntityRef location) {
+    ref.read(partSearchProvider.notifier).showStorageLocation(location);
+    context.go('/parts');
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final api = ref.watch(partDbApiProvider);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = DateFormat.yMd(locale);
+    final dateTime = DateFormat.yMd(locale).add_Hm();
     final datasheet = part.datasheet;
-
-    final details = <(String, String)>[
-      if (part.category != null) (l.detailCategory, part.category!.fullPath),
-      if (part.manufacturer != null) (l.detailManufacturer, part.manufacturer!.name),
-      if (part.manufacturerProductNumber.isNotEmpty) (l.detailMpn, part.manufacturerProductNumber),
-      if (part.ipn != null) (l.detailIpn, part.ipn!),
-      if (part.footprint != null) (l.detailFootprint, part.footprint!.name),
-      if (part.tags.isNotEmpty) (l.detailTags, part.tags),
-    ];
+    final manufacturerUrl = part.manufacturerProductUrl;
+    final baseCurrency = ref.watch(partDbInfoProvider).value?.baseCurrency;
 
     final groups = <String, List<PartParameter>>{};
     for (final p in part.parameters) {
       groups.putIfAbsent(p.group, () => []).add(p);
     }
+
+    final source = part.providerReference;
+    final details = <_Detail>[
+      if (part.category != null)
+        _Detail(l.detailCategory, part.category!.fullPath,
+            onTap: () => _showCategory(context, ref, part.category!),
+            tooltip: l.showPartsInCategory),
+      if (part.manufacturer != null) _Detail(l.detailManufacturer, part.manufacturer!.name),
+      if (part.manufacturerProductNumber.isNotEmpty)
+        _Detail(l.detailMpn, part.manufacturerProductNumber, copyable: true),
+      if (part.ipn != null) _Detail(l.detailIpn, part.ipn!, copyable: true),
+      if (part.gtin != null) _Detail(l.detailGtin, part.gtin!, copyable: true),
+      if (part.footprint != null) _Detail(l.detailFootprint, part.footprint!.fullPath),
+      if (part.mass != null && part.mass! > 0)
+        _Detail(l.detailMass, '${NumberFormat.decimalPattern(locale).format(part.mass)} g'),
+      if (part.unit != null)
+        _Detail(l.detailUnit,
+            [part.unit!.name, if (part.unit!.unit != null) '(${part.unit!.unit})'].join(' ')),
+      if (part.minAmount > 0)
+        _Detail(l.detailMinAmount, formatAmount(context, part.minAmount, part.unit)),
+      if (source != null)
+        _Detail(
+          l.detailSource,
+          [
+            [_providerName(source.providerKey), if (source.providerId != null) source.providerId!]
+                .join(' · '),
+            if (source.lastUpdated != null) l.sourceUpdated(date.format(source.lastUpdated!.toLocal())),
+          ].join('\n'),
+          onTap: source.url == null
+              ? null
+              : () => openExternal(context, Uri.tryParse(source.url!)),
+        ),
+      _Detail(l.detailId, '${part.id}', copyable: true),
+      if (part.addedDate != null) _Detail(l.detailAdded, dateTime.format(part.addedDate!.toLocal())),
+      if (part.lastModified != null)
+        _Detail(l.detailModified, dateTime.format(part.lastModified!.toLocal())),
+    ];
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -141,13 +202,30 @@ class _PartDetailBody extends ConsumerWidget {
             ],
           ),
         ),
-        if (datasheet != null)
+        _StatusChips(part: part),
+        if (datasheet != null || manufacturerUrl != null)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: OutlinedButton.icon(
-              onPressed: () => _open(context, ref, datasheet),
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              label: Text(l.openDatasheet),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (datasheet != null)
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () => openExternal(context, api?.resolveMediaUrl(datasheet.mediaUrl),
+                        mode: LaunchMode.inAppBrowserView),
+                    icon: const Icon(Icons.picture_as_pdf_outlined),
+                    label: Text(l.openDatasheet),
+                  ),
+                if (manufacturerUrl != null)
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                    onPressed: () => openExternal(context, Uri.tryParse(manufacturerUrl)),
+                    icon: const Icon(Icons.factory_outlined),
+                    label: Text(l.openManufacturerPage),
+                  ),
+              ],
             ),
           ),
 
@@ -165,6 +243,9 @@ class _PartDetailBody extends ConsumerWidget {
             highlighted: lot.id == highlightLotId,
             onWithdraw: () => _changeStock(context, ref, lot, StockChangeMode.withdraw),
             onAdd: () => _changeStock(context, ref, lot, StockChangeMode.add),
+            onShowLocation: lot.storageLocation == null
+                ? null
+                : () => _showLocation(context, ref, lot.storageLocation!),
           ),
 
         // ---------------------------------------------------- Parameter
@@ -173,39 +254,59 @@ class _PartDetailBody extends ConsumerWidget {
           for (final entry in groups.entries) ...[
             if (entry.key.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 child: Text(entry.key, style: theme.textTheme.labelLarge),
               ),
             for (final p in entry.value)
-              ListTile(
-                dense: true,
-                title: Text(p.name),
-                trailing: ConstrainedBox(
-                  constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width * 0.5),
-                  child: Text(p.formatted,
-                      textAlign: TextAlign.end, style: theme.textTheme.bodyMedium),
-                ),
+              _KeyValueRow(
+                label: p.symbol.isEmpty ? p.name : '${p.name} (${p.symbol})',
+                value: p.formatted,
               ),
           ],
         ],
 
+        // ---------------------------------------------------- Einkauf
+        if (part.orderDetails.isNotEmpty) ...[
+          _SectionHeader(l.sectionPurchase),
+          for (final o in part.orderDetails)
+            _OrderDetailCard(order: o, baseCurrency: baseCurrency),
+        ],
+
         // ---------------------------------------------------- Details
-        if (details.isNotEmpty || part.comment.isNotEmpty) ...[
-          _SectionHeader(l.sectionDetails),
-          for (final (label, value) in details)
-            ListTile(
-              dense: true,
-              title: Text(label),
-              subtitle: SelectableText(value),
+        _SectionHeader(l.sectionDetails),
+        for (final d in details)
+          _KeyValueRow(
+            label: d.label,
+            value: d.value,
+            onTap: d.onTap,
+            tooltip: d.tooltip,
+            copyable: d.copyable,
+          ),
+        if (part.tagList.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final t in part.tagList)
+                  Chip(
+                    label: Text(t),
+                    avatar: const Icon(Icons.sell_outlined, size: 16),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
             ),
-          if (part.comment.isNotEmpty)
-            ListTile(
-              dense: true,
-              title: Text(l.detailComment),
-              // Part-DB speichert Kommentare als Markdown/HTML; vorerst als Text.
-              subtitle: SelectableText(part.comment),
-            ),
+          ),
+
+        // ---------------------------------------------------- Kommentar
+        if (part.comment.trim().isNotEmpty) ...[
+          _SectionHeader(l.sectionComment),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            // Part-DB speichert Kommentare als Markdown; Links sind antippbar.
+            child: LinkifiedText(part.comment.trim(), style: theme.textTheme.bodyMedium),
+          ),
         ],
 
         // ---------------------------------------------------- Anhänge
@@ -222,10 +323,97 @@ class _PartDetailBody extends ConsumerWidget {
               subtitle: a.mediaUrl == null ? Text(l.privateAttachment) : null,
               enabled: a.mediaUrl != null,
               trailing: a.mediaUrl == null ? null : const Icon(Icons.open_in_new, size: 18),
-              onTap: a.mediaUrl == null ? null : () => _open(context, ref, a),
+              onTap: a.mediaUrl == null
+                  ? null
+                  : () => openExternal(context, api?.resolveMediaUrl(a.mediaUrl),
+                      mode: LaunchMode.inAppBrowserView),
             ),
         ],
       ],
+    );
+  }
+
+  static String _providerName(String key) => switch (key.toLowerCase()) {
+        'mouser' => 'Mouser',
+        'digikey' => 'DigiKey',
+        'lcsc' => 'LCSC',
+        'farnell' => 'Farnell',
+        'element14' => 'element14',
+        'tme' => 'TME',
+        'octopart' => 'Octopart',
+        'reichelt' => 'Reichelt',
+        'pollin' => 'Pollin',
+        'conrad' => 'Conrad',
+        _ => key,
+      };
+}
+
+class _Detail {
+  const _Detail(this.label, this.value, {this.onTap, this.tooltip, this.copyable = false});
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+  final String? tooltip;
+  final bool copyable;
+}
+
+class _StatusChips extends StatelessWidget {
+  const _StatusChips({required this.part});
+  final Part part;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final status = part.manufacturingStatus;
+    final chips = <Widget>[
+      if (part.favorite)
+        Chip(
+          avatar: Icon(Icons.star, size: 16, color: Colors.amber.shade700),
+          label: Text(l.favorite),
+          visualDensity: VisualDensity.compact,
+        ),
+      if (status != null)
+        Chip(
+          avatar: Icon(
+            switch (status) {
+              ManufacturingStatus.active => Icons.check_circle_outline,
+              ManufacturingStatus.announced => Icons.schedule,
+              _ => Icons.warning_amber,
+            },
+            size: 16,
+            color: switch (status) {
+              ManufacturingStatus.active => Colors.green,
+              ManufacturingStatus.announced => scheme.primary,
+              _ => scheme.error,
+            },
+          ),
+          label: Text(switch (status) {
+            ManufacturingStatus.announced => l.statusAnnounced,
+            ManufacturingStatus.active => l.statusActive,
+            ManufacturingStatus.nrfnd => l.statusNrfnd,
+            ManufacturingStatus.eol => l.statusEol,
+            ManufacturingStatus.discontinued => l.statusDiscontinued,
+          }),
+          visualDensity: VisualDensity.compact,
+        ),
+      if (part.customState != null)
+        Chip(
+          avatar: const Icon(Icons.label_outline, size: 16),
+          label: Text(part.customState!.name),
+          visualDensity: VisualDensity.compact,
+        ),
+      if (part.needsReview)
+        Chip(
+          avatar: Icon(Icons.rate_review_outlined, size: 16, color: scheme.error),
+          label: Text(l.needsReview),
+          visualDensity: VisualDensity.compact,
+        ),
+    ];
+    if (chips.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Wrap(spacing: 6, runSpacing: 6, children: chips),
     );
   }
 }
@@ -245,6 +433,168 @@ class _SectionHeader extends StatelessWidget {
       );
 }
 
+/// Kompakte Zeile "Bezeichnung … Wert". Antippbar (Link/Filter) oder per
+/// langem Druck kopierbar.
+class _KeyValueRow extends StatelessWidget {
+  const _KeyValueRow({
+    required this.label,
+    required this.value,
+    this.onTap,
+    this.tooltip,
+    this.copyable = false,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+  final String? tooltip;
+  final bool copyable;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 140,
+            child: Text(label,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: onTap != null ? theme.colorScheme.primary : null,
+              ),
+            ),
+          ),
+          if (onTap != null)
+            Icon(Icons.chevron_right, size: 18, color: theme.colorScheme.primary),
+        ],
+      ),
+    );
+    if (onTap == null && !copyable) return row;
+    final tile = InkWell(
+      onTap: onTap,
+      onLongPress: copyable || onTap == null
+          ? () {
+              Clipboard.setData(ClipboardData(text: value));
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                      content: Text(AppLocalizations.of(context).copiedToClipboard(value)),
+                      duration: const Duration(seconds: 1)));
+            }
+          : null,
+      child: row,
+    );
+    return tooltip == null ? tile : Tooltip(message: tooltip!, child: tile);
+  }
+}
+
+class _OrderDetailCard extends StatelessWidget {
+  const _OrderDetailCard({required this.order, this.baseCurrency});
+
+  final OrderDetail order;
+  final String? baseCurrency;
+
+  /// Nachkommastellen einheitlich für die ganze Staffel (2–5).
+  int get _digits => order.prices
+      .map((p) => p.pricePerUnit.toStringAsFixed(5).replaceFirst(RegExp(r'0+$'), '').split('.').last.length)
+      .fold(2, (a, b) => b > a ? b : a)
+      .clamp(2, 5);
+
+  String _price(String locale, double value, String? iso) {
+    final digits = _digits;
+    final code = iso ?? baseCurrency;
+    if (code == null) return NumberFormat.decimalPatternDigits(locale: locale, decimalDigits: digits).format(value);
+    return NumberFormat.simpleCurrency(locale: locale, name: code, decimalDigits: digits).format(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final qty = NumberFormat.decimalPattern(locale);
+    final url = order.url == null ? null : Uri.tryParse(order.url!);
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.local_shipping_outlined, color: theme.colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(order.supplier?.name ?? '—', style: theme.textTheme.titleMedium),
+                      if (order.supplierPartNumber.isNotEmpty)
+                        SelectableText(l.orderNumber(order.supplierPartNumber),
+                            style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+                if (url != null)
+                  IconButton(
+                    icon: const Icon(Icons.open_in_new, size: 20),
+                    onPressed: () => openExternal(context, url),
+                  ),
+              ],
+            ),
+            if (order.obsolete)
+              Padding(
+                padding: const EdgeInsets.only(left: 36, top: 4),
+                child: Text(l.obsolete, style: TextStyle(color: theme.colorScheme.error)),
+              ),
+            if (order.prices.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(left: 36, right: 8),
+                child: Table(
+                  columnWidths: const {0: IntrinsicColumnWidth(), 1: FlexColumnWidth()},
+                  children: [
+                    for (final p in order.prices)
+                      TableRow(children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Text(l.priceTier(qty.format(p.minQuantity)),
+                              style: theme.textTheme.bodyMedium
+                                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Text(_price(locale, p.pricePerUnit, p.currencyIso),
+                              textAlign: TextAlign.end, style: theme.textTheme.bodyMedium),
+                        ),
+                      ]),
+                  ],
+                ),
+              ),
+              if (order.pricesIncludeVat != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 36, top: 4),
+                  child: Text(order.pricesIncludeVat! ? l.pricesInclVat : l.pricesExclVat,
+                      style: theme.textTheme.bodySmall),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _LotCard extends StatelessWidget {
   const _LotCard({
     required this.part,
@@ -252,6 +602,7 @@ class _LotCard extends StatelessWidget {
     required this.highlighted,
     required this.onWithdraw,
     required this.onAdd,
+    this.onShowLocation,
   });
 
   final Part part;
@@ -259,6 +610,7 @@ class _LotCard extends StatelessWidget {
   final bool highlighted;
   final VoidCallback onWithdraw;
   final VoidCallback onAdd;
+  final VoidCallback? onShowLocation;
 
   @override
   Widget build(BuildContext context) {
@@ -266,6 +618,26 @@ class _LotCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final location = lot.storageLocation;
+    final date = DateFormat.yMd(Localizations.localeOf(context).toLanguageTag());
+    final expired = lot.isExpired(DateTime.now());
+
+    final extra = <Widget>[
+      if (lot.description.isNotEmpty) Text(lot.description, style: theme.textTheme.bodyMedium),
+      if (lot.comment.isNotEmpty) LinkifiedText(lot.comment, style: theme.textTheme.bodySmall),
+      if (lot.expirationDate != null)
+        Text(
+          expired
+              ? l.lotExpired(date.format(lot.expirationDate!.toLocal()))
+              : l.lotExpires(date.format(lot.expirationDate!.toLocal())),
+          style: theme.textTheme.bodySmall?.copyWith(color: expired ? scheme.error : null),
+        ),
+      if (lot.userBarcode != null)
+        Text(l.lotBarcode(lot.userBarcode!), style: theme.textTheme.bodySmall),
+      if (lot.lastStocktakeAt != null)
+        Text(l.lotStocktake(date.format(lot.lastStocktakeAt!.toLocal())),
+            style: theme.textTheme.bodySmall),
+      if (lot.owner != null) Text(l.lotOwner(lot.owner!.name), style: theme.textTheme.bodySmall),
+    ];
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -285,16 +657,21 @@ class _LotCard extends StatelessWidget {
                 Icon(Icons.inventory_2_outlined, color: scheme.primary),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(location?.name ?? l.noStorageLocation,
-                          style: theme.textTheme.titleMedium),
-                      if (location != null && location.fullPath != location.name)
-                        Text(location.fullPath, style: theme.textTheme.bodySmall),
-                      if (lot.description.isNotEmpty)
-                        Text(lot.description, style: theme.textTheme.bodySmall),
-                    ],
+                  child: InkWell(
+                    onTap: onShowLocation,
+                    child: Semantics(
+                      hint: onShowLocation == null ? null : l.showPartsInLocation,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(location?.name ?? l.noStorageLocation,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                  color: onShowLocation != null ? scheme.primary : null)),
+                          if (location != null && location.fullPath != location.name)
+                            Text(location.fullPath, style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 Padding(
@@ -308,6 +685,11 @@ class _LotCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (extra.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(left: 36, top: 4),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: extra),
+              ),
             if (lot.needsRefill)
               Padding(
                 padding: const EdgeInsets.only(left: 36, top: 4),
