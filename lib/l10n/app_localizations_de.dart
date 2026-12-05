@@ -835,7 +835,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get newPartAmount => 'Anfangsbestand';
 
   @override
-  String get newPartMinAmount => 'Mindestbestand (optional)';
+  String get newPartMinAmount => 'Mindestbestand';
 
   @override
   String get newPartSave => 'Anlegen';

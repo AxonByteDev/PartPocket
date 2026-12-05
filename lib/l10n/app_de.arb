@@ -563,7 +563,7 @@
   "newPartLocation": "Lagerort (optional)",
   "newPartChooseLocation": "Lagerort wählen …",
   "newPartAmount": "Anfangsbestand",
-  "newPartMinAmount": "Mindestbestand (optional)",
+  "newPartMinAmount": "Mindestbestand",
   "newPartSave": "Anlegen",
   "newPartCreated": "Bauteil angelegt",
   "newPartPartial": "Bauteil angelegt, aber: {problem}",

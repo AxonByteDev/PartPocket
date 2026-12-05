@@ -1505,7 +1505,7 @@ abstract class AppLocalizations {
   /// No description provided for @newPartMinAmount.
   ///
   /// In de, this message translates to:
-  /// **'Mindestbestand (optional)'**
+  /// **'Mindestbestand'**
   String get newPartMinAmount;
 
   /// No description provided for @newPartSave.

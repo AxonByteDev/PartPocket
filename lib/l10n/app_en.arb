@@ -234,7 +234,7 @@
   "newPartLocation": "Storage location (optional)",
   "newPartChooseLocation": "Choose location …",
   "newPartAmount": "Initial stock",
-  "newPartMinAmount": "Minimum stock (optional)",
+  "newPartMinAmount": "Minimum stock",
   "newPartSave": "Create",
   "newPartCreated": "Part created",
   "newPartPartial": "Part created, but: {problem}",

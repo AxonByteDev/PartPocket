@@ -832,7 +832,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newPartAmount => 'Initial stock';
 
   @override
-  String get newPartMinAmount => 'Minimum stock (optional)';
+  String get newPartMinAmount => 'Minimum stock';
 
   @override
   String get newPartSave => 'Create';
