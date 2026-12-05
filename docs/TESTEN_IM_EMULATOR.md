@@ -45,6 +45,17 @@ flutter pub get
 
 ### Starten
 
+**Am einfachsten mit dem Skript.** Es startet den Simulator, wartet, bis er
+gebootet ist, und startet dann die App:
+
+```bash
+scripts/run-ios-simulator.sh                  # iPhone 17
+scripts/run-ios-simulator.sh "iPhone 17 Pro"  # anderes Gerät
+scripts/run-ios-simulator.sh --list           # verfügbare Geräte anzeigen
+```
+
+Oder manuell:
+
 ```bash
 open -a Simulator            # öffnet den zuletzt benutzten Simulator
 flutter devices              # zeigt u. a. "iPhone 17 (mobile) • <ID> • ios • ... (simulator)"
