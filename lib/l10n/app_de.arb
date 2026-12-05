@@ -434,5 +434,26 @@
       }
     }
   },
-  "openPart": "Bauteil öffnen"
+  "openPart": "Bauteil öffnen",
+  "serversTitle": "Server",
+  "addServer": "Server hinzufügen",
+  "activeServer": "Aktiv",
+  "switchedServer": "Gewechselt zu {name}",
+  "@switchedServer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeServer": "Entfernen",
+  "removeServerConfirm": "{name} entfernen? Die Zugangsdaten werden auf diesem Gerät gelöscht.",
+  "@removeServerConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addServerCancel": "Abbrechen und zurück"
 }

@@ -56,6 +56,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             from != '/';
         return valid ? from : '/parts';
       }
+      if (inAuth && ref.read(addServerModeProvider)) return null;
       if (inAuth || loc == '/') return '/parts';
       return null;
     },

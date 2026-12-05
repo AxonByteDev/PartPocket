@@ -42,8 +42,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final expired =
         ref.watch(sessionControllerProvider).value?.expired ?? false;
     final theme = Theme.of(context);
+    final adding = ref.watch(addServerModeProvider);
 
     return Scaffold(
+      appBar: adding
+          ? AppBar(
+              leading: IconButton(
+                tooltip: l.addServerCancel,
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  ref.read(addServerModeProvider.notifier).set(false);
+                  context.go('/account');
+                },
+              ),
+            )
+          : null,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

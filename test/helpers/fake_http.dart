@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 
 import 'package:partpocket/core/auth/credentials.dart';
 import 'package:partpocket/core/auth/session_store.dart';
+import 'package:partpocket/core/config/server_profile.dart';
 
 typedef FakeHandler = FutureOr<FakeResponse> Function(RequestOptions req);
 
@@ -76,9 +77,22 @@ class FakeAdapter implements HttpClientAdapter {
 
 /// In-Memory-[SessionStore] für Tests.
 class MemorySessionStore implements SessionStore {
-  Session? session;
+  /// Alle gespeicherten Sitzungen (in Einfüge-Reihenfolge).
+  final Map<String, Session> sessions = {};
+  String? activeId;
   final Map<String, String> clientIds = {};
   int updateCount = 0;
+
+  /// Aktive Sitzung; Setzen speichert sie zusätzlich in [sessions].
+  Session? get session => activeId == null ? null : sessions[activeId];
+  set session(Session? s) {
+    if (s == null) {
+      activeId = null;
+      return;
+    }
+    sessions[s.profile.id] = s;
+    activeId = s.profile.id;
+  }
 
   @override
   Future<Session?> loadActiveSession() async => session;
@@ -89,11 +103,33 @@ class MemorySessionStore implements SessionStore {
   @override
   Future<void> updateCredentials(String profileId, Credentials c) async {
     updateCount++;
-    session = session?.copyWith(credentials: c);
+    final s = sessions[profileId];
+    if (s != null) sessions[profileId] = s.copyWith(credentials: c);
   }
 
   @override
-  Future<void> clearSession() async => session = null;
+  Future<void> clearSession() async {
+    if (activeId != null) sessions.remove(activeId);
+    activeId = null;
+  }
+
+  @override
+  Future<List<ServerProfile>> loadProfiles() async => [
+    for (final s in sessions.values) s.profile,
+  ];
+
+  @override
+  Future<Session?> activate(String profileId) async {
+    if (!sessions.containsKey(profileId)) return null;
+    activeId = profileId;
+    return sessions[profileId];
+  }
+
+  @override
+  Future<void> removeProfile(String profileId) async {
+    sessions.remove(profileId);
+    if (activeId == profileId) activeId = null;
+  }
 
   @override
   Future<String?> loadClientId(Uri baseUrl) async =>

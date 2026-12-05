@@ -24,7 +24,18 @@ abstract interface class SessionStore {
   Future<Session?> loadActiveSession();
   Future<void> saveSession(Session session);
   Future<void> updateCredentials(String profileId, Credentials credentials);
+
+  /// Entfernt das aktive Profil (Logout) samt Zugangsdaten.
   Future<void> clearSession();
+
+  /// Alle gespeicherten Server (mehrere Profile).
+  Future<List<ServerProfile>> loadProfiles();
+
+  /// Macht ein gespeichertes Profil aktiv und liefert dessen Sitzung.
+  Future<Session?> activate(String profileId);
+
+  /// Entfernt ein (nicht zwingend aktives) Profil samt Zugangsdaten.
+  Future<void> removeProfile(String profileId);
 
   /// Per Dynamic Client Registration erhaltene `client_id` je Server.
   /// Bleibt beim Logout erhalten (sie ist nicht geheim), damit nicht bei
@@ -48,6 +59,7 @@ class SecureSessionStore implements SessionStore {
   final FlutterSecureStorage _storage;
 
   static const _activeKey = 'active_profile_id';
+  static const _indexKey = 'profile_ids';
   static String _profileKey(String id) => 'profile.$id';
   static String _credentialsKey(String id) => 'credentials.$id';
   static String _clientKey(Uri baseUrl) => 'oauth_client.$baseUrl';
@@ -56,23 +68,10 @@ class SecureSessionStore implements SessionStore {
   Future<Session?> loadActiveSession() async {
     final id = await _storage.read(key: _activeKey);
     if (id == null) return null;
-    final profileJson = await _storage.read(key: _profileKey(id));
-    final credJson = await _storage.read(key: _credentialsKey(id));
-    if (profileJson == null || credJson == null) return null;
-    try {
-      return Session(
-        profile: ServerProfile.fromJson(
-          jsonDecode(profileJson) as Map<String, dynamic>,
-        ),
-        credentials: Credentials.fromJson(
-          jsonDecode(credJson) as Map<String, dynamic>,
-        ),
-      );
-    } on Object {
-      // Beschädigte Daten -> wie abgemeldet behandeln.
-      await clearSession();
-      return null;
-    }
+    final session = await _load(id);
+    // Beschädigte Daten -> wie abgemeldet behandeln.
+    if (session == null) await clearSession();
+    return session;
   }
 
   @override
@@ -87,6 +86,72 @@ class SecureSessionStore implements SessionStore {
       value: jsonEncode(session.credentials.toJson()),
     );
     await _storage.write(key: _activeKey, value: id);
+    final ids = await _ids();
+    if (!ids.contains(id)) await _writeIds([...ids, id]);
+  }
+
+  Future<List<String>> _ids() async {
+    final raw = await _storage.read(key: _indexKey);
+    final ids = <String>[];
+    if (raw != null) {
+      try {
+        ids.addAll((jsonDecode(raw) as List).whereType<String>());
+      } on Object {
+        // ignorieren, wird neu geschrieben
+      }
+    }
+    // Ältere Versionen kannten nur ein aktives Profil ohne Index.
+    final active = await _storage.read(key: _activeKey);
+    if (active != null && !ids.contains(active)) ids.insert(0, active);
+    return ids;
+  }
+
+  Future<void> _writeIds(List<String> ids) =>
+      _storage.write(key: _indexKey, value: jsonEncode(ids));
+
+  Future<Session?> _load(String id) async {
+    final profileJson = await _storage.read(key: _profileKey(id));
+    final credJson = await _storage.read(key: _credentialsKey(id));
+    if (profileJson == null || credJson == null) return null;
+    try {
+      return Session(
+        profile: ServerProfile.fromJson(
+          jsonDecode(profileJson) as Map<String, dynamic>,
+        ),
+        credentials: Credentials.fromJson(
+          jsonDecode(credJson) as Map<String, dynamic>,
+        ),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<List<ServerProfile>> loadProfiles() async {
+    final result = <ServerProfile>[];
+    for (final id in await _ids()) {
+      final s = await _load(id);
+      if (s != null) result.add(s.profile);
+    }
+    return result;
+  }
+
+  @override
+  Future<Session?> activate(String profileId) async {
+    final s = await _load(profileId);
+    if (s != null) await _storage.write(key: _activeKey, value: profileId);
+    return s;
+  }
+
+  @override
+  Future<void> removeProfile(String profileId) async {
+    await _storage.delete(key: _credentialsKey(profileId));
+    await _storage.delete(key: _profileKey(profileId));
+    await _writeIds((await _ids())..remove(profileId));
+    if (await _storage.read(key: _activeKey) == profileId) {
+      await _storage.delete(key: _activeKey);
+    }
   }
 
   @override
@@ -99,10 +164,7 @@ class SecureSessionStore implements SessionStore {
   @override
   Future<void> clearSession() async {
     final id = await _storage.read(key: _activeKey);
-    if (id != null) {
-      await _storage.delete(key: _credentialsKey(id));
-      await _storage.delete(key: _profileKey(id));
-    }
+    if (id != null) await removeProfile(id);
     await _storage.delete(key: _activeKey);
   }
 

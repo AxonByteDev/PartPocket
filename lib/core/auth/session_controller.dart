@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/server_profile.dart';
 import 'credentials.dart';
 import 'session_store.dart';
 
@@ -28,17 +29,42 @@ class SessionController extends AsyncNotifier<SessionState> {
       SessionState(session: await _store.loadActiveSession());
 
   /// Nach erfolgreichem Login (Sitzung ist bereits gespeichert).
-  void signedIn(Session session) =>
-      state = AsyncData(SessionState(session: session));
+  void signedIn(Session session) {
+    ref.read(addServerModeProvider.notifier).set(false);
+    state = AsyncData(SessionState(session: session));
+  }
 
+  /// Abmelden vom aktiven Server. Sind weitere Server gespeichert, wird
+  /// zum nächsten gewechselt.
   Future<void> logout() async {
     await _store.clearSession();
-    state = const AsyncData(SessionState());
+    state = AsyncData(SessionState(session: await _activateFirst()));
   }
 
   Future<void> expire() async {
     await _store.clearSession();
     state = const AsyncData(SessionState(expired: true));
+  }
+
+  /// Zu einem anderen gespeicherten Server wechseln.
+  Future<void> switchTo(String profileId) async {
+    final session = await _store.activate(profileId);
+    if (session != null) state = AsyncData(SessionState(session: session));
+  }
+
+  /// Gespeicherten (nicht aktiven) Server entfernen.
+  Future<void> removeProfile(String profileId) async {
+    if (state.value?.session?.profile.id == profileId) return logout();
+    await _store.removeProfile(profileId);
+    ref.invalidate(profilesProvider);
+  }
+
+  Future<Session?> _activateFirst() async {
+    for (final p in await _store.loadProfiles()) {
+      final s = await _store.activate(p.id);
+      if (s != null) return s;
+    }
+    return null;
   }
 
   /// Nach Token-Erneuerung: speichern, Zustand aktualisieren.
@@ -56,3 +82,21 @@ final sessionControllerProvider =
     AsyncNotifierProvider<SessionController, SessionState>(
       SessionController.new,
     );
+
+/// Alle gespeicherten Server; aktualisiert sich bei jedem Sitzungswechsel.
+final profilesProvider = FutureProvider<List<ServerProfile>>((ref) {
+  ref.watch(sessionControllerProvider);
+  return ref.read(sessionStoreProvider).loadProfiles();
+});
+
+/// `true`, solange der Benutzer angemeldet ist und einen weiteren Server
+/// hinzufügt (dann sind die Login-Seiten erreichbar).
+class AddServerMode extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void set(bool value) => state = value;
+}
+
+final addServerModeProvider = NotifierProvider<AddServerMode, bool>(
+  AddServerMode.new,
+);

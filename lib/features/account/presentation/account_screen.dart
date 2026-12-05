@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/credentials.dart';
+import 'package:go_router/go_router.dart';
+
 import '../../../core/auth/session_controller.dart';
+import '../../../core/config/server_profile.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Konto: Anzeige von Benutzer/Server, Logout.
@@ -59,6 +62,8 @@ class AccountScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
+          _ServersCard(activeId: profile.id),
+          const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: () => _confirmLogout(context, ref),
             icon: const Icon(Icons.logout),
@@ -91,5 +96,98 @@ class AccountScreen extends ConsumerWidget {
     if (ok ?? false) {
       await ref.read(sessionControllerProvider.notifier).logout();
     }
+  }
+}
+
+/// Gespeicherte Server: wechseln, hinzufügen, entfernen.
+class _ServersCard extends ConsumerWidget {
+  const _ServersCard({required this.activeId});
+  final String activeId;
+
+  String _name(ServerProfile p) => p.displayName?.isNotEmpty == true
+      ? '${p.displayName} (${p.host})'
+      : p.host;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final profiles = ref.watch(profilesProvider).value ?? const [];
+    final ctrl = ref.read(sessionControllerProvider.notifier);
+
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Text(
+              l.serversTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          for (final p in profiles)
+            ListTile(
+              key: Key('server.${p.id}'),
+              leading: Icon(
+                p.id == activeId
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+              ),
+              title: Text(_name(p)),
+              subtitle: Text(
+                [
+                  if (p.userName != null) p.userName!,
+                  if (p.id == activeId) l.activeServer,
+                ].join(' · '),
+              ),
+              onTap: p.id == activeId
+                  ? null
+                  : () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final router = GoRouter.of(context);
+                      await ctrl.switchTo(p.id);
+                      router.go('/parts');
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(l.switchedServer(_name(p)))),
+                      );
+                    },
+              trailing: p.id == activeId
+                  ? null
+                  : IconButton(
+                      tooltip: l.removeServer,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            content: Text(l.removeServerConfirm(_name(p))),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, false),
+                                child: Text(l.cancelButton),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(context, true),
+                                child: Text(l.removeServer),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok ?? false) await ctrl.removeProfile(p.id);
+                      },
+                    ),
+            ),
+          ListTile(
+            key: const Key('server.add'),
+            leading: const Icon(Icons.add),
+            title: Text(l.addServer),
+            onTap: () {
+              ref.read(addServerModeProvider.notifier).set(true);
+              context.go('/onboarding');
+            },
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -1267,6 +1267,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bauteil öffnen'**
   String get openPart;
+
+  /// No description provided for @serversTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Server'**
+  String get serversTitle;
+
+  /// No description provided for @addServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Server hinzufügen'**
+  String get addServer;
+
+  /// No description provided for @activeServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv'**
+  String get activeServer;
+
+  /// No description provided for @switchedServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewechselt zu {name}'**
+  String switchedServer(String name);
+
+  /// No description provided for @removeServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get removeServer;
+
+  /// No description provided for @removeServerConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} entfernen? Die Zugangsdaten werden auf diesem Gerät gelöscht.'**
+  String removeServerConfirm(String name);
+
+  /// No description provided for @addServerCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen und zurück'**
+  String get addServerCancel;
 }
 
 class _AppLocalizationsDelegate

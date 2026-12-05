@@ -689,4 +689,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openPart => 'Open part';
+
+  @override
+  String get serversTitle => 'Servers';
+
+  @override
+  String get addServer => 'Add server';
+
+  @override
+  String get activeServer => 'Active';
+
+  @override
+  String switchedServer(String name) {
+    return 'Switched to $name';
+  }
+
+  @override
+  String get removeServer => 'Remove';
+
+  @override
+  String removeServerConfirm(String name) {
+    return 'Remove $name? Its credentials will be deleted from this device.';
+  }
+
+  @override
+  String get addServerCancel => 'Cancel and go back';
 }

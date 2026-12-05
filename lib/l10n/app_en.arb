@@ -194,5 +194,12 @@
   "pickChooseLot": "Withdraw from which lot?",
   "pickMarkOnly": "Just check off",
   "pickComment": "Project: {project} ({count}×)",
-  "openPart": "Open part"
+  "openPart": "Open part",
+  "serversTitle": "Servers",
+  "addServer": "Add server",
+  "activeServer": "Active",
+  "switchedServer": "Switched to {name}",
+  "removeServer": "Remove",
+  "removeServerConfirm": "Remove {name}? Its credentials will be deleted from this device.",
+  "addServerCancel": "Cancel and go back"
 }
