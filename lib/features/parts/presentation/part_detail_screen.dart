@@ -1026,8 +1026,8 @@ class _LotCard extends StatelessWidget {
   }
 }
 
-/// Anhang in einer Liste: Bilder und PDFs öffnen sich in der App, alles
-/// andere im Browser. Private Anhänge (nur mit Browser-Sitzung) sind
+/// Anhang in einer Liste: Bilder und PDFs öffnen sich in der App,
+/// Webseiten im Browser, andere Dateien lassen sich teilen/speichern. Private Anhänge (nur mit Browser-Sitzung) sind
 /// ausgegraut.
 class AttachmentTile extends ConsumerWidget {
   const AttachmentTile({super.key, required this.attachment});
@@ -1038,7 +1038,6 @@ class AttachmentTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final a = attachment;
-    final inApp = a.looksLikeImage || a.looksLikeDatasheet;
     return ListTile(
       leading: Icon(
         a.isPdf
@@ -1052,19 +1051,21 @@ class AttachmentTile extends ConsumerWidget {
       enabled: a.mediaUrl != null,
       trailing: a.mediaUrl == null
           ? null
-          : Icon(inApp ? Icons.chevron_right : Icons.open_in_new, size: 18),
+          : const Icon(Icons.chevron_right, size: 18),
       onTap: a.mediaUrl == null
           ? null
           : () {
               final url = ref
                   .read(partDbApiProvider)
                   ?.resolveMediaUrl(a.mediaUrl);
-              if (url != null && a.looksLikeImage && !a.isPdf) {
+              // Bilder in der Großansicht; alles andere prüft der Viewer am
+              // Inhalt (PDF anzeigen, Webseite im Browser, sonst teilen).
+              if (url == null) {
+                openExternal(context, url);
+              } else if (a.looksLikeImage && !a.isPdf) {
                 showImageViewer(context, url, title: a.name);
-              } else if (url != null && a.looksLikeDatasheet) {
-                showDocumentViewer(context, url, title: a.name);
               } else {
-                openExternal(context, url, mode: LaunchMode.inAppBrowserView);
+                showDocumentViewer(context, url, title: a.name);
               }
             },
     );

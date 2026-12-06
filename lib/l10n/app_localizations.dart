@@ -1736,12 +1736,6 @@ abstract class AppLocalizations {
   /// **'Dokument wird geladen …'**
   String get documentLoading;
 
-  /// No description provided for @documentNotPdf.
-  ///
-  /// In de, this message translates to:
-  /// **'Das ist kein PDF. Du kannst es im Browser öffnen.'**
-  String get documentNotPdf;
-
   /// No description provided for @documentTooLarge.
   ///
   /// In de, this message translates to:
@@ -1771,6 +1765,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Dokumente ({count})'**
   String projectDocuments(int count);
+
+  /// No description provided for @documentNotViewable.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Datei kann die App nicht selbst anzeigen. Du kannst sie teilen, speichern oder im Browser öffnen.'**
+  String get documentNotViewable;
 }
 
 class _AppLocalizationsDelegate

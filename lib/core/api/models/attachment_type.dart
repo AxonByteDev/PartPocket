@@ -25,30 +25,73 @@ class AttachmentTypeRef {
   /// Erlaubte Dateitypen, z. B. "image/*" oder "application/pdf,image/*".
   final String filetypeFilter;
 
-  bool get acceptsImages {
-    final f = filetypeFilter.toLowerCase();
-    return f.isEmpty ||
-        f.contains('image/') ||
-        RegExp(r'\.(jpe?g|png)').hasMatch(f);
+  /// Nimmt dieser Typ eine Datei mit [mimeType] und [extension] an?
+  /// Der Filter ist frei konfigurierbar: kommagetrennt MIME-Typen
+  /// (`image/jpeg`), Platzhalter (`image/*`) oder Endungen (`.jpg`);
+  /// leer = alles erlaubt.
+  bool accepts({required String mimeType, required String extension}) {
+    final mime = mimeType.toLowerCase();
+    final ext = extension.toLowerCase().replaceFirst(RegExp(r'^\.?'), '.');
+    final tokens = filetypeFilter
+        .toLowerCase()
+        .split(RegExp(r'[,;\s]+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
+    if (tokens.isEmpty) return true;
+    return tokens.any(
+      (t) => switch (t) {
+        '*' || '*/*' => true,
+        _ when t.endsWith('/*') => mime.startsWith(
+          t.substring(0, t.length - 1),
+        ),
+        _ when t.contains('/') =>
+          t == mime || (t == 'image/jpg' && mime == 'image/jpeg'),
+        _ =>
+          t.replaceFirst(RegExp(r'^\*?\.?'), '.') == ext ||
+              ({'.jpg', '.jpeg'}.contains(ext) &&
+                  {
+                    '.jpg',
+                    '.jpeg',
+                  }.contains(t.replaceFirst(RegExp(r'^\*?\.?'), '.'))),
+      },
+    );
+  }
+
+  /// Erlaubt der Filter ausschließlich Bilder?
+  bool get onlyImages {
+    final tokens = filetypeFilter
+        .toLowerCase()
+        .split(RegExp(r'[,;\s]+'))
+        .where((t) => t.isNotEmpty);
+    return tokens.isNotEmpty &&
+        tokens.every(
+          (t) =>
+              t.startsWith('image/') ||
+              RegExp(
+                r'^\*?\.(jpe?g|png|gif|webp|bmp|heic|heif|tiff?|svg)$',
+              ).hasMatch(t),
+        );
   }
 }
 
-/// Wählt den passendsten Anhangstyp für ein Foto: erst nach Name
-/// ("Bild", "Foto", "Image" …), dann nur Bilder erlaubend, dann irgendeinen,
-/// der Bilder annimmt.
-AttachmentTypeRef? pickPhotoAttachmentType(List<AttachmentTypeRef> types) {
-  final images = types.where((t) => t.acceptsImages).toList();
-  final byName = RegExp(r'bild|foto|photo|image|picture', caseSensitive: false);
-  bool onlyImages(AttachmentTypeRef t) => t.filetypeFilter
-      .toLowerCase()
-      .split(',')
-      .every((p) => p.trim().startsWith('image/'));
-  return images
-          .where((t) => byName.hasMatch(t.name) && onlyImages(t))
-          .firstOrNull ??
-      images.where((t) => byName.hasMatch(t.name)).firstOrNull ??
-      images
-          .where((t) => t.filetypeFilter.isNotEmpty && onlyImages(t))
-          .firstOrNull ??
-      images.firstOrNull;
+/// Wählt den Anhangstyp für ein Foto. Die Typen und ihre Namen legt jeder
+/// Server-Betreiber selbst fest. Pflicht ist nur, dass der Dateityp-Filter
+/// das Foto annimmt; der Name ("Bild", "Foto", "Image" …) und ein reiner
+/// Bild-Filter entscheiden nur über die Reihenfolge.
+AttachmentTypeRef? pickPhotoAttachmentType(
+  List<AttachmentTypeRef> types, {
+  String mimeType = 'image/jpeg',
+  String extension = '.jpg',
+}) {
+  final ok = types
+      .where((t) => t.accepts(mimeType: mimeType, extension: extension))
+      .toList();
+  final byName = RegExp(
+    r'bild|foto|photo|image|picture|pic|img|abbildung',
+    caseSensitive: false,
+  );
+  return ok.where((t) => byName.hasMatch(t.name) && t.onlyImages).firstOrNull ??
+      ok.where((t) => byName.hasMatch(t.name)).firstOrNull ??
+      ok.where((t) => t.onlyImages).firstOrNull ??
+      ok.firstOrNull;
 }

@@ -273,7 +273,6 @@
   "bookOutFailed": "Not booked out: {items}",
   "bomWithdrawn": "Booked out",
   "documentLoading": "Loading document …",
-  "documentNotPdf": "This is not a PDF. You can open it in the browser.",
   "documentTooLarge": "The file is too large to show in the app.",
   "documentOpenInBrowser": "Open in browser",
   "documentShare": "Share or save",
@@ -285,5 +284,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "documentNotViewable": "The app cannot display this file itself. You can share, save or open it in the browser."
 }

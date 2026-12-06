@@ -983,10 +983,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentLoading => 'Loading document …';
 
   @override
-  String get documentNotPdf =>
-      'This is not a PDF. You can open it in the browser.';
-
-  @override
   String get documentTooLarge => 'The file is too large to show in the app.';
 
   @override
@@ -1002,4 +998,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String projectDocuments(int count) {
     return 'Documents ($count)';
   }
+
+  @override
+  String get documentNotViewable =>
+      'The app cannot display this file itself. You can share, save or open it in the browser.';
 }

@@ -83,6 +83,7 @@ class Attachment {
     this.mediaUrl,
     this.thumbnailUrl,
     this.isPicture,
+    this.originalPath,
   });
 
   static Attachment? fromJson(Object? json) {
@@ -95,6 +96,8 @@ class Attachment {
       mediaUrl: _strOrNull(m['media_url']),
       thumbnailUrl: _strOrNull(m['thumbnail_url']),
       isPicture: m['picture'] is bool ? m['picture'] as bool : null,
+      originalPath:
+          _strOrNull(m['internal_path']) ?? _strOrNull(m['external_path']),
     );
   }
 
@@ -109,20 +112,35 @@ class Attachment {
   /// Nur gesetzt, wenn der Server es mitliefert.
   final bool? isPicture;
 
-  String get _lowerTarget => (mediaUrl ?? name).toLowerCase().split('?').first;
+  /// Pfad der Originaldatei (intern oder extern), für die Dateiendung.
+  final String? originalPath;
 
-  bool get isPdf =>
-      _lowerTarget.endsWith('.pdf') || name.toLowerCase().endsWith('.pdf');
+  Iterable<String> get _targets => [
+    ?mediaUrl,
+    ?originalPath,
+    name,
+  ].map((t) => t.toLowerCase().split('?').first.split('#').first);
 
+  /// PDF laut Dateiendung (Name, Medien- oder Originalpfad). Namen und
+  /// Anhangstypen sind frei wählbar; ob es wirklich ein PDF ist, prüft der
+  /// Viewer anhand des Inhalts.
+  bool get isPdf => _targets.any((t) => t.endsWith('.pdf'));
+
+  /// Bild: Part-DB meldet das selbst (`picture`), sonst Dateiendung.
   bool get looksLikeImage =>
       isPicture ??
-      RegExp(r'\.(jpe?g|png|gif|webp|bmp|svg)$').hasMatch(_lowerTarget);
+      _targets.any(
+        (t) => RegExp(r'\.(jpe?g|png|gif|webp|bmp|svg|heic|avif)$').hasMatch(t),
+      );
 
-  /// Heuristik für "Datenblatt öffnen": PDF oder Name enthält
+  /// Kandidat für "Datenblatt öffnen": ein PDF, sonst ein Name mit
   /// "datasheet"/"datenblatt".
   bool get looksLikeDatasheet {
     final n = name.toLowerCase();
-    return isPdf || n.contains('datasheet') || n.contains('datenblatt');
+    return isPdf ||
+        n.contains('datasheet') ||
+        n.contains('data sheet') ||
+        n.contains('datenblatt');
   }
 }
 
@@ -482,9 +500,17 @@ class Part {
   Attachment? get previewPicture =>
       masterPicture ?? attachments.where((a) => a.looksLikeImage).firstOrNull;
 
-  Attachment? get datasheet => attachments
-      .where((a) => a.looksLikeDatasheet && a.mediaUrl != null)
-      .firstOrNull;
+  /// Erst PDFs, deren Name nach Datenblatt klingt, dann irgendein PDF,
+  /// dann Namen wie "Datasheet" ohne PDF-Endung.
+  Attachment? get datasheet {
+    final open = attachments.where(
+      (a) => a.mediaUrl != null && !a.looksLikeImage,
+    );
+    final named = RegExp(r'data ?sheet|datenblatt', caseSensitive: false);
+    return open.where((a) => a.isPdf && named.hasMatch(a.name)).firstOrNull ??
+        open.where((a) => a.isPdf).firstOrNull ??
+        open.where((a) => a.looksLikeDatasheet).firstOrNull;
+  }
 
   bool get isBelowMinimum => minAmount > 0 && totalInstock < minAmount;
 }

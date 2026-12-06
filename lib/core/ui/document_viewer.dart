@@ -41,14 +41,27 @@ bool isPdfData(Uint8List data) {
   return false;
 }
 
-/// Dateiname zum Teilen.
-String documentFileName(Uri url, String title) {
+/// Sieht der Inhalt wie eine Webseite aus (z. B. Link auf eine
+/// Herstellerseite statt auf eine Datei)?
+bool isHtmlData(Uint8List data) {
+  final head = String.fromCharCodes(
+    data.length > 512 ? data.sublist(0, 512) : data,
+  ).trimLeft().toLowerCase().replaceFirst('\ufeff', '');
+  return head.startsWith('<!doctype html') ||
+      head.startsWith('<html') ||
+      (head.startsWith('<?xml') && head.contains('<html'));
+}
+
+/// Dateiname zum Teilen: aus der Adresse, sonst aus dem Titel.
+String documentFileName(Uri url, String title, {bool pdf = true}) {
   final last = url.pathSegments.where((s) => s.isNotEmpty).lastOrNull;
-  if (last != null && last.toLowerCase().endsWith('.pdf')) {
+  if (last != null &&
+      RegExp(r'\.[a-z0-9]{1,8}$', caseSensitive: false).hasMatch(last)) {
     return Uri.decodeComponent(last);
   }
   final base = title.replaceAll(RegExp(r'[\\/:*?"<>|]+'), '_').trim();
-  return '${base.isEmpty ? 'Datenblatt' : base}.pdf';
+  final name = base.isEmpty ? 'Dokument' : base;
+  return pdf && !name.toLowerCase().endsWith('.pdf') ? '$name.pdf' : name;
 }
 
 class DocumentViewerScreen extends ConsumerStatefulWidget {
@@ -69,6 +82,7 @@ class DocumentViewerScreen extends ConsumerStatefulWidget {
 class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   late Future<Uint8List> _future = _load();
   final _pdf = PdfViewerController();
+  bool _handedToBrowser = false;
 
   Future<Uint8List> _load() {
     final api = ref.read(partDbApiProvider);
@@ -80,7 +94,12 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
 
   Future<void> _openInBrowser() async {
     final url = safeWebUri(widget.url);
-    if (url != null) await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+    if (url == null) return;
+    try {
+      await launchUrl(url, mode: LaunchMode.inAppBrowserView);
+    } on Object {
+      // Kein Browser verfügbar: Viewer bleibt offen.
+    }
   }
 
   void _onLink(PdfLink link) {
@@ -101,6 +120,14 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       builder: (context, snap) {
         final data = snap.data;
         final pdf = data != null && isPdfData(data);
+        // Webseite statt Datei: direkt im Browser öffnen.
+        if (data != null && !pdf && isHtmlData(data) && !_handedToBrowser) {
+          _handedToBrowser = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            await _openInBrowser();
+            if (mounted) Navigator.of(this.context).maybePop();
+          });
+        }
         return Scaffold(
           appBar: AppBar(
             title: Text(
@@ -109,7 +136,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             actions: [
-              if (pdf)
+              if (data != null && (pdf || !isHtmlData(data)))
                 Builder(
                   builder: (context) => IconButton(
                     key: const Key('document.share'),
@@ -117,8 +144,17 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                     icon: const Icon(Icons.ios_share),
                     onPressed: () => shareFile(
                       context,
-                      XFile.fromData(data, mimeType: 'application/pdf'),
-                      fileName: documentFileName(widget.url, widget.title),
+                      XFile.fromData(
+                        data,
+                        mimeType: pdf
+                            ? 'application/pdf'
+                            : 'application/octet-stream',
+                      ),
+                      fileName: documentFileName(
+                        widget.url,
+                        widget.title,
+                        pdf: pdf,
+                      ),
                     ),
                   ),
                 ),
@@ -154,9 +190,31 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
               ],
             ),
             _ when !pdf => _Message(
-              message: Text(l.documentNotPdf, textAlign: TextAlign.center),
+              message: Text(
+                isHtmlData(data!) ? l.documentLoading : l.documentNotViewable,
+                textAlign: TextAlign.center,
+              ),
               actions: [
-                FilledButton.tonal(
+                if (!isHtmlData(data))
+                  Builder(
+                    builder: (context) => FilledButton.tonal(
+                      key: const Key('document.shareFile'),
+                      onPressed: () => shareFile(
+                        context,
+                        XFile.fromData(
+                          data,
+                          mimeType: 'application/octet-stream',
+                        ),
+                        fileName: documentFileName(
+                          widget.url,
+                          widget.title,
+                          pdf: false,
+                        ),
+                      ),
+                      child: Text(l.documentShare),
+                    ),
+                  ),
+                OutlinedButton(
                   key: const Key('document.browser'),
                   onPressed: _openInBrowser,
                   child: Text(l.documentOpenInBrowser),

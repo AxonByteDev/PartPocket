@@ -51,6 +51,39 @@ void main() {
     );
   });
 
+  test('Anhangstyp: beliebige Namen, nur der Dateifilter zählt', () {
+    AttachmentTypeRef t(int id, String name, String filter) =>
+        AttachmentTypeRef(id: id, name: name, filetypeFilter: filter);
+    // Fantasienamen, Typ per Endung
+    expect(
+      pickPhotoAttachmentType([
+        t(1, 'Unterlagen', 'application/pdf'),
+        t(2, 'Sonstiges XY', '.JPG, .png'),
+      ])!.id,
+      2,
+    );
+    // leerer Filter = alles erlaubt
+    expect(pickPhotoAttachmentType([t(5, 'Anhang', '')])!.id, 5);
+    // PNG-only nimmt kein JPEG, aber ein PNG
+    expect(pickPhotoAttachmentType([t(6, 'Bilder', 'image/png')]), isNull);
+    expect(
+      pickPhotoAttachmentType(
+        [t(6, 'Bilder', 'image/png')],
+        mimeType: 'image/png',
+        extension: '.png',
+      )!.id,
+      6,
+    );
+    // Name bevorzugt, aber nur wenn der Filter passt
+    expect(
+      pickPhotoAttachmentType([
+        t(7, 'Foto', 'application/pdf'),
+        t(8, 'Kram', '*/*'),
+      ])!.id,
+      8,
+    );
+  });
+
   group('Bauteil anlegen', () {
     late FakeAdapter http;
     late PartCreationRepository repo;

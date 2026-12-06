@@ -91,7 +91,12 @@ class PartCreationRepository {
 
   /// Foto als Bild-Anhang hochladen (wird Vorschaubild, falls noch keins).
   Future<void> uploadPhoto(int partId, PhotoData photo) async {
-    final type = pickPhotoAttachmentType(await _api.getAttachmentTypes());
+    final dot = photo.filename.lastIndexOf('.');
+    final type = pickPhotoAttachmentType(
+      await _api.getAttachmentTypes(),
+      mimeType: photo.mimeType,
+      extension: dot < 0 ? '.jpg' : photo.filename.substring(dot),
+    );
     if (type == null) throw const NoPhotoAttachmentTypeFailure();
     await _api.uploadPartAttachment(
       partId: partId,
