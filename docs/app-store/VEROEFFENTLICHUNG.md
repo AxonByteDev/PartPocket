@@ -16,14 +16,13 @@ Screenshots. Offen sind nur die Schritte mit deinem Apple-Konto.
 
 Apple verlangt beide Adressen.
 
-1. Ein öffentliches GitHub-Repository anlegen, z. B. `PartPocket`, und das
-   Projekt hochladen. Die Git-Historie ist bereits bereinigt.
-2. In `docs/privacy.md` und `docs/app-store/metadata.md` den Platzhalter
-   `[[REPO_URL]]` durch die Repository-Adresse ersetzen.
-3. Datenschutz-URL: `https://github.com/<konto>/PartPocket/blob/main/docs/privacy.md`.
+1. Projekt nach <https://github.com/AxonByteDev/PartPocket> hochladen:
+   `./tool/publish_github.sh` (prüft vorher auf private Daten).
+2. Datenschutz-URL:
+   `https://github.com/AxonByteDev/PartPocket/blob/main/docs/privacy.md`.
    Für eine schönere Adresse kannst du GitHub Pages nutzen (Settings →
    Pages → Branch `main`, Ordner `/docs`).
-4. Support-URL: `https://github.com/<konto>/PartPocket/issues`.
+3. Support-URL: `https://github.com/AxonByteDev/PartPocket/issues`.
 
 ## 3. App in App Store Connect anlegen
 

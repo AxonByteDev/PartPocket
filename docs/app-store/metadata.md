@@ -1,8 +1,7 @@
 # App-Store-Texte
 
-Zum Einfügen in App Store Connect. Platzhalter `[[REPO_URL]]` durch die
-Adresse des GitHub-Repositorys ersetzen (z. B.
-`https://github.com/AxonByteDev/PartPocket`).
+Zum Einfügen in App Store Connect. Repository:
+<https://github.com/AxonByteDev/PartPocket>.
 
 ## Allgemein (für beide Sprachen)
 
@@ -15,9 +14,9 @@ Adresse des GitHub-Repositorys ersetzen (z. B.
 | Preis | kostenlos |
 | Altersfreigabe | alle Fragen „Nein“ / „Keine“ → 4+ |
 | Copyright | `2026 AxonByteDev` |
-| Datenschutz-URL | `[[REPO_URL]]/blob/main/docs/privacy.md` (oder GitHub-Pages-Adresse) |
-| Support-URL | `[[REPO_URL]]/issues` |
-| Marketing-URL | `[[REPO_URL]]` (optional) |
+| Datenschutz-URL | `https://github.com/AxonByteDev/PartPocket/blob/main/docs/privacy.md` (oder GitHub-Pages-Adresse) |
+| Support-URL | `https://github.com/AxonByteDev/PartPocket/issues` |
+| Marketing-URL | `https://github.com/AxonByteDev/PartPocket` (optional) |
 | App-Datenschutz („App Privacy“) | **„Daten werden nicht erhoben“ / „Data Not Collected“** |
 | Exportkontrolle | durch `ITSAppUsesNonExemptEncryption = false` beantwortet |
 | Geräte | nur iPhone |

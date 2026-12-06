@@ -60,7 +60,7 @@ Part-DB-Server wende dich an dessen Betreiber.
 ### Kontakt
 
 Fragen zum Datenschutz: über die Issues des Projekts unter
-[[REPO_URL]]/issues.
+https://github.com/AxonByteDev/PartPocket/issues.
 
 ---
 
@@ -115,4 +115,4 @@ on your Part-DB server, contact its operator.
 
 ### Contact
 
-Privacy questions: via the project's issues at [[REPO_URL]]/issues.
+Privacy questions: via the project's issues at https://github.com/AxonByteDev/PartPocket/issues.
