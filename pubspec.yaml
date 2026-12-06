@@ -48,6 +48,7 @@ dependencies:
   share_plus: ^13.3.1
   path_provider: ^2.1.6
   flutter_zxing: ^4.0.0
+  pdfrx: ^2.4.7
 
 dev_dependencies:
   flutter_test:

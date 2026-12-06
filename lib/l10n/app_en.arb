@@ -271,5 +271,11 @@
   "bookOutProgress": "Booking out … {done} of {total}",
   "bookOutDone": "{count, plural, =1{1 item booked out} other{{count} items booked out}}",
   "bookOutFailed": "Not booked out: {items}",
-  "bomWithdrawn": "Booked out"
+  "bomWithdrawn": "Booked out",
+  "documentLoading": "Loading document …",
+  "documentNotPdf": "This is not a PDF. You can open it in the browser.",
+  "documentTooLarge": "The file is too large to show in the app.",
+  "documentOpenInBrowser": "Open in browser",
+  "documentShare": "Share or save",
+  "documentRenderFailed": "The PDF cannot be displayed."
 }

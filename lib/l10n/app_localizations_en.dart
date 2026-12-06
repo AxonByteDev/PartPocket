@@ -978,4 +978,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bomWithdrawn => 'Booked out';
+
+  @override
+  String get documentLoading => 'Loading document …';
+
+  @override
+  String get documentNotPdf =>
+      'This is not a PDF. You can open it in the browser.';
+
+  @override
+  String get documentTooLarge => 'The file is too large to show in the app.';
+
+  @override
+  String get documentOpenInBrowser => 'Open in browser';
+
+  @override
+  String get documentShare => 'Share or save';
+
+  @override
+  String get documentRenderFailed => 'The PDF cannot be displayed.';
 }

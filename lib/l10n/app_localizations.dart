@@ -1729,6 +1729,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ausgebucht'**
   String get bomWithdrawn;
+
+  /// No description provided for @documentLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Dokument wird geladen …'**
+  String get documentLoading;
+
+  /// No description provided for @documentNotPdf.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist kein PDF. Du kannst es im Browser öffnen.'**
+  String get documentNotPdf;
+
+  /// No description provided for @documentTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist zu groß, um sie in der App anzuzeigen.'**
+  String get documentTooLarge;
+
+  /// No description provided for @documentOpenInBrowser.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Browser öffnen'**
+  String get documentOpenInBrowser;
+
+  /// No description provided for @documentShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen oder speichern'**
+  String get documentShare;
+
+  /// No description provided for @documentRenderFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das PDF lässt sich nicht anzeigen.'**
+  String get documentRenderFailed;
 }
 
 class _AppLocalizationsDelegate

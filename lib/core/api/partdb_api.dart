@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -348,6 +349,51 @@ class PartDbApi {
     return safeWebUri(uri.hasScheme ? uri : baseUrl.resolveUri(uri));
   }
 
+  /// Lädt ein Dokument (z. B. Datenblatt) zum Anzeigen in der App.
+  /// Dateien des eigenen Servers laufen über die angemeldete Verbindung,
+  /// fremde Adressen ohne Anmeldedaten. Höchstens [maxBytes].
+  Future<Uint8List> downloadDocument(
+    Uri url, {
+    int maxBytes = 60 * 1024 * 1024,
+  }) async {
+    final safe = safeWebUri(url);
+    if (safe == null) throw const UnknownFailure('unsupported url');
+    final client = safe.host == baseUrl.host
+        ? _dio
+        : (_plain ??= Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 60),
+            ),
+          )..httpClientAdapter = _dio.httpClientAdapter);
+    final cancel = CancelToken();
+    var tooLarge = false;
+    try {
+      final res = await client.getUri<List<int>>(
+        safe,
+        cancelToken: cancel,
+        options: Options(
+          responseType: ResponseType.bytes,
+          headers: {'Accept': 'application/pdf, */*'},
+        ),
+        onReceiveProgress: (received, _) {
+          if (received > maxBytes && !tooLarge) {
+            tooLarge = true;
+            cancel.cancel();
+          }
+        },
+      );
+      final data = res.data ?? const <int>[];
+      if (data.length > maxBytes) throw const DocumentTooLargeException();
+      return data is Uint8List ? data : Uint8List.fromList(data);
+    } on DioException catch (e) {
+      if (tooLarge) throw const DocumentTooLargeException();
+      throw mapDioException(e);
+    }
+  }
+
+  Dio? _plain;
+
   /// Seite des Bauteils in der Part-DB-Weboberfläche (leitet auf die
   /// Sprachversion weiter).
   Uri webUrlForPart(int id) => baseUrl.resolve('part/$id');
@@ -479,4 +525,9 @@ class PartDbApi {
       return hit.data;
     }
   }
+}
+
+/// Das Dokument ist zu groß, um es in der App anzuzeigen.
+class DocumentTooLargeException implements Exception {
+  const DocumentTooLargeException();
 }

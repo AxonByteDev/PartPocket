@@ -675,5 +675,11 @@
       }
     }
   },
-  "bomWithdrawn": "Ausgebucht"
+  "bomWithdrawn": "Ausgebucht",
+  "documentLoading": "Dokument wird geladen …",
+  "documentNotPdf": "Das ist kein PDF. Du kannst es im Browser öffnen.",
+  "documentTooLarge": "Die Datei ist zu groß, um sie in der App anzuzeigen.",
+  "documentOpenInBrowser": "Im Browser öffnen",
+  "documentShare": "Teilen oder speichern",
+  "documentRenderFailed": "Das PDF lässt sich nicht anzeigen."
 }

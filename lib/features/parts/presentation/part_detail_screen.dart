@@ -6,7 +6,9 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_providers.dart';
+import '../../../core/api/partdb_api.dart';
 import '../../../core/api/models/part.dart';
+import '../../../core/ui/document_viewer.dart';
 import '../../../core/ui/failure_messages.dart';
 import '../../../core/ui/image_viewer.dart';
 import '../../../core/ui/linkified_text.dart';
@@ -120,6 +122,21 @@ class PartDetailScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Datenblatt in der App anzeigen.
+void _openDocument(
+  BuildContext context,
+  PartDbApi? api,
+  String? mediaUrl,
+  String title,
+) {
+  final url = api?.resolveMediaUrl(mediaUrl);
+  if (url == null) {
+    openExternal(context, null);
+  } else {
+    showDocumentViewer(context, url, title: title);
   }
 }
 
@@ -363,10 +380,12 @@ class _PartDetailBody extends ConsumerWidget {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 44),
                     ),
-                    onPressed: () => openExternal(
+                    key: const Key('part.datasheet'),
+                    onPressed: () => _openDocument(
                       context,
-                      api?.resolveMediaUrl(datasheet.mediaUrl),
-                      mode: LaunchMode.inAppBrowserView,
+                      api,
+                      datasheet.mediaUrl,
+                      datasheet.name,
                     ),
                     icon: const Icon(Icons.picture_as_pdf_outlined),
                     label: Text(l.openDatasheet),
@@ -506,14 +525,21 @@ class _PartDetailBody extends ConsumerWidget {
               enabled: a.mediaUrl != null,
               trailing: a.mediaUrl == null
                   ? null
-                  : const Icon(Icons.open_in_new, size: 18),
+                  : Icon(
+                      a.looksLikeImage || a.looksLikeDatasheet
+                          ? Icons.chevron_right
+                          : Icons.open_in_new,
+                      size: 18,
+                    ),
               onTap: a.mediaUrl == null
                   ? null
                   : () {
                       final url = api?.resolveMediaUrl(a.mediaUrl);
-                      // Bilder in der App groß anzeigen, sonst Browser.
+                      // Bilder und PDFs in der App anzeigen, sonst Browser.
                       if (a.looksLikeImage && !a.isPdf && url != null) {
                         showImageViewer(context, url, title: a.name);
+                      } else if (a.looksLikeDatasheet && url != null) {
+                        showDocumentViewer(context, url, title: a.name);
                       } else {
                         openExternal(
                           context,

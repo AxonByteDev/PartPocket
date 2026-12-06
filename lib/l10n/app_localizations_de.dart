@@ -982,4 +982,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bomWithdrawn => 'Ausgebucht';
+
+  @override
+  String get documentLoading => 'Dokument wird geladen …';
+
+  @override
+  String get documentNotPdf =>
+      'Das ist kein PDF. Du kannst es im Browser öffnen.';
+
+  @override
+  String get documentTooLarge =>
+      'Die Datei ist zu groß, um sie in der App anzuzeigen.';
+
+  @override
+  String get documentOpenInBrowser => 'Im Browser öffnen';
+
+  @override
+  String get documentShare => 'Teilen oder speichern';
+
+  @override
+  String get documentRenderFailed => 'Das PDF lässt sich nicht anzeigen.';
 }
