@@ -61,7 +61,7 @@ Alle Texte stehen in [`metadata.md`](metadata.md):
 
 - Name, Untertitel, Werbetext, Beschreibung, Schlüsselwörter auf Deutsch
   und Englisch
-- **Screenshots:** [`screenshots/`](screenshots) – 6,9"-iPhone, je 6 Bilder
+- **Screenshots:** [`screenshots-6.9/`](screenshots-6.9) (1320 × 2868) und [`screenshots-6.3/`](screenshots-6.3) (1206 × 2622), je 6 Bilder
   auf Deutsch (`de-…`) und Englisch (`en-…`). Sie passen für alle
   iPhone-Größen.
 - **App-Datenschutz:** „Daten werden nicht erhoben“
