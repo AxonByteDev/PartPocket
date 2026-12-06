@@ -511,44 +511,7 @@ class _PartDetailBody extends ConsumerWidget {
         // ---------------------------------------------------- Anhänge
         if (part.attachments.isNotEmpty) ...[
           _SectionHeader(l.sectionAttachments),
-          for (final a in part.attachments)
-            ListTile(
-              leading: Icon(
-                a.isPdf
-                    ? Icons.picture_as_pdf_outlined
-                    : a.looksLikeImage
-                    ? Icons.image_outlined
-                    : Icons.attach_file,
-              ),
-              title: Text(a.name),
-              subtitle: a.mediaUrl == null ? Text(l.privateAttachment) : null,
-              enabled: a.mediaUrl != null,
-              trailing: a.mediaUrl == null
-                  ? null
-                  : Icon(
-                      a.looksLikeImage || a.looksLikeDatasheet
-                          ? Icons.chevron_right
-                          : Icons.open_in_new,
-                      size: 18,
-                    ),
-              onTap: a.mediaUrl == null
-                  ? null
-                  : () {
-                      final url = api?.resolveMediaUrl(a.mediaUrl);
-                      // Bilder und PDFs in der App anzeigen, sonst Browser.
-                      if (a.looksLikeImage && !a.isPdf && url != null) {
-                        showImageViewer(context, url, title: a.name);
-                      } else if (a.looksLikeDatasheet && url != null) {
-                        showDocumentViewer(context, url, title: a.name);
-                      } else {
-                        openExternal(
-                          context,
-                          url,
-                          mode: LaunchMode.inAppBrowserView,
-                        );
-                      }
-                    },
-            ),
+          for (final a in part.attachments) AttachmentTile(attachment: a),
         ],
       ],
     );
@@ -1059,6 +1022,51 @@ class _LotCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Anhang in einer Liste: Bilder und PDFs öffnen sich in der App, alles
+/// andere im Browser. Private Anhänge (nur mit Browser-Sitzung) sind
+/// ausgegraut.
+class AttachmentTile extends ConsumerWidget {
+  const AttachmentTile({super.key, required this.attachment});
+
+  final Attachment attachment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final a = attachment;
+    final inApp = a.looksLikeImage || a.looksLikeDatasheet;
+    return ListTile(
+      leading: Icon(
+        a.isPdf
+            ? Icons.picture_as_pdf_outlined
+            : a.looksLikeImage
+            ? Icons.image_outlined
+            : Icons.attach_file,
+      ),
+      title: Text(a.name),
+      subtitle: a.mediaUrl == null ? Text(l.privateAttachment) : null,
+      enabled: a.mediaUrl != null,
+      trailing: a.mediaUrl == null
+          ? null
+          : Icon(inApp ? Icons.chevron_right : Icons.open_in_new, size: 18),
+      onTap: a.mediaUrl == null
+          ? null
+          : () {
+              final url = ref
+                  .read(partDbApiProvider)
+                  ?.resolveMediaUrl(a.mediaUrl);
+              if (url != null && a.looksLikeImage && !a.isPdf) {
+                showImageViewer(context, url, title: a.name);
+              } else if (url != null && a.looksLikeDatasheet) {
+                showDocumentViewer(context, url, title: a.name);
+              } else {
+                openExternal(context, url, mode: LaunchMode.inAppBrowserView);
+              }
+            },
     );
   }
 }

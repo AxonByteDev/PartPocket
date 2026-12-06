@@ -1765,6 +1765,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Das PDF lässt sich nicht anzeigen.'**
   String get documentRenderFailed;
+
+  /// No description provided for @projectDocuments.
+  ///
+  /// In de, this message translates to:
+  /// **'Dokumente ({count})'**
+  String projectDocuments(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -32,7 +32,9 @@ Bestandsänderung und Etiketten-Scan funktionieren.
   von Beständen und IPNs. Codes lassen sich auch von Hand eingeben. Der
   Scanner (zxing-cpp) arbeitet komplett auf dem Gerät, ohne Google-Dienste
   und ohne Telemetrie.
-- **Projekte bauen:** Projektliste mit Bild und Status, Stückliste als
+- **Projekte bauen:** Projektliste mit Bild und Status. Dem Projekt
+  hinterlegte Dokumente (Schaltplan, Anleitung …) öffnen sich in der App.
+  Stückliste als
   Pickliste nach Lagerort sortiert. Bei eingestellter Bau-Anzahl zeigt jede
   Position Bedarf, Vorrat und Lagerort. Fehlt Bestand, ist sie rot markiert.
   Antippen entnimmt direkt (Menge und Kommentar „Projekt: … (N×)“ sind

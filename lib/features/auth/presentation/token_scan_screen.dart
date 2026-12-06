@@ -15,7 +15,9 @@ class TokenScanScreen extends StatefulWidget {
 }
 
 class _TokenScanScreenState extends State<TokenScanScreen> {
-  final _scanner = CodeScannerController(formats: const {zx.BarcodeFormat.qrCode});
+  final _scanner = CodeScannerController(
+    formats: const {zx.BarcodeFormat.qrCode},
+  );
   bool _done = false;
 
   @override

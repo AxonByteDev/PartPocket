@@ -11,6 +11,7 @@ import '../../../core/ui/linkified_text.dart';
 import '../../../core/ui/share.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../parts/application/parts_providers.dart';
+import '../../parts/presentation/part_detail_screen.dart';
 import '../../parts/presentation/part_widgets.dart';
 import '../../parts/presentation/stock_change_sheet.dart';
 import '../application/projects_providers.dart';
@@ -328,6 +329,18 @@ class _BuildView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: LinkifiedText(p.comment, style: theme.textTheme.bodySmall),
+          ),
+        if (p.attachments.isNotEmpty)
+          ExpansionTile(
+            key: const Key('project.documents'),
+            leading: const Icon(Icons.folder_open_outlined),
+            title: Text(l.projectDocuments(p.attachments.length)),
+            initiallyExpanded: p.attachments.length <= 3,
+            shape: const Border(),
+            collapsedShape: const Border(),
+            children: [
+              for (final a in p.attachments) AttachmentTile(attachment: a),
+            ],
           ),
         const SizedBox(height: 12),
         Card(

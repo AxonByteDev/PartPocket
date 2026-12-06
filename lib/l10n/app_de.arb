@@ -681,5 +681,13 @@
   "documentTooLarge": "Die Datei ist zu groß, um sie in der App anzuzeigen.",
   "documentOpenInBrowser": "Im Browser öffnen",
   "documentShare": "Teilen oder speichern",
-  "documentRenderFailed": "Das PDF lässt sich nicht anzeigen."
+  "documentRenderFailed": "Das PDF lässt sich nicht anzeigen.",
+  "projectDocuments": "Dokumente ({count})",
+  "@projectDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

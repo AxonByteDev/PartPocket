@@ -31,6 +31,7 @@ class Project {
     this.comment = '',
     this.status,
     this.picture,
+    this.attachments = const [],
   });
 
   static Project? fromJson(Object? json) {
@@ -45,6 +46,10 @@ class Project {
       comment: _str(m['comment']),
       status: ProjectStatus.fromApi(m['status']),
       picture: Attachment.fromJson(m['master_picture_attachment']),
+      attachments: [
+        if (m['attachments'] case final List list)
+          for (final a in list) ?Attachment.fromJson(a),
+      ],
     );
   }
 
@@ -56,6 +61,9 @@ class Project {
   /// Nicht gesetzt = kein Status (das Feld fehlt dann in der Antwort).
   final ProjectStatus? status;
   final Attachment? picture;
+
+  /// Dem Projekt hinterlegte Dateien (Schaltplan, Anleitung, Gerber …).
+  final List<Attachment> attachments;
 }
 
 /// Eine Position der Stückliste.

@@ -277,5 +277,13 @@
   "documentTooLarge": "The file is too large to show in the app.",
   "documentOpenInBrowser": "Open in browser",
   "documentShare": "Share or save",
-  "documentRenderFailed": "The PDF cannot be displayed."
+  "documentRenderFailed": "The PDF cannot be displayed.",
+  "projectDocuments": "Documents ({count})",
+  "@projectDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

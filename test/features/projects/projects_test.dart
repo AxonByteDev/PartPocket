@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:partpocket/core/ui/document_viewer.dart';
 import 'package:partpocket/app.dart';
 import 'package:partpocket/core/api/api_cache.dart';
 import 'package:partpocket/core/api/api_providers.dart';
@@ -148,6 +149,76 @@ void main() {
     expect(
       http.requests.where((r) => r.uri.path.startsWith('/api/parts/')),
       hasLength(2),
+    );
+  });
+
+  testWidgets('Projekt-Dokumente öffnen sich in der App', (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.localeTestValue = const Locale('de');
+    tester.platformDispatcher.localesTestValue = const [Locale('de')];
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+    final http = FakeAdapter();
+    http.onJson('GET', '/api/parts', 200, []);
+    _project(http);
+    http.onJson('GET', '/api/projects/4', 200, {
+      'id': 4,
+      'name': 'LED-Steuerung',
+      'description': '',
+      'comment': '',
+      'attachments': [
+        {
+          'id': 7,
+          'name': 'Schaltplan',
+          'media_url': '/media/project/4/schaltplan.pdf',
+        },
+        {'id': 8, 'name': 'Gerber', 'media_url': '/media/project/4/gerber.zip'},
+        {'id': 9, 'name': 'Intern'},
+      ],
+    });
+    // Antwort ist kein PDF: der Viewer zeigt den Hinweis (ohne PDFium).
+    http.on(
+      'GET',
+      '/media/project/4/schaltplan.pdf',
+      (_) => FakeResponse(200, '<html></html>'),
+    );
+
+    final store = MemorySessionStore()
+      ..session = Session(
+        profile: ServerProfile(id: 'x', baseUrl: base, userName: 'admin'),
+        credentials: const ApiTokenCredentials('tcp_test'),
+      );
+    final container = ProviderContainer(
+      overrides: [
+        sessionStoreProvider.overrideWithValue(store),
+        apiCacheFactoryProvider.overrideWithValue((_) => MemoryApiCache()),
+        authenticatedDioProvider.overrideWithValue(
+          createDio(baseUrl: base, adapter: http),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const PartPocketApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    container.read(appRouterProvider).go('/projects/4');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dokumente (3)'), findsOneWidget);
+    expect(find.text('Gerber'), findsOneWidget);
+    expect(find.text('Nur in der Weboberfläche abrufbar'), findsOneWidget);
+    await tester.tap(find.text('Schaltplan'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentViewerScreen), findsOneWidget);
+    expect(
+      http.requests.map((r) => r.uri.path),
+      contains('/media/project/4/schaltplan.pdf'),
     );
   });
 

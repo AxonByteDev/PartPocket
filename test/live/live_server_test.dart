@@ -139,7 +139,6 @@ void main() {
         final types = await api.getAttachmentTypes();
         // ignore: avoid_print
         print('Foto-Anhangstyp: ${pickPhotoAttachmentType(types)?.name}');
-
       },
       skip: skip ?? (token == null ? 'PARTDB_TOKEN nicht gesetzt' : null),
     );

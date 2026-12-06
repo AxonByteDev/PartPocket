@@ -1002,4 +1002,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get documentRenderFailed => 'Das PDF lässt sich nicht anzeigen.';
+
+  @override
+  String projectDocuments(int count) {
+    return 'Dokumente ($count)';
+  }
 }
