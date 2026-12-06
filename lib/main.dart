@@ -2,7 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
+import 'core/demo/screenshot_tour.dart';
 
 void main() {
-  runApp(const ProviderScope(child: PartPocketApp()));
+  final container = ProviderContainer();
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const PartPocketApp(),
+    ),
+  );
+  if (screenshotTour) runScreenshotTour(container);
 }

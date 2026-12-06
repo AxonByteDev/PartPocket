@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../features/account/presentation/account_screen.dart';
+import '../demo/screenshot_tour.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
 import '../../features/auth/presentation/token_scan_screen.dart';
 import '../../features/inventory/presentation/inventory_screen.dart';
-import '../../features/parts/presentation/new_part_screen.dart';
 import '../../features/parts/presentation/part_detail_screen.dart';
 import '../../features/parts/presentation/parts_search_screen.dart';
 import '../../features/projects/presentation/project_build_screen.dart';
@@ -90,7 +90,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'shopping',
                 builder: (_, _) => const ShoppingListScreen(),
               ),
-              GoRoute(path: 'new', builder: (_, _) => const NewPartScreen()),
               GoRoute(
                 path: ':id',
                 builder: (_, state) => PartDetailScreen(
@@ -146,7 +145,8 @@ class _MainShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final offline = ref.watch(offlineStatusProvider);
-    final demo = ref.watch(isDemoProvider);
+    // Für Store-Screenshots ohne Demo-Leiste.
+    final demo = ref.watch(isDemoProvider) && !screenshotTour;
     final index = _tabs
         .indexWhere(location.startsWith)
         .clamp(0, _tabs.length - 1);
