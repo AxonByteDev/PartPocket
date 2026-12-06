@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title and page.title != site.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <meta name="theme-color" content="#1d5c4f">
+  <link rel="icon" type="image/png" href="{{ '/assets/img/favicon.png' | relative_url }}">
+  <link rel="apple-touch-icon" href="{{ '/assets/img/icon.png' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  <script>
+    // Sprache: ?lang=en, #english, gespeicherte Wahl oder Browsersprache
+    (function () {
+      var q = new URLSearchParams(location.search).get('lang');
+      var l = q || (location.hash === '#english' ? 'en' : null) ||
+        localStorage.getItem('pp-lang') ||
+        ((navigator.language || 'de').slice(0, 2) === 'de' ? 'de' : 'en');
+      document.documentElement.className = 'js lang-' + l;
+      document.documentElement.lang = l;
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{{ '/' | relative_url }}">
+        <img src="{{ '/assets/img/icon.png' | relative_url }}" alt="" width="36" height="36">
+        <span>PartPocket</span>
+      </a>
+      <nav class="nav">
+        <a href="{{ '/#funktionen' | relative_url }}"><span lang="de">Funktionen</span><span lang="en">Features</span></a>
+        <a href="{{ '/privacy' | relative_url }}"><span lang="de">Datenschutz</span><span lang="en">Privacy</span></a>
+        <a href="{{ '/support' | relative_url }}"><span lang="de">Hilfe</span><span lang="en">Help</span></a>
+        <a href="https://github.com/AxonByteDev/PartPocket" class="nav-gh">GitHub</a>
+        <span class="langswitch" role="group" aria-label="Sprache / Language">
+          <button type="button" data-set-lang="de">DE</button><button type="button" data-set-lang="en">EN</button>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  {{ content }}
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img src="{{ '/assets/img/icon.png' | relative_url }}" alt="" width="28" height="28">
+        <span>PartPocket</span>
+      </div>
+      <nav class="footer-links">
+        <a href="{{ '/privacy' | relative_url }}"><span lang="de">Datenschutz</span><span lang="en">Privacy</span></a>
+        <a href="{{ '/support' | relative_url }}"><span lang="de">Hilfe &amp; Kontakt</span><span lang="en">Help &amp; contact</span></a>
+        <a href="https://github.com/AxonByteDev/PartPocket"><span lang="de">Quellcode</span><span lang="en">Source code</span></a>
+      </nav>
+      <p class="footer-note">
+        <span lang="de">© 2026 AxonByteDev · MIT-Lizenz · PartPocket ist kein offizielles Projekt von Part-DB.</span>
+        <span lang="en">© 2026 AxonByteDev · MIT licence · PartPocket is not an official Part-DB project.</span>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function set(l) {
+        root.className = root.className.replace(/lang-\w+/, 'lang-' + l);
+        root.lang = l;
+        localStorage.setItem('pp-lang', l);
+        document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.setLang === l);
+        });
+      }
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+        b.addEventListener('click', function () { set(b.dataset.setLang); });
+      });
+      set(root.lang);
+
+      // Textseiten: Abschnitte „## Deutsch“ / „## English“ einzeln umschalten
+      var prose = document.querySelector('.prose');
+      if (prose) {
+        var de = document.getElementById('deutsch');
+        var en = document.getElementById('english');
+        if (de && en) {
+          var cur = null;
+          Array.prototype.slice.call(prose.children).forEach(function (el) {
+            if (el === de) cur = 'de';
+            else if (el === en) cur = 'en';
+            if (cur) el.setAttribute('lang', cur);
+            if (el === de || el === en) el.classList.add('lang-heading');
+          });
+          var links = prose.querySelector('.lang-links');
+          if (links) links.remove();
+          if (prose.querySelector('hr')) prose.querySelectorAll('hr').forEach(function (h) { h.remove(); });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

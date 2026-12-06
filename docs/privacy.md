@@ -1,8 +1,13 @@
+---
+title: Datenschutz / Privacy
+---
+
 # PartPocket – Datenschutzerklärung / Privacy Policy
 
 *Stand / Last updated: 6. Dezember 2026*
 
 [Deutsch](#deutsch) · [English](#english)
+{: .lang-links}
 
 ---
 

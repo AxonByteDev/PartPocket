@@ -5,6 +5,7 @@ title: PartPocket – Hilfe / Support
 # PartPocket – Hilfe / Support
 
 [Deutsch](#deutsch) · [English](#english)
+{: .lang-links}
 
 ## Deutsch
 

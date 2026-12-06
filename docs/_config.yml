@@ -1,7 +1,14 @@
 title: PartPocket
-description: Companion app for Part-DB / Begleit-App für Part-DB
-theme: jekyll-theme-primer
+description: Begleit-App für Part-DB – Companion app for Part-DB
+baseurl: /PartPocket
 lang: de
+# Kein externes Theme: eigenes Layout, keine Schriften oder Skripte von
+# fremden Servern.
 exclude:
   - app-store
   - TESTEN_IM_EMULATOR.md
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: page
