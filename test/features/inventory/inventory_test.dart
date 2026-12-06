@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:partpocket/core/ui/code_scanner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:partpocket/app.dart';
 import 'package:partpocket/core/api/api_cache.dart';
@@ -302,6 +303,7 @@ void main() {
           createDio(baseUrl: base, adapter: http),
         ),
         inventoryStoreProvider.overrideWithValue(MemoryInventoryStore()),
+        cameraScannerEnabledProvider.overrideWithValue(false),
       ],
     );
     addTearDown(container.dispose);

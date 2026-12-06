@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_zxing/scanner.dart' as zx;
 import 'package:go_router/go_router.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../core/ui/code_scanner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/auth_repository.dart';
 
@@ -14,9 +15,7 @@ class TokenScanScreen extends StatefulWidget {
 }
 
 class _TokenScanScreenState extends State<TokenScanScreen> {
-  final _scanner = MobileScannerController(
-    formats: const [BarcodeFormat.qrCode],
-  );
+  final _scanner = CodeScannerController(formats: const {zx.BarcodeFormat.qrCode});
   bool _done = false;
 
   @override
@@ -25,15 +24,12 @@ class _TokenScanScreenState extends State<TokenScanScreen> {
     super.dispose();
   }
 
-  void _onDetect(BarcodeCapture capture) {
+  void _onDetect(String code) {
     if (_done) return;
-    for (final code in capture.barcodes) {
-      final token = extractApiToken(code.rawValue ?? '');
-      if (token != null) {
-        _done = true;
-        context.pop(token);
-        return;
-      }
+    final token = extractApiToken(code);
+    if (token != null) {
+      _done = true;
+      context.pop(token);
     }
   }
 
@@ -45,7 +41,11 @@ class _TokenScanScreenState extends State<TokenScanScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          MobileScanner(controller: _scanner, onDetect: _onDetect),
+          CodeScannerView(
+            controller: _scanner,
+            onCode: _onDetect,
+            unavailableText: l.cameraUnavailable,
+          ),
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(

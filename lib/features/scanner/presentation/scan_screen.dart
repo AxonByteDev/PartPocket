@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/api/api_providers.dart';
+import '../../../core/ui/code_scanner.dart';
 import '../../../core/ui/failure_messages.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../parts/application/parts_providers.dart';
@@ -32,18 +32,7 @@ class ScanScreen extends ConsumerStatefulWidget {
 }
 
 class _ScanScreenState extends ConsumerState<ScanScreen> {
-  final _scanner = MobileScannerController(
-    detectionSpeed: DetectionSpeed.noDuplicates,
-    formats: const [
-      BarcodeFormat.qrCode,
-      BarcodeFormat.dataMatrix,
-      BarcodeFormat.code39,
-      BarcodeFormat.code93,
-      BarcodeFormat.code128,
-      BarcodeFormat.ean8,
-      BarcodeFormat.ean13,
-    ],
-  );
+  final _scanner = CodeScannerController();
   final _manual = TextEditingController();
   bool _busy = false;
   String? _lastCode;
@@ -56,14 +45,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     super.dispose();
   }
 
-  void _onDetect(BarcodeCapture capture) {
-    if (_busy) return;
-    final code = capture.barcodes
-        .map((b) => b.rawValue)
-        .whereType<String>()
-        .where((v) => v.trim().isNotEmpty)
-        .firstOrNull;
-    if (code == null || code == _lastCode) return;
+  void _onDetect(String code) {
+    if (_busy || code == _lastCode) return;
     _resolve(code);
   }
 
@@ -121,33 +104,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                MobileScanner(
+                CodeScannerView(
                   controller: _scanner,
-                  onDetect: _onDetect,
-                  errorBuilder: (context, error) => ColoredBox(
-                    color: Colors.black,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          l.cameraUnavailable,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // Zielrahmen
-                Center(
-                  child: Container(
-                    width: 240,
-                    height: 240,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white70, width: 2),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
+                  onCode: _onDetect,
+                  unavailableText: l.cameraUnavailable,
                 ),
                 if (_busy)
                   ColoredBox(
