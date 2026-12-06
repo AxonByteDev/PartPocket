@@ -1,0 +1,10 @@
+# Eigenes App-Icon (Entwurf: tool/icon/render_icon.dart).
+flutter_launcher_icons:
+  image_path: "assets/icon/icon_full.png"
+  android: "ic_launcher"
+  ios: true
+  remove_alpha_ios: true
+  min_sdk_android: 21
+  adaptive_icon_background: "#2E7D6B"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
