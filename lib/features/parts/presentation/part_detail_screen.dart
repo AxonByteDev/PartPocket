@@ -6,14 +6,12 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_providers.dart';
-import '../../../core/api/models/label.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
 import '../../../core/ui/image_viewer.dart';
 import '../../../core/ui/linkified_text.dart';
 import '../../../core/util/safe_url.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../labels/presentation/label_sheet.dart';
 import '../application/parts_providers.dart';
 import 'part_widgets.dart';
 import 'move_stock_sheet.dart';
@@ -92,19 +90,6 @@ class PartDetailScreen extends ConsumerWidget {
               tooltip: l.moreActions,
               onSelected: (action) => action(),
               itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: () => showLabelSheet(
-                    context,
-                    type: LabelElementType.part,
-                    id: partId,
-                    name: async.value!.name,
-                  ),
-                  child: ListTile(
-                    leading: const Icon(Icons.label_outline),
-                    title: Text(l.labelPart),
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ),
                 PopupMenuItem(
                   value: () => _addPhoto(context, ref),
                   child: ListTile(
@@ -425,28 +410,6 @@ class _PartDetailBody extends ConsumerWidget {
                 () => _move(context, ref, lot),
                 enabled: !lot.instockUnknown && lot.amount > 0,
               ),
-              LotAction(
-                Icons.label_outline,
-                l.labelLot,
-                () => showLabelSheet(
-                  context,
-                  type: LabelElementType.partLot,
-                  id: lot.id,
-                  name:
-                      '${part.name} – ${lot.storageLocation?.name ?? l.noStorageLocation}',
-                ),
-              ),
-              if (lot.storageLocation != null)
-                LotAction(
-                  Icons.label_important_outline,
-                  l.labelLocation,
-                  () => showLabelSheet(
-                    context,
-                    type: LabelElementType.storageLocation,
-                    id: lot.storageLocation!.id,
-                    name: lot.storageLocation!.fullPath,
-                  ),
-                ),
             ],
           ),
         Padding(

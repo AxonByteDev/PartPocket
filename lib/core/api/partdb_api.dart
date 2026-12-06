@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -8,7 +7,6 @@ import 'api_cache.dart';
 import 'api_failure.dart';
 import 'error_mapper.dart';
 import 'models/attachment_type.dart';
-import 'models/label.dart';
 import 'models/part.dart';
 import 'models/partdb_info.dart';
 import 'models/project.dart';
@@ -176,67 +174,6 @@ class PartDbApi {
       'becomePreviewIfEmpty': becomePreview,
     },
   }, parse: (_) {});
-
-  // ---------------------------------------------------------- Etiketten
-
-  /// Etikettenprofile; mit [supporting] nur die für diesen Typ.
-  Future<List<LabelProfileRef>> getLabelProfiles({
-    LabelElementType? supporting,
-  }) async {
-    try {
-      final res = await _dio.get<Map<String, dynamic>>(
-        'api/label_profiles',
-        queryParameters: {
-          if (supporting != null)
-            'options.supported_element': supporting.apiValue,
-        },
-        options: Options(headers: {'Accept': 'application/ld+json'}),
-      );
-      final members = res.data?['hydra:member'];
-      if (members is! List) throw const UnknownFailure('expected a list');
-      return members
-          .map(LabelProfileRef.fromJsonLd)
-          .whereType<LabelProfileRef>()
-          .toList();
-    } on DioException catch (e) {
-      throw mapDioException(e);
-    }
-  }
-
-  /// Erzeugt Etiketten als PDF (`POST /api/labels/generate`).
-  /// Hinweis: Mit `Accept: application/pdf` antwortet Part-DB 2.15 mit 406,
-  /// mit `application/json` kommt das PDF.
-  Future<Uint8List> generateLabelPdf({
-    required int profileId,
-    required LabelElementType type,
-    required List<int> ids,
-  }) async {
-    try {
-      final res = await _dio.post<List<int>>(
-        'api/labels/generate',
-        data: {
-          'profileId': profileId,
-          'elementIds': ids.join(','),
-          'elementType': type.apiValue,
-        },
-        options: Options(
-          responseType: ResponseType.bytes,
-          contentType: 'application/json',
-          headers: {'Accept': 'application/json'},
-        ),
-      );
-      final bytes = res.data;
-      final pdf = bytes == null ? null : Uint8List.fromList(bytes);
-      if (pdf == null ||
-          pdf.length < 5 ||
-          utf8.decode(pdf.sublist(0, 5), allowMalformed: true) != '%PDF-') {
-        throw const UnknownFailure('no PDF returned');
-      }
-      return pdf;
-    } on DioException catch (e) {
-      throw mapDioException(e);
-    }
-  }
 
   /// Verschiebt einen ganzen Bestand an einen anderen Lagerort.
   /// Beziehungen werden in Part-DB als IRI übergeben.

@@ -900,32 +900,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No permission to create. The API token needs at least the “Edit” level.';
 
   @override
-  String get labelPart => 'Label for part';
-
-  @override
-  String get labelLot => 'Label for lot';
-
-  @override
-  String get labelLocation => 'Label for location';
-
-  @override
-  String get labelChooseProfile => 'Choose label profile';
-
-  @override
-  String get labelOtherProfiles => 'Other profiles';
-
-  @override
-  String get labelNoProfiles =>
-      'No label profile exists in Part-DB yet (Tools → Label generator).';
-
-  @override
-  String get labelGenerating => 'Generating label …';
-
-  @override
-  String get labelHint =>
-      'You can then print (e.g. AirPrint), save or share the PDF.';
-
-  @override
   String get imageLoadFailed => 'Could not load the image.';
 
   @override

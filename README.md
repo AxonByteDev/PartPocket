@@ -28,7 +28,9 @@ Bestandsänderung und Etiketten-Scan funktionieren.
   Kommentar erscheint im Änderungsprotokoll von Part-DB.
 - **Etiketten scannen** (QR-Code, Code39/93/128, DataMatrix, EAN): Part-DB-
   Etiketten für Bauteile, Bestände und Lagerorte, außerdem Benutzer-Barcodes
-  von Beständen und IPNs. Codes lassen sich auch von Hand eingeben.
+  von Beständen und IPNs. Codes lassen sich auch von Hand eingeben. Der
+  Scanner (zxing-cpp) arbeitet komplett auf dem Gerät, ohne Google-Dienste
+  und ohne Telemetrie.
 - **Projekte bauen:** Projektliste mit Bild und Status, Stückliste als
   Pickliste nach Lagerort sortiert. Bei eingestellter Bau-Anzahl zeigt jede
   Position Bedarf, Vorrat und Lagerort. Fehlt Bestand, ist sie rot markiert.
@@ -53,9 +55,6 @@ Bestandsänderung und Etiketten-Scan funktionieren.
 - **Neu anlegen:** Bauteile (mit Kategorie, Lagerort, Anfangsbestand,
   Mindestbestand) und weitere Bestände. Fotos von der Kamera oder aus der
   Mediathek werden als Bild-Anhang hochgeladen und zum Vorschaubild.
-- **Etiketten:** Für Bauteil, Bestand oder Lagerort über ein Etikettenprofil
-  von Part-DB als PDF. Das PDF lässt sich dann drucken (AirPrint), speichern
-  oder teilen.
 - **Mehrere Server:** Im Konto-Tab lassen sich Server hinzufügen, wechseln und
   entfernen.
 - **Offline:** Zuletzt geladene Daten (Suchen, Details, Projekte, Inventur)
@@ -75,8 +74,6 @@ Bestandsänderung und Etiketten-Scan funktionieren.
 - Umlagern einer Teilmenge legt zuerst den Ziel-Bestand an bzw. erhöht ihn
   und verringert danach die Quelle. Schlägt der zweite Schritt fehl (z. B.
   Verbindung weg), stimmt die Menge erst nach einer Korrektur wieder.
-- Etiketten erzeugt `POST /api/labels/generate`. Part-DB 2.15 liefert das PDF
-  nur mit `Accept: application/json` (mit `application/pdf` kommt HTTP 406).
 - Hersteller, Footprint, Parameter und Bestellinformationen neuer Bauteile
   pflegt man weiterhin in der Weboberfläche.
 - Private Anhänge sind nur mit Browser-Sitzung abrufbar und werden daher nur

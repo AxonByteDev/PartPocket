@@ -1628,54 +1628,6 @@ abstract class AppLocalizations {
   /// **'Keine Berechtigung zum Anlegen. API-Token brauchen mindestens die Stufe „Edit“; bei der Anmeldung über Part-DB „edit“ zustimmen.'**
   String get errorCreateForbidden;
 
-  /// No description provided for @labelPart.
-  ///
-  /// In de, this message translates to:
-  /// **'Etikett für Bauteil'**
-  String get labelPart;
-
-  /// No description provided for @labelLot.
-  ///
-  /// In de, this message translates to:
-  /// **'Etikett für Bestand'**
-  String get labelLot;
-
-  /// No description provided for @labelLocation.
-  ///
-  /// In de, this message translates to:
-  /// **'Etikett für Lagerort'**
-  String get labelLocation;
-
-  /// No description provided for @labelChooseProfile.
-  ///
-  /// In de, this message translates to:
-  /// **'Etikettenprofil wählen'**
-  String get labelChooseProfile;
-
-  /// No description provided for @labelOtherProfiles.
-  ///
-  /// In de, this message translates to:
-  /// **'Weitere Profile'**
-  String get labelOtherProfiles;
-
-  /// No description provided for @labelNoProfiles.
-  ///
-  /// In de, this message translates to:
-  /// **'In Part-DB ist noch kein Etikettenprofil angelegt (Werkzeuge → Etikettengenerator).'**
-  String get labelNoProfiles;
-
-  /// No description provided for @labelGenerating.
-  ///
-  /// In de, this message translates to:
-  /// **'Etikett wird erzeugt …'**
-  String get labelGenerating;
-
-  /// No description provided for @labelHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Das PDF lässt sich danach drucken (z. B. AirPrint), speichern oder teilen.'**
-  String get labelHint;
-
   /// No description provided for @imageLoadFailed.
   ///
   /// In de, this message translates to:

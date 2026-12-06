@@ -903,32 +903,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Berechtigung zum Anlegen. API-Token brauchen mindestens die Stufe „Edit“; bei der Anmeldung über Part-DB „edit“ zustimmen.';
 
   @override
-  String get labelPart => 'Etikett für Bauteil';
-
-  @override
-  String get labelLot => 'Etikett für Bestand';
-
-  @override
-  String get labelLocation => 'Etikett für Lagerort';
-
-  @override
-  String get labelChooseProfile => 'Etikettenprofil wählen';
-
-  @override
-  String get labelOtherProfiles => 'Weitere Profile';
-
-  @override
-  String get labelNoProfiles =>
-      'In Part-DB ist noch kein Etikettenprofil angelegt (Werkzeuge → Etikettengenerator).';
-
-  @override
-  String get labelGenerating => 'Etikett wird erzeugt …';
-
-  @override
-  String get labelHint =>
-      'Das PDF lässt sich danach drucken (z. B. AirPrint), speichern oder teilen.';
-
-  @override
   String get imageLoadFailed => 'Bild konnte nicht geladen werden.';
 
   @override
