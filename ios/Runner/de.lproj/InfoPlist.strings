@@ -1,0 +1,4 @@
+/* Berechtigungstexte (Deutsch). */
+"NSCameraUsageDescription" = "PartPocket nutzt die Kamera, um Part-DB-Etiketten und QR-Codes zu scannen und Bauteile zu fotografieren. Alles wird auf dem Gerät verarbeitet.";
+"NSPhotoLibraryUsageDescription" = "PartPocket lädt die ausgewählten Fotos als Bauteilbild auf deinen Part-DB-Server hoch.";
+"NSMicrophoneUsageDescription" = "PartPocket nimmt keinen Ton auf. Die Kamera-Bibliothek unterstützt das lediglich.";

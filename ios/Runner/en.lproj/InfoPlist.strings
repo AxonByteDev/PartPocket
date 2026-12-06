@@ -1,0 +1,4 @@
+/* Permission texts (English). */
+"NSCameraUsageDescription" = "PartPocket uses the camera to scan Part-DB labels and QR codes and to take photos of parts. Everything is processed on the device.";
+"NSPhotoLibraryUsageDescription" = "PartPocket uploads the photos you select as part images to your Part-DB server.";
+"NSMicrophoneUsageDescription" = "PartPocket does not record audio. The camera library merely supports it.";
