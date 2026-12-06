@@ -78,7 +78,7 @@ scan() { # $1 = Beschreibung, Rest = git-grep-Argumente
   hits=$(echo "$revs" | xargs git grep -I -n -i "$@" -- . ":(exclude)$SELF" 2>/dev/null |
     cut -c1-200 | sort -u -t: -k2 | head -20 || true)
   if [ -n "$hits" ]; then
-    fail "$what gefunden (Commit:Datei:Zeile):"
+    fail "$what gefunden:"
     echo "$hits"
   fi
 }
