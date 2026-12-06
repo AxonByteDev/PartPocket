@@ -13,6 +13,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
   static const serverFieldKey = Key('onboarding.server');
   static const connectButtonKey = Key('onboarding.connect');
+  static const demoButtonKey = Key('onboarding.demo');
 
   @override
   ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -125,6 +126,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       state.busy ? l.checkingServer : l.connectButton,
                     ),
                   ),
+                  if (!adding) ...[
+                    const SizedBox(height: 32),
+                    const Divider(),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      key: OnboardingScreen.demoButtonKey,
+                      onPressed: state.busy
+                          ? null
+                          : () => ref
+                                .read(sessionControllerProvider.notifier)
+                                .startDemo(),
+                      icon: const Icon(Icons.play_circle_outline),
+                      label: Text(l.demoButton),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l.demoHint,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
                 ],
               ),
             ),

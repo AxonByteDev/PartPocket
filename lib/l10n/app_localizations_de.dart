@@ -1004,4 +1004,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get documentNotViewable =>
       'Diese Datei kann die App nicht selbst anzeigen. Du kannst sie teilen, speichern oder im Browser öffnen.';
+
+  @override
+  String get demoButton => 'Demo ausprobieren';
+
+  @override
+  String get demoHint =>
+      'Ohne eigenen Server, mit Beispieldaten. Es wird nichts gespeichert.';
+
+  @override
+  String get demoBanner =>
+      'Demo mit Beispieldaten – Änderungen werden nicht gespeichert.';
+
+  @override
+  String get demoEnd => 'Demo beenden';
 }

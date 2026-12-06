@@ -79,7 +79,7 @@ class PartDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(async.value?.name ?? ''),
         actions: [
-          if (api != null)
+          if (api != null && !ref.watch(isDemoProvider))
             IconButton(
               tooltip: l.openInPartDb,
               icon: const Icon(Icons.open_in_browser),

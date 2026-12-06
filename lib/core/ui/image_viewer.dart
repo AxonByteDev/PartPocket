@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import '../api/api_providers.dart';
 import '../api/models/part.dart';
+import 'app_image.dart';
 
 /// Bild bildschirmfüllend anzeigen, mit Zoomen und Verschieben.
 Future<void> showImageViewer(BuildContext context, Uri url, {String? title}) =>
@@ -36,8 +37,8 @@ class ImageViewerScreen extends StatelessWidget {
         minScale: 1,
         maxScale: 6,
         child: Center(
-          child: Image.network(
-            url.toString(),
+          child: appImage(
+            url,
             key: const Key('imageViewer.image'),
             fit: BoxFit.contain,
             loadingBuilder: (context, child, progress) => progress == null
@@ -106,8 +107,8 @@ class AttachmentThumbnail extends ConsumerWidget {
         color: Colors.white, // Produktfotos haben meist weißen Hintergrund
         width: size,
         height: size,
-        child: Image.network(
-          url.toString(),
+        child: appImage(
+          url,
           fit: BoxFit.contain,
           errorBuilder: (_, _, _) => placeholder,
           loadingBuilder: (context, child, progress) =>

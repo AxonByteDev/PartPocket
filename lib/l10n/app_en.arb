@@ -284,5 +284,9 @@
       }
     }
   },
-  "documentNotViewable": "The app cannot display this file itself. You can share, save or open it in the browser."
+  "documentNotViewable": "The app cannot display this file itself. You can share, save or open it in the browser.",
+  "demoButton": "Try the demo",
+  "demoHint": "No server needed, with sample data. Nothing is saved.",
+  "demoBanner": "Demo with sample data – changes are not saved.",
+  "demoEnd": "End demo"
 }

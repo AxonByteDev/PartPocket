@@ -4,10 +4,12 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../auth/session_controller.dart';
 import '../auth/token_manager.dart';
+import '../demo/demo_server.dart';
 import 'api_cache.dart';
 import 'auth_interceptor.dart';
 import 'dio_factory.dart';
@@ -19,18 +21,35 @@ final plainDioProvider = Provider<Dio>((ref) => createDio());
 
 /// Profil-ID der aktiven Sitzung. Ändert sich NICHT bei Token-Erneuerung,
 /// sodass die dio-Instanz samt TokenManager erhalten bleibt.
-final _activeProfileIdProvider = Provider<String?>(
+final activeProfileIdProvider = Provider<String?>(
   (ref) => ref.watch(
     sessionControllerProvider.select((s) => s.value?.session?.profile.id),
   ),
 );
 
+/// Läuft gerade die Demo?
+final isDemoProvider = Provider<bool>(
+  (ref) => ref.watch(activeProfileIdProvider) == demoProfileId,
+);
+
 /// Authentifizierte dio-Instanz für die aktive Sitzung.
 final authenticatedDioProvider = Provider<Dio?>((ref) {
-  final profileId = ref.watch(_activeProfileIdProvider);
+  final profileId = ref.watch(activeProfileIdProvider);
   if (profileId == null) return null;
   final session = ref.read(sessionControllerProvider).value!.session!;
   final controller = ref.read(sessionControllerProvider.notifier);
+
+  if (profileId == demoProfileId) {
+    // Demo: eingebauter Server im Speicher, keine Anmeldedaten.
+    final german =
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'de';
+    final dio = createDio(
+      baseUrl: session.profile.baseUrl,
+      adapter: DemoServer(german: german),
+    );
+    ref.onDispose(dio.close);
+    return dio;
+  }
 
   final dio = createDio(baseUrl: session.profile.baseUrl);
   final tokens = TokenManager(
@@ -63,7 +82,7 @@ final apiCacheFactoryProvider = Provider<ApiCache Function(String profileId)>(
 class OfflineStatus extends Notifier<DateTime?> {
   @override
   DateTime? build() {
-    ref.watch(_activeProfileIdProvider);
+    ref.watch(activeProfileIdProvider);
     return null;
   }
 
@@ -79,12 +98,15 @@ final offlineStatusProvider = NotifierProvider<OfflineStatus, DateTime?>(
 /// Zentrale API-Fassade. `null`, wenn nicht angemeldet.
 final partDbApiProvider = Provider<PartDbApi?>((ref) {
   final dio = ref.watch(authenticatedDioProvider);
-  final profileId = ref.watch(_activeProfileIdProvider);
+  final profileId = ref.watch(activeProfileIdProvider);
   if (dio == null || profileId == null) return null;
   final offline = ref.read(offlineStatusProvider.notifier);
   return PartDbApi(
     dio,
-    cache: ref.watch(apiCacheFactoryProvider)(profileId),
+    // Demo: nichts auf dem Gerät speichern.
+    cache: profileId == demoProfileId
+        ? MemoryApiCache()
+        : ref.watch(apiCacheFactoryProvider)(profileId),
     // Nicht während eines Provider-Builds ändern.
     onOfflineChanged: (t) => Future.microtask(() => offline.set(t)),
   );

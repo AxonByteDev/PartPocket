@@ -146,15 +146,19 @@ class _MainShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final offline = ref.watch(offlineStatusProvider);
+    final demo = ref.watch(isDemoProvider);
     final index = _tabs
         .indexWhere(location.startsWith)
         .clamp(0, _tabs.length - 1);
     return Scaffold(
-      body: offline == null
+      body: offline == null && !demo
           ? child
           : Column(
               children: [
-                _OfflineBar(cachedAt: offline),
+                if (offline != null)
+                  _OfflineBar(cachedAt: offline)
+                else
+                  const _DemoBar(),
                 Expanded(
                   child: MediaQuery.removePadding(
                     context: context,
@@ -227,6 +231,42 @@ class _OfflineBar extends StatelessWidget {
                   ),
                   key: const Key('offline.banner'),
                   style: TextStyle(color: scheme.onTertiaryContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DemoBar extends StatelessWidget {
+  const _DemoBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.secondaryContainer,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Row(
+            children: [
+              Icon(
+                Icons.science_outlined,
+                size: 18,
+                color: scheme.onSecondaryContainer,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l.demoBanner,
+                  key: const Key('demo.banner'),
+                  style: TextStyle(color: scheme.onSecondaryContainer),
                 ),
               ),
             ],

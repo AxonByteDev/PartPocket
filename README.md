@@ -64,6 +64,9 @@ Bestandsänderung und Etiketten-Scan funktionieren.
 - **Offline:** Zuletzt geladene Daten (Suchen, Details, Projekte, Inventur)
   bleiben ohne Verbindung lesbar. Eine Leiste zeigt den Stand. Änderungen
   brauchen eine Verbindung.
+- **Demo-Modus:** „Demo ausprobieren“ auf dem Startbildschirm zeigt die App
+  mit eingebauten Beispieldaten, ganz ohne Server. Nichts verlässt das Gerät,
+  Änderungen sind nach „Demo beenden“ verworfen.
 - Nur HTTPS, Material 3, Hell-/Dunkelmodus, Deutsch und Englisch
 
 ### Einschränkungen (Part-DB-API 2.15)

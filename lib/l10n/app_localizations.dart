@@ -1765,6 +1765,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Diese Datei kann die App nicht selbst anzeigen. Du kannst sie teilen, speichern oder im Browser öffnen.'**
   String get documentNotViewable;
+
+  /// No description provided for @demoButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Demo ausprobieren'**
+  String get demoButton;
+
+  /// No description provided for @demoHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne eigenen Server, mit Beispieldaten. Es wird nichts gespeichert.'**
+  String get demoHint;
+
+  /// No description provided for @demoBanner.
+  ///
+  /// In de, this message translates to:
+  /// **'Demo mit Beispieldaten – Änderungen werden nicht gespeichert.'**
+  String get demoBanner;
+
+  /// No description provided for @demoEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Demo beenden'**
+  String get demoEnd;
 }
 
 class _AppLocalizationsDelegate

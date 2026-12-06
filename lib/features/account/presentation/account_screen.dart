@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/credentials.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/api_providers.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/config/server_profile.dart';
 import '../../../l10n/app_localizations.dart';
@@ -64,11 +65,20 @@ class AccountScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           _ServersCard(activeId: profile.id),
           const SizedBox(height: 24),
-          OutlinedButton.icon(
-            onPressed: () => _confirmLogout(context, ref),
-            icon: const Icon(Icons.logout),
-            label: Text(l.logoutButton),
-          ),
+          if (ref.watch(isDemoProvider))
+            FilledButton.icon(
+              key: const Key('demo.end'),
+              onPressed: () =>
+                  ref.read(sessionControllerProvider.notifier).logout(),
+              icon: const Icon(Icons.stop_circle_outlined),
+              label: Text(l.demoEnd),
+            )
+          else
+            OutlinedButton.icon(
+              onPressed: () => _confirmLogout(context, ref),
+              icon: const Icon(Icons.logout),
+              label: Text(l.logoutButton),
+            ),
         ],
       ),
     );

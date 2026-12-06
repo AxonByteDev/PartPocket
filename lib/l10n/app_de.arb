@@ -688,5 +688,9 @@
       }
     }
   },
-  "documentNotViewable": "Diese Datei kann die App nicht selbst anzeigen. Du kannst sie teilen, speichern oder im Browser öffnen."
+  "documentNotViewable": "Diese Datei kann die App nicht selbst anzeigen. Du kannst sie teilen, speichern oder im Browser öffnen.",
+  "demoButton": "Demo ausprobieren",
+  "demoHint": "Ohne eigenen Server, mit Beispieldaten. Es wird nichts gespeichert.",
+  "demoBanner": "Demo mit Beispieldaten – Änderungen werden nicht gespeichert.",
+  "demoEnd": "Demo beenden"
 }

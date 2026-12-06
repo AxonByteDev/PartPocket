@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_providers.dart';
+import '../demo/demo_server.dart';
 import '../config/server_profile.dart';
 import 'credentials.dart';
 import 'session_store.dart';
@@ -35,10 +36,21 @@ class SessionController extends AsyncNotifier<SessionState> {
     state = AsyncData(SessionState(session: session));
   }
 
+  /// Demo mit eingebauten Beispieldaten starten (nichts wird gespeichert).
+  void startDemo() {
+    ref.read(addServerModeProvider.notifier).set(false);
+    state = AsyncData(SessionState(session: demoSession));
+  }
+
   /// Abmelden vom aktiven Server. Sind weitere Server gespeichert, wird
   /// zum nächsten gewechselt.
   Future<void> logout() async {
     final id = state.value?.session?.profile.id;
+    if (id == demoProfileId) {
+      // Demo beenden: gespeicherte Server bleiben unberührt.
+      state = AsyncData(SessionState(session: await _activateFirst()));
+      return;
+    }
     if (id != null) await ref.read(apiCacheFactoryProvider)(id).clear();
     await _store.clearSession();
     state = AsyncData(SessionState(session: await _activateFirst()));
@@ -74,7 +86,7 @@ class SessionController extends AsyncNotifier<SessionState> {
   /// Nach Token-Erneuerung: speichern, Zustand aktualisieren.
   Future<void> updateCredentials(Credentials credentials) async {
     final current = state.value?.session;
-    if (current == null) return;
+    if (current == null || current.profile.id == demoProfileId) return;
     await _store.updateCredentials(current.profile.id, credentials);
     state = AsyncData(
       SessionState(session: current.copyWith(credentials: credentials)),
