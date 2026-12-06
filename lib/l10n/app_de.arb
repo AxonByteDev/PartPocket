@@ -553,29 +553,6 @@
   },
   "inventoryScanNoLots": "Für dieses Bauteil gibt es keinen Bestand.",
   "inventoryChooseLot": "Welchen Bestand zählen?",
-  "newPart": "Neues Bauteil",
-  "newPartName": "Name",
-  "newPartDescription": "Beschreibung (optional)",
-  "newPartCategory": "Kategorie",
-  "newPartChooseCategory": "Kategorie wählen …",
-  "newPartMpn": "Herstellernummer (optional)",
-  "newPartLocation": "Lagerort (optional)",
-  "newPartChooseLocation": "Lagerort wählen …",
-  "newPartAmount": "Anfangsbestand",
-  "newPartMinAmount": "Mindestbestand",
-  "newPartSave": "Anlegen",
-  "newPartCreated": "Bauteil angelegt",
-  "newPartPartial": "Bauteil angelegt, aber: {problem}",
-  "@newPartPartial": {
-    "placeholders": {
-      "problem": {
-        "type": "String"
-      }
-    }
-  },
-  "newPartLotFailed": "Bestand konnte nicht angelegt werden",
-  "errorNameRequired": "Bitte einen Namen eingeben.",
-  "errorCategoryRequired": "Bitte eine Kategorie wählen.",
   "photoAdd": "Foto hinzufügen",
   "photoChange": "Anderes Foto",
   "photoRemove": "Foto entfernen",
@@ -692,5 +669,6 @@
   "demoButton": "Demo ausprobieren",
   "demoHint": "Ohne eigenen Server, mit Beispieldaten. Es wird nichts gespeichert.",
   "demoBanner": "Demo mit Beispieldaten – Änderungen werden nicht gespeichert.",
-  "demoEnd": "Demo beenden"
+  "demoEnd": "Demo beenden",
+  "chooseLocation": "Lagerort wählen …"
 }

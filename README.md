@@ -56,9 +56,10 @@ Bestandsänderung und Etiketten-Scan funktionieren.
 - **Umlagern:** Ein ganzer Bestand oder eine Teilmenge kommt an einen anderen
   Lagerort. Gibt es dort schon einen Bestand des Bauteils, wird er
   zusammengeführt.
-- **Neu anlegen:** Bauteile (mit Kategorie, Lagerort, Anfangsbestand,
-  Mindestbestand) und weitere Bestände. Fotos von der Kamera oder aus der
-  Mediathek werden als Bild-Anhang hochgeladen und zum Vorschaubild.
+- **Neuer Bestand und Fotos:** Zu einem Bauteil lässt sich ein weiterer
+  Bestand an einem Lagerort anlegen. Fotos von der Kamera oder aus der
+  Mediathek werden als Bild-Anhang hochgeladen und zum Vorschaubild. Neue
+  Bauteile legst du in Part-DB selbst an, dort gibt es alle Felder.
 - **Mehrere Server:** Im Konto-Tab lassen sich Server hinzufügen, wechseln und
   entfernen.
 - **Offline:** Zuletzt geladene Daten (Suchen, Details, Projekte, Inventur)

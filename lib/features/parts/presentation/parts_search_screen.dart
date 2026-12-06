@@ -89,12 +89,6 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
     final filter = state.filter;
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        key: const Key('parts.new'),
-        tooltip: l.newPart,
-        onPressed: () => context.push('/parts/new'),
-        child: const Icon(Icons.add),
-      ),
       appBar: AppBar(
         title: Text(l.navParts),
         actions: [

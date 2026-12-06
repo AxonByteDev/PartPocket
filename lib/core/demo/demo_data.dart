@@ -227,7 +227,6 @@ class DemoData {
           (1, 0.09),
           (100, 0.012),
         ]),
-        favorite: true,
       ),
       image: 'resistor.png',
       datasheet: 'RC0805_datasheet.pdf',
@@ -491,19 +490,6 @@ class DemoData {
     return l;
   }
 
-  DemoPart createPart(Map<String, dynamic> body) {
-    final p = DemoPart(
-      _nextId++,
-      body['name'] as String? ?? '',
-      category(_iriId(body['category'])),
-      description: body['description'] as String? ?? '',
-      mpn: body['manufacturer_product_number'] as String? ?? '',
-      minAmount: (body['minamount'] as num?)?.toDouble() ?? 0,
-    );
-    parts.add(p);
-    return p;
-  }
-
   Map<String, dynamic> addPhoto({
     required String partIri,
     required String name,
@@ -568,7 +554,6 @@ class DemoData {
           'full_path': p.manufacturer,
         },
       'manufacturer_product_number': p.mpn,
-      'manufacturing_status': 'active',
       'ipn': p.ipn,
       'tags': '',
       'minamount': p.minAmount,

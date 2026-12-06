@@ -49,10 +49,6 @@ class DemoServer implements HttpClientAdapter {
         ('GET', ['api', 'parts', final id]) => _json(
           data.partJson(data.part(int.parse(id))),
         ),
-        ('POST', ['api', 'parts']) => _json(
-          data.partJson(data.createPart(body)),
-          201,
-        ),
         ('GET', ['api', 'part_lots']) => _json(_page(data.findLots(q), q)),
         ('GET', ['api', 'part_lots', final id]) => _json(
           data.lotJson(data.lot(int.parse(id)), withPart: true),

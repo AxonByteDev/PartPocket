@@ -805,56 +805,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inventoryChooseLot => 'Welchen Bestand zählen?';
 
   @override
-  String get newPart => 'Neues Bauteil';
-
-  @override
-  String get newPartName => 'Name';
-
-  @override
-  String get newPartDescription => 'Beschreibung (optional)';
-
-  @override
-  String get newPartCategory => 'Kategorie';
-
-  @override
-  String get newPartChooseCategory => 'Kategorie wählen …';
-
-  @override
-  String get newPartMpn => 'Herstellernummer (optional)';
-
-  @override
-  String get newPartLocation => 'Lagerort (optional)';
-
-  @override
-  String get newPartChooseLocation => 'Lagerort wählen …';
-
-  @override
-  String get newPartAmount => 'Anfangsbestand';
-
-  @override
-  String get newPartMinAmount => 'Mindestbestand';
-
-  @override
-  String get newPartSave => 'Anlegen';
-
-  @override
-  String get newPartCreated => 'Bauteil angelegt';
-
-  @override
-  String newPartPartial(String problem) {
-    return 'Bauteil angelegt, aber: $problem';
-  }
-
-  @override
-  String get newPartLotFailed => 'Bestand konnte nicht angelegt werden';
-
-  @override
-  String get errorNameRequired => 'Bitte einen Namen eingeben.';
-
-  @override
-  String get errorCategoryRequired => 'Bitte eine Kategorie wählen.';
-
-  @override
   String get photoAdd => 'Foto hinzufügen';
 
   @override
@@ -1018,4 +968,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get demoEnd => 'Demo beenden';
+
+  @override
+  String get chooseLocation => 'Lagerort wählen …';
 }

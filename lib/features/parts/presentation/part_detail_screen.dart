@@ -17,7 +17,7 @@ import '../application/parts_providers.dart';
 import 'part_widgets.dart';
 import 'move_stock_sheet.dart';
 import 'new_lot_sheet.dart';
-import 'new_part_screen.dart';
+import '../application/part_creation_providers.dart';
 import 'photo_picker.dart';
 import 'stock_change_sheet.dart';
 

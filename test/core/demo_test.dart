@@ -71,23 +71,19 @@ void main() {
     await api.moveWholePartLot(6, 3);
     expect((await api.getPartLot(6)).storageLocation!.name, 'Drawer 1');
 
-    final created = await api.createPart(name: 'Test', categoryId: 2);
-    await api.createPartLot(
-      partId: created.id,
-      storageLocationId: 4,
-      amount: 7,
-    );
-    expect((await api.getPart(created.id)).totalInstock, 7);
+    await api.createPartLot(partId: 8, storageLocationId: 4, amount: 7);
+    final before = (await _api().getPart(8)).totalInstock;
+    expect((await api.getPart(8)).totalInstock, before + 7);
 
     await api.uploadPartAttachment(
-      partId: created.id,
+      partId: 8,
       attachmentTypeId: 1,
       name: 'Foto',
       bytes: [1, 2, 3],
       filename: 'foto.jpg',
       mimeType: 'image/jpeg',
     );
-    final withPhoto = await api.getPart(created.id);
+    final withPhoto = await api.getPart(8);
     expect(withPhoto.masterPicture, isNotNull);
     expect(DemoServer.uploads[withPhoto.masterPicture!.mediaUrl], isNotNull);
 

@@ -1442,102 +1442,6 @@ abstract class AppLocalizations {
   /// **'Welchen Bestand zählen?'**
   String get inventoryChooseLot;
 
-  /// No description provided for @newPart.
-  ///
-  /// In de, this message translates to:
-  /// **'Neues Bauteil'**
-  String get newPart;
-
-  /// No description provided for @newPartName.
-  ///
-  /// In de, this message translates to:
-  /// **'Name'**
-  String get newPartName;
-
-  /// No description provided for @newPartDescription.
-  ///
-  /// In de, this message translates to:
-  /// **'Beschreibung (optional)'**
-  String get newPartDescription;
-
-  /// No description provided for @newPartCategory.
-  ///
-  /// In de, this message translates to:
-  /// **'Kategorie'**
-  String get newPartCategory;
-
-  /// No description provided for @newPartChooseCategory.
-  ///
-  /// In de, this message translates to:
-  /// **'Kategorie wählen …'**
-  String get newPartChooseCategory;
-
-  /// No description provided for @newPartMpn.
-  ///
-  /// In de, this message translates to:
-  /// **'Herstellernummer (optional)'**
-  String get newPartMpn;
-
-  /// No description provided for @newPartLocation.
-  ///
-  /// In de, this message translates to:
-  /// **'Lagerort (optional)'**
-  String get newPartLocation;
-
-  /// No description provided for @newPartChooseLocation.
-  ///
-  /// In de, this message translates to:
-  /// **'Lagerort wählen …'**
-  String get newPartChooseLocation;
-
-  /// No description provided for @newPartAmount.
-  ///
-  /// In de, this message translates to:
-  /// **'Anfangsbestand'**
-  String get newPartAmount;
-
-  /// No description provided for @newPartMinAmount.
-  ///
-  /// In de, this message translates to:
-  /// **'Mindestbestand'**
-  String get newPartMinAmount;
-
-  /// No description provided for @newPartSave.
-  ///
-  /// In de, this message translates to:
-  /// **'Anlegen'**
-  String get newPartSave;
-
-  /// No description provided for @newPartCreated.
-  ///
-  /// In de, this message translates to:
-  /// **'Bauteil angelegt'**
-  String get newPartCreated;
-
-  /// No description provided for @newPartPartial.
-  ///
-  /// In de, this message translates to:
-  /// **'Bauteil angelegt, aber: {problem}'**
-  String newPartPartial(String problem);
-
-  /// No description provided for @newPartLotFailed.
-  ///
-  /// In de, this message translates to:
-  /// **'Bestand konnte nicht angelegt werden'**
-  String get newPartLotFailed;
-
-  /// No description provided for @errorNameRequired.
-  ///
-  /// In de, this message translates to:
-  /// **'Bitte einen Namen eingeben.'**
-  String get errorNameRequired;
-
-  /// No description provided for @errorCategoryRequired.
-  ///
-  /// In de, this message translates to:
-  /// **'Bitte eine Kategorie wählen.'**
-  String get errorCategoryRequired;
-
   /// No description provided for @photoAdd.
   ///
   /// In de, this message translates to:
@@ -1789,6 +1693,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Demo beenden'**
   String get demoEnd;
+
+  /// No description provided for @chooseLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Lagerort wählen …'**
+  String get chooseLocation;
 }
 
 class _AppLocalizationsDelegate

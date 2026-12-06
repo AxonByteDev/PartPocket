@@ -84,7 +84,7 @@ void main() {
     );
   });
 
-  group('Bauteil anlegen', () {
+  group('Bestand und Foto', () {
     late FakeAdapter http;
     late PartCreationRepository repo;
     final requests = <String, Map<String, dynamic>>{};
@@ -100,10 +100,6 @@ void main() {
           ),
         ),
       );
-      http.on('POST', '/api/parts', (r) async {
-        requests['part'] = _body(r);
-        return FakeResponse(201, {'id': 77, 'name': 'Neu'});
-      });
       http.on('POST', '/api/part_lots', (r) async {
         requests['lot'] = _body(r);
         return FakeResponse(201, {'id': 300, 'amount': 10});
@@ -111,97 +107,58 @@ void main() {
       http.onJson('GET', '/api/attachment_types', 200, _types);
     });
 
-    test(
-      'mit Bestand und Foto (Relationen als IRI, Foto als Data-URI)',
-      () async {
-        http.on('POST', '/api/attachments', (r) async {
-          requests['att'] = _body(r);
-          return FakeResponse(201, {'id': 900, 'name': 'foto.jpg'});
-        });
-        final result = await repo.createPart(
-          const NewPartDraft(
-            name: ' Neu ',
-            category: EntityRef(id: 4, name: 'ICs'),
-            description: 'Test',
-            minAmount: 5,
-            storageLocation: EntityRef(id: 21, name: 'Kiste'),
-            amount: 10,
-            photo: PhotoData(
-              bytes: [1, 2, 3],
-              filename: 'foto.jpg',
-              mimeType: 'image/jpeg',
-            ),
-          ),
-        );
-        expect(result.part.id, 77);
-        expect(result.lotError, isNull);
-        expect(result.photoError, isNull);
-        expect(requests['part'], {
-          'name': 'Neu',
-          'category': '/api/categories/4',
-          'description': 'Test',
-          'minamount': 5.0,
-        });
-        expect(requests['lot'], {
-          'part': '/api/parts/77',
-          'storage_location': '/api/storage_locations/21',
-          'amount': 10.0,
-        });
-        expect(requests['att'], {
-          'name': 'foto.jpg',
-          'attachment_type': '/api/attachment_types/1002',
-          'element': '/api/parts/77',
-          'upload': {
-            'data': 'data:image/jpeg;base64,AQID',
-            'filename': 'foto.jpg',
-            'becomePreviewIfEmpty': true,
-          },
-        });
-      },
-    );
-
-    test('ohne Bestand/Foto: nur das Bauteil', () async {
-      await repo.createPart(
-        const NewPartDraft(
-          name: 'X',
-          category: EntityRef(id: 1, name: 'A'),
-        ),
+    test('Bestand anlegen (Relationen als IRI)', () async {
+      final lot = await repo.createLot(
+        partId: 77,
+        location: const EntityRef(id: 21, name: 'Kiste'),
+        amount: 10,
       );
-      expect(requests.keys, ['part']);
+      expect(lot.id, 300);
+      expect(requests['lot'], containsPair('part', '/api/parts/77'));
+      expect(
+        requests['lot'],
+        containsPair('storage_location', '/api/storage_locations/21'),
+      );
+      expect(requests['lot'], containsPair('amount', 10.0));
     });
 
-    test('Foto-Fehler: Bauteil trotzdem angelegt, Fehler gemeldet', () async {
+    test('Foto hochladen (Data-URI, passender Anhangstyp)', () async {
+      http.on('POST', '/api/attachments', (r) async {
+        requests['att'] = _body(r);
+        return FakeResponse(201, {'id': 900, 'name': 'foto.jpg'});
+      });
+      await repo.uploadPhoto(
+        77,
+        const PhotoData(
+          bytes: [1, 2, 3],
+          filename: 'foto.jpg',
+          mimeType: 'image/jpeg',
+        ),
+      );
+      expect(requests['att'], {
+        'name': 'foto.jpg',
+        'attachment_type': '/api/attachment_types/1002',
+        'element': '/api/parts/77',
+        'upload': {
+          'data': 'data:image/jpeg;base64,AQID',
+          'filename': 'foto.jpg',
+          'becomePreviewIfEmpty': true,
+        },
+      });
+    });
+
+    test('Foto ohne Berechtigung: Fehler', () async {
       http.onJson('POST', '/api/attachments', 403, {'detail': 'Access Denied'});
-      final result = await repo.createPart(
-        const NewPartDraft(
-          name: 'X',
-          category: EntityRef(id: 1, name: 'A'),
-          photo: PhotoData(
+      await expectLater(
+        repo.uploadPhoto(
+          77,
+          const PhotoData(
             bytes: [1],
             filename: 'a.jpg',
             mimeType: 'image/jpeg',
           ),
         ),
-      );
-      expect(result.part.id, 77);
-      expect(result.photoError, isA<ForbiddenFailure>());
-    });
-
-    test('ohne Bauteil-Berechtigung: Fehler, nichts weiter', () async {
-      http.onJson('POST', '/api/parts', 403, {'detail': 'Access Denied'});
-      await expectLater(
-        repo.createPart(
-          const NewPartDraft(
-            name: 'X',
-            category: EntityRef(id: 1, name: 'A'),
-            amount: 3,
-          ),
-        ),
         throwsA(isA<ForbiddenFailure>()),
-      );
-      expect(
-        http.requests.where((r) => r.uri.path == '/api/part_lots'),
-        isEmpty,
       );
     });
   });

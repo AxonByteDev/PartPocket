@@ -6,7 +6,7 @@ import '../../../core/api/models/part.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/parts_providers.dart';
 import 'entity_picker_sheet.dart';
-import 'new_part_screen.dart';
+import '../application/part_creation_providers.dart';
 
 /// Neuen Bestand für ein vorhandenes Bauteil anlegen.
 Future<PartLot?> showNewLotSheet(BuildContext context, {required Part part}) =>
@@ -114,7 +114,7 @@ class _NewLotSheetState extends ConsumerState<_NewLotSheet> {
             icon: const Icon(Icons.place_outlined),
             label: Align(
               alignment: Alignment.centerLeft,
-              child: Text(_location?.fullPath ?? l.newPartChooseLocation),
+              child: Text(_location?.fullPath ?? l.chooseLocation),
             ),
           ),
           const SizedBox(height: 12),

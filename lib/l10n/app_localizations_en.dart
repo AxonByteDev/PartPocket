@@ -802,56 +802,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryChooseLot => 'Which lot do you want to count?';
 
   @override
-  String get newPart => 'New part';
-
-  @override
-  String get newPartName => 'Name';
-
-  @override
-  String get newPartDescription => 'Description (optional)';
-
-  @override
-  String get newPartCategory => 'Category';
-
-  @override
-  String get newPartChooseCategory => 'Choose category …';
-
-  @override
-  String get newPartMpn => 'Manufacturer part number (optional)';
-
-  @override
-  String get newPartLocation => 'Storage location (optional)';
-
-  @override
-  String get newPartChooseLocation => 'Choose location …';
-
-  @override
-  String get newPartAmount => 'Initial stock';
-
-  @override
-  String get newPartMinAmount => 'Minimum stock';
-
-  @override
-  String get newPartSave => 'Create';
-
-  @override
-  String get newPartCreated => 'Part created';
-
-  @override
-  String newPartPartial(String problem) {
-    return 'Part created, but: $problem';
-  }
-
-  @override
-  String get newPartLotFailed => 'the stock lot could not be created';
-
-  @override
-  String get errorNameRequired => 'Please enter a name.';
-
-  @override
-  String get errorCategoryRequired => 'Please choose a category.';
-
-  @override
   String get photoAdd => 'Add photo';
 
   @override
@@ -1012,4 +962,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoEnd => 'End demo';
+
+  @override
+  String get chooseLocation => 'Choose location …';
 }

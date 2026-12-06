@@ -124,29 +124,6 @@ class PartDbApi {
     }
   }
 
-  /// Legt ein Bauteil an (`POST /api/parts`). Kategorie ist Pflicht.
-  Future<Part> createPart({
-    required String name,
-    required int categoryId,
-    String description = '',
-    String manufacturerProductNumber = '',
-    double? minAmount,
-    String? comment,
-  }) => _write(
-    'POST',
-    'api/parts',
-    {
-      'name': name,
-      'category': categoryIri(categoryId),
-      if (description.isNotEmpty) 'description': description,
-      if (manufacturerProductNumber.isNotEmpty)
-        'manufacturer_product_number': manufacturerProductNumber,
-      if (minAmount != null && minAmount > 0) 'minamount': minAmount,
-    },
-    comment: comment,
-    parse: Part.fromJson,
-  );
-
   /// Alle Anhangstypen (inkl. erlaubter Dateitypen).
   Future<List<AttachmentTypeRef>> getAttachmentTypes() =>
       _getAllPages('api/attachment_types', {
@@ -214,7 +191,6 @@ class PartDbApi {
 
   static String partIri(int id) => '/api/parts/$id';
   static String storageLocationIri(int id) => '/api/storage_locations/$id';
-  static String categoryIri(int id) => '/api/categories/$id';
   static String attachmentTypeIri(int id) => '/api/attachment_types/$id';
 
   static PartLot _parseLot(Map<String, dynamic> json) {
