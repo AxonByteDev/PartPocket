@@ -1,0 +1,7 @@
+title: PartPocket
+description: Companion app for Part-DB / Begleit-App für Part-DB
+theme: jekyll-theme-primer
+lang: de
+exclude:
+  - app-store
+  - TESTEN_IM_EMULATOR.md

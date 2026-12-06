@@ -6,8 +6,11 @@ Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
 > PartPocket ist ein unabhängiges Projekt und kein offizielles Produkt des
 > Part-DB-Projekts.
 
-**Status:** frühe Entwicklung (MVP). Login, Bauteilsuche, Detailansicht,
-Bestandsänderung und Etiketten-Scan funktionieren.
+**Status:** Version 1.0 in Vorbereitung für den App Store.
+
+**Web:** [Projektseite](https://axonbytedev.github.io/PartPocket/) ·
+[Datenschutz](https://axonbytedev.github.io/PartPocket/privacy) ·
+[Hilfe & Kontakt](https://axonbytedev.github.io/PartPocket/support)
 
 ## Funktionen
 

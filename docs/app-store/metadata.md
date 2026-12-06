@@ -14,9 +14,9 @@ Zum Einfügen in App Store Connect. Repository:
 | Preis | kostenlos |
 | Altersfreigabe | alle Fragen „Nein“ / „Keine“ → 4+ |
 | Copyright | `2026 AxonByteDev` |
-| Datenschutz-URL | `https://github.com/AxonByteDev/PartPocket/blob/main/docs/privacy.md` (oder GitHub-Pages-Adresse) |
-| Support-URL | `https://github.com/AxonByteDev/PartPocket/issues` |
-| Marketing-URL | `https://github.com/AxonByteDev/PartPocket` (optional) |
+| Datenschutz-URL | `https://axonbytedev.github.io/PartPocket/privacy` |
+| Support-URL | `https://axonbytedev.github.io/PartPocket/support` |
+| Marketing-URL | `https://axonbytedev.github.io/PartPocket/` (optional) |
 | App-Datenschutz („App Privacy“) | **„Daten werden nicht erhoben“ / „Data Not Collected“** |
 | Exportkontrolle | durch `ITSAppUsesNonExemptEncryption = false` beantwortet |
 | Geräte | nur iPhone |
