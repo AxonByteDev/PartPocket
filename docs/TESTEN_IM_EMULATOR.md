@@ -14,7 +14,7 @@ Beide Wege funktionieren unabhängig voneinander.
 Alle Befehle laufen im Terminal im Projektordner:
 
 ```bash
-cd PartPocket
+cd PartPocket   # in den Projektordner wechseln
 ```
 
 ---
