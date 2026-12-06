@@ -127,7 +127,6 @@
   "detailFootprint": "Footprint",
   "detailTags": "Tags",
   "detailComment": "Kommentar",
-  "openDatasheet": "Datenblatt öffnen",
   "noLots": "Für dieses Bauteil ist noch kein Bestand angelegt. Neue Bestände legst du vorerst in der Weboberfläche an.",
   "noStorageLocation": "Ohne Lagerort",
   "needsRefill": "Nachfüllen",

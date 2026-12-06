@@ -23,8 +23,9 @@ Bestandsänderung und Etiketten-Scan funktionieren.
 - **Bauteilsuche** in Name, Beschreibung, Herstellernummer und IPN, mit Filter
   nach Kategorie und Lagerort (inkl. Unterkategorien und Unter-Lagerorten)
 - **Detailansicht** mit Bild, Beschreibung, Beständen je Lagerort,
-  Parametern, Details und Anhängen. Datenblätter (PDF) öffnen sich direkt in
-  der App, mit Zoomen, Links und „Teilen oder speichern“.
+  Parametern, Details und Anhängen. PDFs öffnen sich direkt in der App (mit
+  Zoomen, Links und „Teilen oder speichern“), Webseiten im Browser, andere
+  Dateien lassen sich teilen oder speichern.
 - **Bestand ändern:** Entnehmen oder Hinzufügen mit optionalem Kommentar. Der
   Kommentar erscheint im Änderungsprotokoll von Part-DB.
 - **Etiketten scannen** (QR-Code, Code39/93/128, DataMatrix, EAN): Part-DB-

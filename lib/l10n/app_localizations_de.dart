@@ -295,9 +295,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detailComment => 'Kommentar';
 
   @override
-  String get openDatasheet => 'Datenblatt öffnen';
-
-  @override
   String get noLots =>
       'Für dieses Bauteil ist noch kein Bestand angelegt. Neue Bestände legst du vorerst in der Weboberfläche an.';
 

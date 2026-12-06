@@ -121,9 +121,8 @@ class Attachment {
     name,
   ].map((t) => t.toLowerCase().split('?').first.split('#').first);
 
-  /// PDF laut Dateiendung (Name, Medien- oder Originalpfad). Namen und
-  /// Anhangstypen sind frei wählbar; ob es wirklich ein PDF ist, prüft der
-  /// Viewer anhand des Inhalts.
+  /// PDF laut Dateiendung (nur für das Symbol). Ob es wirklich ein PDF
+  /// ist, prüft der Viewer anhand des Inhalts.
   bool get isPdf => _targets.any((t) => t.endsWith('.pdf'));
 
   /// Bild: Part-DB meldet das selbst (`picture`), sonst Dateiendung.
@@ -132,16 +131,6 @@ class Attachment {
       _targets.any(
         (t) => RegExp(r'\.(jpe?g|png|gif|webp|bmp|svg|heic|avif)$').hasMatch(t),
       );
-
-  /// Kandidat für "Datenblatt öffnen": ein PDF, sonst ein Name mit
-  /// "datasheet"/"datenblatt".
-  bool get looksLikeDatasheet {
-    final n = name.toLowerCase();
-    return isPdf ||
-        n.contains('datasheet') ||
-        n.contains('data sheet') ||
-        n.contains('datenblatt');
-  }
 }
 
 class PartParameter {
@@ -499,18 +488,6 @@ class Part {
   /// Bild für Vorschau: Hauptbild, sonst erstes Bild-Attachment.
   Attachment? get previewPicture =>
       masterPicture ?? attachments.where((a) => a.looksLikeImage).firstOrNull;
-
-  /// Erst PDFs, deren Name nach Datenblatt klingt, dann irgendein PDF,
-  /// dann Namen wie "Datasheet" ohne PDF-Endung.
-  Attachment? get datasheet {
-    final open = attachments.where(
-      (a) => a.mediaUrl != null && !a.looksLikeImage,
-    );
-    final named = RegExp(r'data ?sheet|datenblatt', caseSensitive: false);
-    return open.where((a) => a.isPdf && named.hasMatch(a.name)).firstOrNull ??
-        open.where((a) => a.isPdf).firstOrNull ??
-        open.where((a) => a.looksLikeDatasheet).firstOrNull;
-  }
 
   bool get isBelowMinimum => minAmount > 0 && totalInstock < minAmount;
 }

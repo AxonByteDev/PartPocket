@@ -294,9 +294,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailComment => 'Comment';
 
   @override
-  String get openDatasheet => 'Open datasheet';
-
-  @override
   String get noLots =>
       'There is no stock entry for this part yet. For now, create new stock entries in the web interface.';
 

@@ -608,12 +608,6 @@ abstract class AppLocalizations {
   /// **'Kommentar'**
   String get detailComment;
 
-  /// No description provided for @openDatasheet.
-  ///
-  /// In de, this message translates to:
-  /// **'Datenblatt öffnen'**
-  String get openDatasheet;
-
   /// No description provided for @noLots.
   ///
   /// In de, this message translates to:

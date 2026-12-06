@@ -85,7 +85,6 @@
   "detailFootprint": "Footprint",
   "detailTags": "Tags",
   "detailComment": "Comment",
-  "openDatasheet": "Open datasheet",
   "noLots": "There is no stock entry for this part yet. For now, create new stock entries in the web interface.",
   "noStorageLocation": "No storage location",
   "needsRefill": "Needs refill",

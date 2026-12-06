@@ -27,8 +27,10 @@ void main() {
         p.previewPicture!.thumbnailUrl,
         startsWith('//parts.example.com/media/cache/'),
       );
-      expect(p.datasheet!.name, 'CHONGCD11XSERIES.pdf');
-      expect(p.datasheet!.mediaUrl, startsWith('/media/part/'));
+      expect(
+        p.attachments.where((a) => a.isPdf).map((a) => a.name),
+        contains('CHONGCD11XSERIES.pdf'),
+      );
     });
 
     test('Liste', () {
@@ -111,7 +113,6 @@ void main() {
       expect(p.totalInstock, 4.5); // unbekannte Mengen nicht mitgezählt
       expect(p.lots.first.storageLocation, isNull);
       expect(p.parameters, isEmpty);
-      expect(p.datasheet, isNull);
     });
 
     test('Parameter ohne formatted', () {

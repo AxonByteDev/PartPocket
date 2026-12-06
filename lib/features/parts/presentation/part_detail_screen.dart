@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_providers.dart';
-import '../../../core/api/partdb_api.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/document_viewer.dart';
 import '../../../core/ui/failure_messages.dart';
@@ -125,21 +124,6 @@ class PartDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Datenblatt in der App anzeigen.
-void _openDocument(
-  BuildContext context,
-  PartDbApi? api,
-  String? mediaUrl,
-  String title,
-) {
-  final url = api?.resolveMediaUrl(mediaUrl);
-  if (url == null) {
-    openExternal(context, null);
-  } else {
-    showDocumentViewer(context, url, title: title);
-  }
-}
-
 /// Öffnet eine URL; zeigt bei Fehler eine Meldung.
 Future<void> openExternal(
   BuildContext context,
@@ -242,11 +226,9 @@ class _PartDetailBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final api = ref.watch(partDbApiProvider);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final date = DateFormat.yMd(locale);
     final dateTime = DateFormat.yMd(locale).add_Hm();
-    final datasheet = part.datasheet;
     final manufacturerUrl = part.manufacturerProductUrl;
     final baseCurrency = ref.watch(partDbInfoProvider).value?.baseCurrency;
 
@@ -368,38 +350,22 @@ class _PartDetailBody extends ConsumerWidget {
           ),
         ),
         _StatusChips(part: part),
-        if (datasheet != null || manufacturerUrl != null)
+        if (manufacturerUrl != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                if (datasheet != null)
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                    ),
-                    key: const Key('part.datasheet'),
-                    onPressed: () => _openDocument(
-                      context,
-                      api,
-                      datasheet.mediaUrl,
-                      datasheet.name,
-                    ),
-                    icon: const Icon(Icons.picture_as_pdf_outlined),
-                    label: Text(l.openDatasheet),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
                   ),
-                if (manufacturerUrl != null)
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                    ),
-                    onPressed: () =>
-                        openExternal(context, Uri.tryParse(manufacturerUrl)),
-                    icon: const Icon(Icons.factory_outlined),
-                    label: Text(l.openManufacturerPage),
-                  ),
+                  onPressed: () =>
+                      openExternal(context, Uri.tryParse(manufacturerUrl)),
+                  icon: const Icon(Icons.factory_outlined),
+                  label: Text(l.openManufacturerPage),
+                ),
               ],
             ),
           ),
