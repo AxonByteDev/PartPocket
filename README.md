@@ -199,11 +199,9 @@ Alle Pfade und Feldnamen der Part-DB-API stehen nur in `lib/core/api/`.
 
 ## Lizenz
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md): Nutzung, Änderung und Weitergabe
-sind für nicht-kommerzielle Zwecke erlaubt (u. a. privat, Hobby, Forschung,
-gemeinnützige Organisationen, Bildungseinrichtungen). Kommerzielle Nutzung
-braucht eine gesonderte Erlaubnis.
+[MIT](LICENSE): Nutzung, Änderung und Weitergabe sind frei erlaubt, auch
+kommerziell. Bedingung ist nur, dass der Copyright- und Lizenzhinweis
+erhalten bleibt.
 
-Hinweis: Das ist eine „Source-available“-Lizenz und keine
-OSI-Open-Source-Lizenz. PartPocket nutzt keinen Part-DB-Code, sondern spricht
+PartPocket nutzt keinen Part-DB-Code, sondern spricht
 nur mit dessen API. Die AGPL von Part-DB gilt deshalb nicht für diese App.
