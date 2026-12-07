@@ -6,7 +6,7 @@ Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
 > PartPocket ist ein unabhängiges Projekt und kein offizielles Produkt des
 > Part-DB-Projekts.
 
-**Status:** Version 1.0 in Vorbereitung für den App Store.
+**Status:** Version 1.0 ist [im App Store](https://apps.apple.com/app/id6843605999) erhältlich (iPhone, ab iOS 15).
 
 **Web:** [Projektseite](https://axonbytedev.github.io/PartPocket/) ·
 [Datenschutz](https://axonbytedev.github.io/PartPocket/privacy) ·

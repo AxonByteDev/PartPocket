@@ -106,7 +106,11 @@ html:not(.js) .langswitch { display: none; }
 }
 .btn svg { width: 20px; height: 20px; }
 .btn-light { background: #fff; color: var(--green-900); }
-.btn-soon { cursor: default; }
+.btn-store { padding: 9px 22px 9px 18px; }
+.btn-store svg { width: 26px; height: 26px; }
+.btn-store:hover { transform: translateY(-1px); background: var(--cream); }
+.store-label { display: flex; flex-direction: column; line-height: 1.1; font-size: 19px; font-weight: 700; }
+.store-label small { font-size: 11px; font-weight: 500; letter-spacing: 0.02em; }
 .btn-ghost { color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
 .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); }
 .badges { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; padding: 0; margin: 28px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.8); }
