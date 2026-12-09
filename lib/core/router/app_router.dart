@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../features/account/presentation/account_screen.dart';
+import '../../features/account/presentation/server_info_watcher.dart';
 import '../demo/screenshot_tour.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/onboarding_screen.dart';
@@ -11,6 +12,7 @@ import '../../features/auth/presentation/token_scan_screen.dart';
 import '../../features/inventory/presentation/inventory_screen.dart';
 import '../../features/parts/presentation/part_detail_screen.dart';
 import '../../features/parts/presentation/parts_search_screen.dart';
+import '../../features/parts/presentation/provider_import_screen.dart';
 import '../../features/projects/presentation/project_build_screen.dart';
 import '../../features/projects/presentation/projects_screen.dart';
 import '../../features/scanner/presentation/scan_screen.dart';
@@ -79,8 +81,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       ShellRoute(
-        builder: (context, state, child) =>
-            _MainShell(location: state.matchedLocation, child: child),
+        builder: (context, state, child) => ServerInfoWatcher(
+          child: _MainShell(location: state.matchedLocation, child: child),
+        ),
         routes: [
           GoRoute(
             path: '/parts',
@@ -89,6 +92,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'shopping',
                 builder: (_, _) => const ShoppingListScreen(),
+              ),
+              // Vor ':id', sonst würde „new“ als ID gelesen.
+              GoRoute(
+                path: 'new',
+                builder: (_, state) => ProviderImportScreen(
+                  initialKeyword: state.uri.queryParameters['q'],
+                ),
               ),
               GoRoute(
                 path: ':id',

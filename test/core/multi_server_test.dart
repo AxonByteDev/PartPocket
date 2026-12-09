@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:partpocket/core/api/api_providers.dart';
+import 'package:partpocket/core/api/models/partdb_info.dart';
 import 'package:partpocket/core/auth/credentials.dart';
 import 'package:partpocket/core/auth/session_controller.dart';
 import 'package:partpocket/core/auth/session_store.dart';
@@ -67,5 +68,75 @@ void main() {
     c.read(sessionControllerProvider.notifier).signedIn(_session('c.example'));
     expect(c.read(addServerModeProvider), isFalse);
     expect(active(), 'c.example');
+  });
+
+  test(
+    'Server-Infos aktualisieren Version und Titel des aktiven Profils',
+    () async {
+      final ctrl = c.read(sessionControllerProvider.notifier);
+      await ctrl.applyServerInfo(
+        const PartDbInfo(version: '2.16.0', title: 'Lager'),
+      );
+      final profile = c.read(sessionControllerProvider).value!.session!.profile;
+      expect(profile.serverVersion, '2.16.0');
+      expect(profile.displayName, 'Lager');
+      // dauerhaft gespeichert, anderes Profil unverändert
+      expect(
+        store.sessions['https://b.example']!.profile.serverVersion,
+        '2.16.0',
+      );
+      expect(
+        store.sessions['https://a.example']!.profile.serverVersion,
+        isNull,
+      );
+      // API-Instanz bleibt bestehen (kein Neuaufbau durch Profiländerung)
+      final api = c.read(partDbApiProvider);
+      // Versionswechsel liefert die alte Version (für den Hinweis).
+      expect(
+        await ctrl.applyServerInfo(
+          const PartDbInfo(version: '2.17.0', title: 'Lager'),
+        ),
+        '2.16.0',
+      );
+      expect(
+        await ctrl.applyServerInfo(
+          const PartDbInfo(version: '2.17.0', title: 'Lager'),
+        ),
+        isNull,
+      );
+      expect(c.read(partDbApiProvider), same(api));
+    },
+  );
+
+  test('abgewählte Anbieter werden je Server gespeichert', () async {
+    final ctrl = c.read(sessionControllerProvider.notifier);
+    await ctrl.setDeselectedProviders({'tme'});
+    expect(
+      c
+          .read(sessionControllerProvider)
+          .value!
+          .session!
+          .profile
+          .deselectedProviders,
+      {'tme'},
+    );
+    final stored = store.sessions['https://b.example']!.profile;
+    expect(stored.deselectedProviders, {'tme'});
+    expect(
+      store.sessions['https://a.example']!.profile.deselectedProviders,
+      isEmpty,
+    );
+    // übersteht Speichern/Laden als JSON
+    final json = stored.toJson();
+    expect(json['deselected_providers'], ['tme']);
+    expect(ServerProfile.fromJson(json).deselectedProviders, {'tme'});
+    // ältere gespeicherte Profile ohne das Feld
+    expect(
+      ServerProfile.fromJson({
+        'id': 'x',
+        'base_url': 'https://x.example',
+      }).deselectedProviders,
+      isEmpty,
+    );
   });
 }

@@ -26,8 +26,12 @@ List<Map<String, dynamic>> _list(Object? v) => v is List
 
 /// Referenz auf eine Struktur-Entität (Kategorie, Lagerort, Hersteller …).
 class EntityRef {
-  const EntityRef({required this.id, required this.name, String? fullPath})
-    : fullPath = fullPath ?? name;
+  const EntityRef({
+    required this.id,
+    required this.name,
+    String? fullPath,
+    this.parentId,
+  }) : fullPath = fullPath ?? name;
 
   static EntityRef? fromJson(Object? json) {
     final m = _map(json);
@@ -37,11 +41,22 @@ class EntityRef {
       id: id,
       name: _str(m['name']),
       fullPath: _strOrNull(m['full_path']),
+      parentId: _idFromRef(m['parent']),
     );
   }
 
+  /// ID aus einer Referenz: IRI (`/api/categories/5`) oder Objekt mit `id`.
+  static int? _idFromRef(Object? ref) => switch (ref) {
+    final String iri => int.tryParse(iri.split('/').last),
+    final Map<dynamic, dynamic> m when m['id'] is int => m['id'] as int,
+    _ => null,
+  };
+
   final int id;
   final String name;
+
+  /// Übergeordnetes Element (nur Kategorien/Lagerorte, wenn geliefert).
+  final int? parentId;
 
   /// z. B. "Passive Bauteile → Widerstände → SMD"
   final String fullPath;

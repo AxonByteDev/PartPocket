@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/api/api_failure.dart';
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/document_viewer.dart';
@@ -14,6 +15,7 @@ import '../../../core/ui/linkified_text.dart';
 import '../../../core/util/safe_url.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/parts_providers.dart';
+import '../data/parts_repository.dart';
 import 'part_widgets.dart';
 import 'move_stock_sheet.dart';
 import 'new_lot_sheet.dart';
@@ -69,6 +71,71 @@ class PartDetailScreen extends ConsumerWidget {
     }
   }
 
+  /// Bauteil in Part-DB löschen (mit Bestätigung).
+  Future<void> _deletePart(
+    BuildContext context,
+    WidgetRef ref,
+    Part part,
+  ) async {
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final stock = part.lots.isEmpty
+        ? null
+        : formatAmount(context, part.totalInstock, part.unit);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: Icon(Icons.delete_forever_outlined, color: scheme.error),
+        title: Text(l.partDeleteConfirmTitle),
+        content: Text(
+          [
+            l.partDeleteConfirmBody(part.name),
+            if (stock != null)
+              l.partDeleteConfirmStock(part.lots.length, stock),
+          ].join('\n\n'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancelButton),
+          ),
+          FilledButton(
+            key: const Key('part.delete.confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: scheme.error,
+              foregroundColor: scheme.onError,
+            ),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.partDelete),
+          ),
+        ],
+      ),
+    );
+    if (!(ok ?? false) || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    try {
+      await ref.read(partsRepositoryProvider).deletePart(part.id);
+      ref.read(partSearchProvider.notifier).removePart(part.id);
+      messenger.showSnackBar(SnackBar(content: Text(l.partDeleted(part.name))));
+      if (router.canPop()) {
+        router.pop();
+      } else {
+        router.go('/parts');
+      }
+    } on Object catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            e is ForbiddenFailure
+                ? l.errorPartDeleteForbidden
+                : [failureMessage(l, e), ?failureDetail(e)].join('\n'),
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -96,6 +163,24 @@ class PartDetailScreen extends ConsumerWidget {
                   child: ListTile(
                     leading: const Icon(Icons.add_a_photo_outlined),
                     title: Text(l.photoAdd),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                const PopupMenuDivider(),
+                PopupMenuItem(
+                  key: const Key('part.delete'),
+                  value: () => _deletePart(context, ref, async.value!),
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.delete_forever_outlined,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    title: Text(
+                      l.partDelete,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),
@@ -174,13 +259,8 @@ class _PartDetailBody extends ConsumerWidget {
         ),
       ),
     );
-    try {
-      final fresh = await ref.refresh(partDetailProvider(part.id).future);
-      // Liste aktualisieren, damit der neue Bestand dort ebenfalls stimmt.
-      ref.read(partSearchProvider.notifier).updatePart(fresh);
-    } on Object {
-      // Fehler zeigt die Detailansicht selbst an.
-    }
+    await _refresh(ref);
+    if (context.mounted) await _offerRemoveIfEmpty(context, ref, lot.id);
   }
 
   Future<void> _newLot(BuildContext context, WidgetRef ref) async {
@@ -201,8 +281,83 @@ class _PartDetailBody extends ConsumerWidget {
       context,
     ).showSnackBar(SnackBar(content: Text(l.moveDone(target.fullPath))));
     await _refresh(ref);
+    // Nach dem Umlagern der ganzen Menge bleibt die Quelle leer zurück.
+    if (context.mounted) await _offerRemoveIfEmpty(context, ref, lot.id);
   }
 
+  /// Ist der Bestand [lotId] nach einer Änderung leer, direkt anbieten, ihn
+  /// zu entfernen (Lagerort wird wieder frei).
+  Future<void> _offerRemoveIfEmpty(
+    BuildContext context,
+    WidgetRef ref,
+    int lotId,
+  ) async {
+    final lot = ref
+        .read(partDetailProvider(part.id))
+        .value
+        ?.lots
+        .where((l) => l.id == lotId)
+        .firstOrNull;
+    if (lot == null || lot.instockUnknown || lot.amount != 0) return;
+    await _deleteLot(context, ref, lot, nowEmpty: true);
+  }
+
+  /// Leeren Bestand aus dem Bauteil entfernen (Lagerort bleibt bestehen).
+  Future<void> _deleteLot(
+    BuildContext context,
+    WidgetRef ref,
+    PartLot lot, {
+    bool nowEmpty = false,
+  }) async {
+    final l = AppLocalizations.of(context);
+    final location = lot.storageLocation?.fullPath ?? l.noStorageLocation;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(nowEmpty ? l.lotNowEmptyTitle : l.lotDeleteConfirmTitle),
+        content: Text(l.lotDeleteConfirmBody(location)),
+        actions: [
+          TextButton(
+            key: const Key('lot.delete.cancel'),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(nowEmpty ? l.lotKeep : l.cancelButton),
+          ),
+          FilledButton(
+            key: const Key('lot.delete.confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.lotDelete),
+          ),
+        ],
+      ),
+    );
+    if (!(ok ?? false) || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(partsRepositoryProvider).deleteEmptyLot(lot.id);
+      messenger.showSnackBar(SnackBar(content: Text(l.lotDeleted(location))));
+    } on Object catch (e) {
+      final text = switch (e) {
+        StockChangeException(
+          error: StockChangeError.notEmpty,
+          :final available,
+        ) =>
+          context.mounted
+              ? l.errorLotNotEmpty(
+                  formatAmount(context, available ?? 0, part.unit),
+                )
+              : l.errorUnknown,
+        StockChangeException(error: StockChangeError.amountUnknown) =>
+          l.errorStockUnknown,
+        ForbiddenFailure() => l.errorLotDeleteForbidden,
+        _ => failureMessage(l, e),
+      };
+      messenger.showSnackBar(SnackBar(content: Text(text)));
+    }
+    await _refresh(ref);
+  }
+
+  /// Lädt das Bauteil neu und aktualisiert auch die Trefferliste, damit der
+  /// neue Bestand dort ebenfalls stimmt.
   Future<void> _refresh(WidgetRef ref) async {
     try {
       final fresh = await ref.refresh(partDetailProvider(part.id).future);
@@ -394,6 +549,13 @@ class _PartDetailBody extends ConsumerWidget {
                 l.move,
                 () => _move(context, ref, lot),
                 enabled: !lot.instockUnknown && lot.amount > 0,
+              ),
+              LotAction(
+                Icons.delete_outline,
+                l.lotDelete,
+                () => _deleteLot(context, ref, lot),
+                // Nur leere Bestände; der Lagerort selbst bleibt erhalten.
+                enabled: !lot.instockUnknown && lot.amount == 0,
               ),
             ],
           ),

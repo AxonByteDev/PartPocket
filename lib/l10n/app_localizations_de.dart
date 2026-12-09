@@ -971,4 +971,201 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chooseLocation => 'Lagerort wählen …';
+
+  @override
+  String get lotDelete => 'Bestand entfernen';
+
+  @override
+  String get lotDeleteConfirmTitle => 'Leeren Bestand entfernen?';
+
+  @override
+  String lotDeleteConfirmBody(String location) {
+    return 'Der Bestand in „$location“ wird aus diesem Bauteil entfernt. Der Lagerort selbst bleibt in Part-DB erhalten und ist danach wieder frei.';
+  }
+
+  @override
+  String lotDeleted(String location) {
+    return 'Bestand entfernt – $location ist wieder frei';
+  }
+
+  @override
+  String errorLotNotEmpty(String amount) {
+    return 'Der Bestand ist nicht mehr leer (inzwischen $amount). Es wurde nichts entfernt.';
+  }
+
+  @override
+  String get errorLotDeleteForbidden =>
+      'Keine Berechtigung zum Entfernen des Bestands. Bitte in Part-DB die Rechte des Benutzers für Bauteile bzw. die Stufe des API-Tokens prüfen.';
+
+  @override
+  String get lotNowEmptyTitle => 'Bestand ist jetzt leer – entfernen?';
+
+  @override
+  String get lotKeep => 'Behalten';
+
+  @override
+  String get pickerExpand => 'Aufklappen';
+
+  @override
+  String get pickerCollapse => 'Zuklappen';
+
+  @override
+  String get pickerSelect => 'Auswählen';
+
+  @override
+  String pickerChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterelemente',
+      one: '1 Unterelement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerImportTitle => 'Bauteil aus Anbieterdaten anlegen';
+
+  @override
+  String get providerSearchHint => 'Herstellernummer, Name oder EAN';
+
+  @override
+  String get providerScanTitle => 'Barcode der Tüte scannen';
+
+  @override
+  String get providerCameraUnavailable =>
+      'Kamera nicht verfügbar. Bitte die Herstellernummer von Hand eingeben.';
+
+  @override
+  String get providerIntro =>
+      'Oben wählst du, bei welchen Anbietern gesucht wird. Part-DB sucht dort und legt das Bauteil mit Beschreibung, Hersteller, Parametern, Datenblättern und Bildern an. Die App selbst spricht dabei nur mit deinem Server.';
+
+  @override
+  String get providerNoneConfigured =>
+      'Auf deinem Part-DB-Server ist kein Anbieter eingerichtet. Das geht in Part-DB in den Einstellungen der Info-Provider.';
+
+  @override
+  String get providerSearching => 'Suche bei den Anbietern …';
+
+  @override
+  String get providerNoResults =>
+      'Keine Treffer. Versuche es mit der genauen Herstellernummer.';
+
+  @override
+  String providerSource(String provider, String id) {
+    return 'Quelle: $provider ($id)';
+  }
+
+  @override
+  String get providerAlreadyExists =>
+      'Dieses Bauteil gibt es schon in Part-DB:';
+
+  @override
+  String get providerChooseCategory => 'Kategorie wählen (Pflicht) …';
+
+  @override
+  String providerCategoryHint(String category) {
+    return 'Anbieter-Kategorie: $category';
+  }
+
+  @override
+  String get providerCategoryRequired => 'Bitte eine Kategorie wählen.';
+
+  @override
+  String get providerLocationOptional => 'Lagerort (optional) …';
+
+  @override
+  String get providerCreate => 'Bauteil anlegen';
+
+  @override
+  String get providerCreating => 'Wird angelegt …';
+
+  @override
+  String get providerCreated => 'Bauteil angelegt';
+
+  @override
+  String providerCreatedLotFailed(String error) {
+    return 'Bauteil angelegt, aber der Bestand nicht: $error';
+  }
+
+  @override
+  String get errorProviderForbidden =>
+      'Keine Berechtigung. In Part-DB braucht der Benutzer die Rechte „Bauteile anlegen“ und „Bauteile aus Info-Providern anlegen“; API-Token brauchen mindestens die Stufe „Edit“.';
+
+  @override
+  String serverUpdated(String version, String previous) {
+    return 'Part-DB wurde auf $version aktualisiert (vorher $previous).';
+  }
+
+  @override
+  String get providerSelectAtLeastOne =>
+      'Bitte mindestens einen Anbieter auswählen.';
+
+  @override
+  String providerSkipped(String providers) {
+    return 'Übersprungen (Fehler beim Anbieter): $providers';
+  }
+
+  @override
+  String providerCreateCategory(String name) {
+    return 'Kategorie „$name“ anlegen';
+  }
+
+  @override
+  String get newCategoryTitle => 'Neue Kategorie';
+
+  @override
+  String get newCategoryName => 'Name';
+
+  @override
+  String get newCategoryLevelsHint =>
+      'Mehrere Ebenen mit „>“ trennen, z. B. Resistors > SMD';
+
+  @override
+  String get newCategoryParent => 'Oberkategorie';
+
+  @override
+  String get newCategoryTopLevel => 'Oberste Ebene (antippen zum Ändern)';
+
+  @override
+  String get newCategorySave => 'Anlegen';
+
+  @override
+  String get errorCategoryForbidden =>
+      'Keine Berechtigung zum Anlegen von Kategorien. Bitte in Part-DB die Rechte des Benutzers für Kategorien bzw. die Stufe des API-Tokens prüfen.';
+
+  @override
+  String get partDelete => 'Bauteil löschen';
+
+  @override
+  String get partDeleteConfirmTitle => 'Bauteil löschen?';
+
+  @override
+  String partDeleteConfirmBody(String name) {
+    return '„$name“ wird in Part-DB gelöscht – mit Beständen, Anhängen, Parametern und Einkaufsinformationen. Lagerorte und Kategorien bleiben erhalten.';
+  }
+
+  @override
+  String partDeleteConfirmStock(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Bestände',
+      one: '1 Bestand',
+    );
+    return 'Achtung: Es sind noch $_temp0 mit insgesamt $amount vorhanden.';
+  }
+
+  @override
+  String partDeleted(String name) {
+    return '„$name“ gelöscht';
+  }
+
+  @override
+  String get errorPartDeleteForbidden =>
+      'Keine Berechtigung zum Löschen von Bauteilen. Bitte in Part-DB die Rechte des Benutzers („Bauteile löschen“) bzw. die Stufe des API-Tokens prüfen.';
+
+  @override
+  String get providerDemoHint =>
+      'Demo: Suche z. B. nach „LM358“, „1N4148“, „BC547“, „ESP32“ oder „RC0805“ (gibt es schon). Die Anbieter und Treffer sind Beispieldaten.';
 }

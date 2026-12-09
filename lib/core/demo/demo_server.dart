@@ -49,12 +49,18 @@ class DemoServer implements HttpClientAdapter {
         ('GET', ['api', 'parts', final id]) => _json(
           data.partJson(data.part(int.parse(id))),
         ),
+        ('DELETE', ['api', 'parts', final id]) => _deleted(
+          () => data.deletePart(int.parse(id)),
+        ),
         ('GET', ['api', 'part_lots']) => _json(_page(data.findLots(q), q)),
         ('GET', ['api', 'part_lots', final id]) => _json(
           data.lotJson(data.lot(int.parse(id)), withPart: true),
         ),
         ('PATCH', ['api', 'part_lots', final id]) => _json(
           data.lotJson(data.patchLot(int.parse(id), body), withPart: true),
+        ),
+        ('DELETE', ['api', 'part_lots', final id]) => _deleted(
+          () => data.deleteLot(int.parse(id)),
         ),
         ('POST', ['api', 'part_lots']) => _json(
           data.lotJson(data.createLot(body), withPart: true),
@@ -70,6 +76,18 @@ class DemoServer implements HttpClientAdapter {
         ),
         ('GET', ['api', 'projects', final id, 'bom']) => _json(
           _page(data.bomJson(int.parse(id)), q),
+        ),
+        ('GET', ['api', 'info_providers']) => _json(data.infoProviders),
+        ('POST', ['api', 'info_providers', 'search']) => _json(
+          data.searchOffers(body),
+          201,
+        ),
+        ('POST', ['api', 'info_providers', 'create_part']) => _json(
+          data.createFromOffer(body),
+        ),
+        ('POST', ['api', 'categories']) => _json(
+          data.createCategory(body),
+          201,
         ),
         ('GET', ['api', 'categories']) => _json(
           _page(data.categories.map(data.entityJson).toList(), q),
@@ -161,6 +179,11 @@ class DemoServer implements HttpClientAdapter {
         },
       );
 
+  static ResponseBody _deleted(void Function() action) {
+    action();
+    return ResponseBody.fromString('', 204);
+  }
+
   static ResponseBody _status(int status) => ResponseBody.fromString(
     jsonEncode({'title': 'Not Found', 'status': status}),
     status,
@@ -183,7 +206,7 @@ final demoSession = Session(
     baseUrl: DemoServer.baseUrl,
     displayName: 'PartPocket Demo',
     userName: 'demo',
-    serverVersion: '2.15.0',
+    serverVersion: '2.21.3',
   ),
   credentials: const ApiTokenCredentials('demo'),
 );

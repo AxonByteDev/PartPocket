@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_providers.dart';
+import '../api/models/partdb_info.dart';
 import '../demo/demo_server.dart';
 import '../config/server_profile.dart';
 import 'credentials.dart';
@@ -81,6 +82,47 @@ class SessionController extends AsyncNotifier<SessionState> {
       if (s != null) return s;
     }
     return null;
+  }
+
+  /// Übernimmt aktuelle Angaben aus `/api/info` (Version, Titel) ins aktive
+  /// Profil. Bisher wurden sie nur beim Login gespeichert und blieben nach
+  /// einem Update des Servers veraltet.
+  ///
+  /// Liefert die bisherige Version, wenn sich die Version geändert hat
+  /// (für den Hinweis „Part-DB wurde aktualisiert“), sonst `null`.
+  Future<String?> applyServerInfo(PartDbInfo info) async {
+    final current = state.value?.session;
+    if (current == null || current.profile.id == demoProfileId) return null;
+    final p = current.profile;
+    if (p.serverVersion == info.version && p.displayName == info.title) {
+      return null;
+    }
+    await _store.updateProfile(
+      p.copyWith(serverVersion: info.version, displayName: info.title),
+    );
+    // Sitzung könnte inzwischen gewechselt haben; neuesten Stand ergänzen.
+    final now = state.value?.session;
+    if (now == null || now.profile.id != p.id) return null;
+    final updated = now.profile.copyWith(
+      serverVersion: info.version,
+      displayName: info.title,
+    );
+    state = AsyncData(SessionState(session: now.copyWith(profile: updated)));
+    final old = p.serverVersion;
+    return old != null && old != info.version ? old : null;
+  }
+
+  /// Abgewählte Anbieter für das aktive Profil merken.
+  Future<void> setDeselectedProviders(Set<String> keys) async {
+    final current = state.value?.session;
+    if (current == null) return;
+    final updated = current.profile.copyWith(deselectedProviders: {...keys});
+    if (current.profile.id != demoProfileId) {
+      await _store.updateProfile(updated);
+    }
+    final now = state.value?.session;
+    if (now == null || now.profile.id != updated.id) return;
+    state = AsyncData(SessionState(session: now.copyWith(profile: updated)));
   }
 
   /// Nach Token-Erneuerung: speichern, Zustand aktualisieren.

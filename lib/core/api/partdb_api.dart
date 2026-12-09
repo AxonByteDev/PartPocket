@@ -8,6 +8,7 @@ import 'api_cache.dart';
 import 'api_failure.dart';
 import 'error_mapper.dart';
 import 'models/attachment_type.dart';
+import 'models/info_provider.dart';
 import 'models/part.dart';
 import 'models/partdb_info.dart';
 import 'models/project.dart';
@@ -90,6 +91,16 @@ class PartDbApi {
   /// Parameter (inkl. `formatted`).
   Future<Part> getPart(int id) => _getJson('api/parts/$id').then(Part.fromJson);
 
+  /// Löscht ein Bauteil (`DELETE /api/parts/{id}`, Antwort 204). Part-DB
+  /// entfernt dabei auch seine Bestände; Lagerorte und Kategorien bleiben.
+  Future<void> deletePart(int id) async {
+    try {
+      await _dio.delete<void>('api/parts/$id');
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
   // ----------------------------------------------------------- Part lots
 
   Future<PartLot> getPartLot(int id) async {
@@ -119,6 +130,23 @@ class PartDbApi {
       final lot = PartLot.fromJson(res.data);
       if (lot == null) throw const UnknownFailure('invalid part lot');
       return lot;
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
+  /// Löscht einen Bestand (`DELETE /api/part_lots/{id}`, Antwort 204).
+  /// Der Lagerort selbst bleibt erhalten; nur die Zuordnung des Bauteils
+  /// zu diesem Lagerort verschwindet.
+  Future<void> deletePartLot(int id, {String? comment}) async {
+    try {
+      await _dio.delete<void>(
+        'api/part_lots/$id',
+        queryParameters: {
+          if (comment != null && comment.trim().isNotEmpty)
+            '_comment': comment.trim(),
+        },
+      );
     } on DioException catch (e) {
       throw mapDioException(e);
     }
@@ -189,7 +217,54 @@ class PartDbApi {
     parse: _parseLot,
   );
 
+  /// Legt eine Kategorie an (`POST /api/categories`), optional unterhalb
+  /// von [parentId].
+  Future<EntityRef> createCategory({required String name, int? parentId}) =>
+      _write(
+        'POST',
+        'api/categories',
+        {
+          'name': name,
+          'parent': ?(parentId == null ? null : categoryIri(parentId)),
+        },
+        parse: (json) {
+          final ref = EntityRef.fromJson(json);
+          if (ref == null) throw const UnknownFailure('invalid category');
+          return ref;
+        },
+      );
+
+  /// Ergänzt den vollständigen Pfad („Regal → Fach“) aus den
+  /// `parent`-Verweisen, wo der Server kein `full_path` liefert (Part-DB
+  /// lässt es bei `properties[]`-Abfragen weg).
+  static List<EntityRef> withComputedPaths(List<EntityRef> items) {
+    final byId = {for (final e in items) e.id: e};
+    final cache = <int, String>{};
+    String pathOf(EntityRef e, Set<int> seen) {
+      final known = cache[e.id];
+      if (known != null) return known;
+      final parent = e.parentId == null ? null : byId[e.parentId];
+      final path = parent == null || !seen.add(e.id)
+          ? e.fullPath
+          : '${pathOf(parent, seen)} → ${e.name}';
+      return cache[e.id] = path;
+    }
+
+    return [
+      for (final e in items)
+        e.parentId != null && e.fullPath == e.name
+            ? EntityRef(
+                id: e.id,
+                name: e.name,
+                fullPath: pathOf(e, {}),
+                parentId: e.parentId,
+              )
+            : e,
+    ];
+  }
+
   static String partIri(int id) => '/api/parts/$id';
+  static String categoryIri(int id) => '/api/categories/$id';
   static String storageLocationIri(int id) => '/api/storage_locations/$id';
   static String attachmentTypeIri(int id) => '/api/attachment_types/$id';
 
@@ -281,6 +356,72 @@ class PartDbApi {
     'api/part_lots',
     {'user_barcode': code, 'itemsPerPage': 5},
   ).then((l) => l.map(PartLot.fromJson).whereType<PartLot>().toList());
+
+  // ------------------------------------------------------ Info-Provider
+
+  /// `GET /api/info_providers` – aktive Datenquellen (DigiKey, LCSC, …).
+  /// Braucht die Berechtigung „Bauteile aus Info-Providern anlegen“.
+  Future<List<InfoProvider>> getInfoProviders() =>
+      _getListNetwork('api/info_providers', const {}).then(
+        (l) => l.map(InfoProvider.fromJson).whereType<InfoProvider>().toList(),
+      );
+
+  /// `POST /api/info_providers/search` – der Server fragt die Anbieter nach
+  /// [keyword] (Name, Herstellernummer oder EAN). Ohne [providers] nimmt
+  /// Part-DB die in den Systemeinstellungen festgelegten Standard-Anbieter.
+  Future<List<ProviderSearchResult>> searchInfoProviders(
+    String keyword, {
+    List<String>? providers,
+  }) async {
+    try {
+      final res = await _dio.post<dynamic>(
+        'api/info_providers/search',
+        data: {'keyword': keyword.trim(), 'providers': ?providers},
+        options: Options(
+          contentType: 'application/json',
+          // Anbieter können langsam sein.
+          receiveTimeout: const Duration(seconds: 90),
+        ),
+      );
+      final data = res.data;
+      final items = data is List ? data : (data is Map ? [data] : const []);
+      return items
+          .map(ProviderSearchResult.fromJson)
+          .whereType<ProviderSearchResult>()
+          .toList();
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
+
+  /// `POST /api/info_providers/create_part` (ab Part-DB 2.21.0): legt ein
+  /// Bauteil mit allen Daten des Anbieters an (Name, Beschreibung, Hersteller,
+  /// Parameter, Datenblätter, Bilder, Einkaufsinfos). Liefert die neue ID.
+  Future<int> createPartFromInfoProvider({
+    required String providerKey,
+    required String providerId,
+    required int categoryId,
+  }) async {
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        'api/info_providers/create_part',
+        data: {
+          'provider_key': providerKey,
+          'provider_id': providerId,
+          'category_id': categoryId,
+        },
+        options: Options(
+          contentType: 'application/json',
+          receiveTimeout: const Duration(seconds: 120),
+        ),
+      );
+      final id = res.data?['part_id'];
+      if (id is! int) throw const UnknownFailure('no part_id in response');
+      return id;
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    }
+  }
 
   // ------------------------------------------------------------ Projekte
 
@@ -402,15 +543,16 @@ class PartDbApi {
       final items = await _getList(path, {
         'page': page,
         'itemsPerPage': pageSize,
-        'properties[]': ['id', 'name', 'full_path'],
+        'properties[]': ['id', 'name', 'full_path', 'parent'],
       });
       result.addAll(items.map(EntityRef.fromJson).whereType<EntityRef>());
       if (items.length < pageSize) break;
     }
-    result.sort(
+    final withPaths = withComputedPaths(result);
+    withPaths.sort(
       (a, b) => a.fullPath.toLowerCase().compareTo(b.fullPath.toLowerCase()),
     );
-    return result;
+    return withPaths;
   }
 
   Future<List<Map<String, dynamic>>> _getListNetwork(

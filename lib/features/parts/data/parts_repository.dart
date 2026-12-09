@@ -47,6 +47,9 @@ enum StockChangeError {
   amountUnknown,
   insufficient,
   invalidAmount,
+
+  /// Bestand ist nicht leer und darf deshalb nicht gelöscht werden.
+  notEmpty,
 }
 
 class StockChangeException implements Exception {
@@ -123,6 +126,9 @@ class PartsRepository {
 
   Future<Part> getPart(int id) => _api.getPart(id);
 
+  /// Bauteil samt Beständen in Part-DB löschen.
+  Future<void> deletePart(int id) => _api.deletePart(id);
+
   Future<PartLot> getPartLot(int id) => _api.getPartLot(id);
 
   /// Entnimmt (negatives [delta]) oder fügt hinzu (positives [delta]).
@@ -153,6 +159,26 @@ class PartsRepository {
       );
     }
     return _api.updatePartLotAmount(lotId, newAmount, comment: comment);
+  }
+
+  /// Entfernt einen leeren Bestand aus dem Bauteil. Der Lagerort bleibt
+  /// in Part-DB bestehen und ist danach für dieses Bauteil wieder frei.
+  ///
+  /// Der Bestand wird unmittelbar vorher neu geladen: Wurde er zwischenzeitlich
+  /// (z. B. am PC) wieder aufgefüllt oder ist die Menge unbekannt, wird
+  /// nichts gelöscht.
+  Future<void> deleteEmptyLot(int lotId) async {
+    final lot = await _api.getPartLot(lotId);
+    if (lot.instockUnknown) {
+      throw const StockChangeException(StockChangeError.amountUnknown);
+    }
+    if (lot.amount != 0) {
+      throw StockChangeException(
+        StockChangeError.notEmpty,
+        available: lot.amount,
+      );
+    }
+    await _api.deletePartLot(lotId);
   }
 
   /// Umlagern von [amount] aus Bestand [fromLotId] nach [target].

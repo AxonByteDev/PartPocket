@@ -10,7 +10,9 @@ import 'package:partpocket/core/api/partdb_api.dart';
 import 'package:partpocket/core/auth/session_controller.dart';
 import 'package:partpocket/core/demo/demo_server.dart';
 import 'package:partpocket/core/ui/document_viewer.dart';
+import 'package:partpocket/core/api/models/part.dart';
 import 'package:partpocket/features/auth/presentation/onboarding_screen.dart';
+import 'package:partpocket/features/parts/data/provider_import_repository.dart';
 import 'package:partpocket/features/projects/data/projects_repository.dart';
 import 'package:partpocket/features/shopping/data/shopping_repository.dart';
 
@@ -75,6 +77,17 @@ void main() {
     final before = (await _api().getPart(8)).totalInstock;
     expect((await api.getPart(8)).totalInstock, before + 7);
 
+    // Leeren Bestand entfernen (Lagerort bleibt bestehen)
+    final empty = await api.createPartLot(
+      partId: 8,
+      storageLocationId: 4,
+      amount: 0,
+    );
+    final lotsBefore = (await api.getPart(8)).lots.length;
+    await api.deletePartLot(empty.id);
+    expect((await api.getPart(8)).lots.length, lotsBefore - 1);
+    expect((await api.getStorageLocation(4)).id, 4);
+
     await api.uploadPartAttachment(
       partId: 8,
       attachmentTypeId: 1,
@@ -89,6 +102,59 @@ void main() {
 
     // neue Demo = frische Daten
     expect((await _api().getPart(5)).totalInstock, 6);
+  });
+
+  test('Demo: Bauteil aus Beispiel-Anbieterdaten anlegen', () async {
+    final api = _api();
+    final repo = ProviderImportRepository(api);
+
+    final providers = await repo.providers();
+    expect(providers.map((p) => p.key), ['demo-dist', 'demo-catalog']);
+
+    // Je Anbieter einzeln gesucht, wie in der App
+    var r = await repo.search(
+      'lm358',
+      providers: ['demo-dist', 'demo-catalog'],
+    );
+    expect(r.failures, isEmpty);
+    expect(r.results.single.mpn, 'LM358P');
+    r = await repo.search('esp32', providers: ['demo-dist', 'demo-catalog']);
+    expect(r.results.single.providerKey, 'demo-catalog');
+    r = await repo.search('xyz', providers: ['demo-dist', 'demo-catalog']);
+    expect(r.results, isEmpty);
+
+    // vorhandenes Bauteil wird erkannt
+    final resistor = (await repo.search('RC0805')).results.single;
+    expect((await repo.existingParts(resistor)).single.id, 1);
+
+    // fehlende Kategorie samt Oberkategorie anlegen
+    final lm358 = (await repo.search('LM358P')).results.single;
+    final cats = await api.getAllCategories();
+    final plan = planCategory(lm358.category, cats)!;
+    expect(plan.names, ['Amplifier ICs', 'Operational Amplifiers']);
+    final cat = await repo.createCategoryPath(
+      plan.names,
+      parent: plan.parent,
+      existing: cats,
+    );
+    final after = await api.getAllCategories();
+    expect(
+      after.firstWhere((c) => c.id == cat.id).fullPath,
+      'Amplifier ICs → Operational Amplifiers',
+    );
+    expect(after.firstWhere((c) => c.id == cat.id).parentId, isNotNull);
+
+    final id = await repo.create(
+      lm358,
+      category: cat,
+      location: const EntityRef(id: 3, name: 'Fach 1'),
+      amount: 10,
+    );
+    final part = await api.getPart(id);
+    expect(part.name, 'LM358P');
+    expect(part.category?.id, cat.id);
+    expect(part.totalInstock, 10);
+    expect(part.attachments, isNotEmpty);
   });
 
   testWidgets('Demo starten, ansehen und beenden', (tester) async {
@@ -120,6 +186,8 @@ void main() {
 
     expect(find.byKey(const Key('demo.banner')), findsOneWidget);
     expect(find.text('NE555 Timer'), findsOneWidget);
+    // Bauteil aus Anbieterdaten gibt es auch in der Demo
+    expect(find.byKey(const Key('parts.newFromProvider')), findsOneWidget);
     // Demo wird nicht gespeichert
     expect(store.sessions, isEmpty);
 

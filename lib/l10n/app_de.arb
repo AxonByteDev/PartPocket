@@ -670,5 +670,154 @@
   "demoHint": "Ohne eigenen Server, mit Beispieldaten. Es wird nichts gespeichert.",
   "demoBanner": "Demo mit Beispieldaten – Änderungen werden nicht gespeichert.",
   "demoEnd": "Demo beenden",
-  "chooseLocation": "Lagerort wählen …"
+  "chooseLocation": "Lagerort wählen …",
+  "lotDelete": "Bestand entfernen",
+  "lotDeleteConfirmTitle": "Leeren Bestand entfernen?",
+  "lotDeleteConfirmBody": "Der Bestand in „{location}“ wird aus diesem Bauteil entfernt. Der Lagerort selbst bleibt in Part-DB erhalten und ist danach wieder frei.",
+  "@lotDeleteConfirmBody": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "lotDeleted": "Bestand entfernt – {location} ist wieder frei",
+  "@lotDeleted": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLotNotEmpty": "Der Bestand ist nicht mehr leer (inzwischen {amount}). Es wurde nichts entfernt.",
+  "@errorLotNotEmpty": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLotDeleteForbidden": "Keine Berechtigung zum Entfernen des Bestands. Bitte in Part-DB die Rechte des Benutzers für Bauteile bzw. die Stufe des API-Tokens prüfen.",
+  "lotNowEmptyTitle": "Bestand ist jetzt leer – entfernen?",
+  "lotKeep": "Behalten",
+  "pickerExpand": "Aufklappen",
+  "pickerCollapse": "Zuklappen",
+  "pickerSelect": "Auswählen",
+  "pickerChildCount": "{count, plural, =1{1 Unterelement} other{{count} Unterelemente}}",
+  "@pickerChildCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "providerImportTitle": "Bauteil aus Anbieterdaten anlegen",
+  "providerSearchHint": "Herstellernummer, Name oder EAN",
+  "providerScanTitle": "Barcode der Tüte scannen",
+  "providerCameraUnavailable": "Kamera nicht verfügbar. Bitte die Herstellernummer von Hand eingeben.",
+  "providerIntro": "Oben wählst du, bei welchen Anbietern gesucht wird. Part-DB sucht dort und legt das Bauteil mit Beschreibung, Hersteller, Parametern, Datenblättern und Bildern an. Die App selbst spricht dabei nur mit deinem Server.",
+  "providerNoneConfigured": "Auf deinem Part-DB-Server ist kein Anbieter eingerichtet. Das geht in Part-DB in den Einstellungen der Info-Provider.",
+  "providerSearching": "Suche bei den Anbietern …",
+  "providerNoResults": "Keine Treffer. Versuche es mit der genauen Herstellernummer.",
+  "providerSource": "Quelle: {provider} ({id})",
+  "@providerSource": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "providerAlreadyExists": "Dieses Bauteil gibt es schon in Part-DB:",
+  "providerChooseCategory": "Kategorie wählen (Pflicht) …",
+  "providerCategoryHint": "Anbieter-Kategorie: {category}",
+  "@providerCategoryHint": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "providerCategoryRequired": "Bitte eine Kategorie wählen.",
+  "providerLocationOptional": "Lagerort (optional) …",
+  "providerCreate": "Bauteil anlegen",
+  "providerCreating": "Wird angelegt …",
+  "providerCreated": "Bauteil angelegt",
+  "providerCreatedLotFailed": "Bauteil angelegt, aber der Bestand nicht: {error}",
+  "@providerCreatedLotFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorProviderForbidden": "Keine Berechtigung. In Part-DB braucht der Benutzer die Rechte „Bauteile anlegen“ und „Bauteile aus Info-Providern anlegen“; API-Token brauchen mindestens die Stufe „Edit“.",
+  "serverUpdated": "Part-DB wurde auf {version} aktualisiert (vorher {previous}).",
+  "@serverUpdated": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "providerSelectAtLeastOne": "Bitte mindestens einen Anbieter auswählen.",
+  "providerSkipped": "Übersprungen (Fehler beim Anbieter): {providers}",
+  "@providerSkipped": {
+    "placeholders": {
+      "providers": {
+        "type": "String"
+      }
+    }
+  },
+  "providerCreateCategory": "Kategorie „{name}“ anlegen",
+  "newCategoryTitle": "Neue Kategorie",
+  "newCategoryName": "Name",
+  "newCategoryLevelsHint": "Mehrere Ebenen mit „>“ trennen, z. B. Resistors > SMD",
+  "newCategoryParent": "Oberkategorie",
+  "newCategoryTopLevel": "Oberste Ebene (antippen zum Ändern)",
+  "newCategorySave": "Anlegen",
+  "errorCategoryForbidden": "Keine Berechtigung zum Anlegen von Kategorien. Bitte in Part-DB die Rechte des Benutzers für Kategorien bzw. die Stufe des API-Tokens prüfen.",
+  "@providerCreateCategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partDelete": "Bauteil löschen",
+  "partDeleteConfirmTitle": "Bauteil löschen?",
+  "partDeleteConfirmBody": "„{name}“ wird in Part-DB gelöscht – mit Beständen, Anhängen, Parametern und Einkaufsinformationen. Lagerorte und Kategorien bleiben erhalten.",
+  "partDeleteConfirmStock": "Achtung: Es sind noch {count, plural, =1{1 Bestand} other{{count} Bestände}} mit insgesamt {amount} vorhanden.",
+  "partDeleted": "„{name}“ gelöscht",
+  "errorPartDeleteForbidden": "Keine Berechtigung zum Löschen von Bauteilen. Bitte in Part-DB die Rechte des Benutzers („Bauteile löschen“) bzw. die Stufe des API-Tokens prüfen.",
+  "@partDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@partDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@partDeleteConfirmStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "providerDemoHint": "Demo: Suche z. B. nach „LM358“, „1N4148“, „BC547“, „ESP32“ oder „RC0805“ (gibt es schon). Die Anbieter und Treffer sind Beispieldaten."
 }

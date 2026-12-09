@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/models/part.dart';
 import '../../../core/ui/failure_messages.dart';
 import '../../../l10n/app_localizations.dart';
+import '../application/part_creation_providers.dart';
 import '../application/parts_providers.dart';
 import 'entity_picker_sheet.dart';
 import 'part_widgets.dart';
@@ -92,6 +93,13 @@ class _PartsSearchScreenState extends ConsumerState<PartsSearchScreen> {
       appBar: AppBar(
         title: Text(l.navParts),
         actions: [
+          if (ref.watch(canCreateFromProviderProvider))
+            IconButton(
+              key: const Key('parts.newFromProvider'),
+              tooltip: l.providerImportTitle,
+              icon: const Icon(Icons.add_circle_outline),
+              onPressed: () => context.push('/parts/new'),
+            ),
           IconButton(
             key: const Key('parts.shopping'),
             tooltip: l.shoppingTitle,

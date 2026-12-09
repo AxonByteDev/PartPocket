@@ -7,14 +7,37 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_providers.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/config/server_profile.dart';
+import '../application/server_info_refresh.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Konto: Anzeige von Benutzer/Server, Logout.
-class AccountScreen extends ConsumerWidget {
+class AccountScreen extends ConsumerStatefulWidget {
   const AccountScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AccountScreen> createState() => _AccountScreenState();
+}
+
+class _AccountScreenState extends ConsumerState<AccountScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Server-Version usw. bei jedem Öffnen neu abfragen: Nach einem Update
+    // von Part-DB soll hier nicht die Version vom Login stehen bleiben.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshServerInfo());
+  }
+
+  Future<void> _refreshServerInfo() async {
+    final update = await refreshServerInfo(ref);
+    if (update == null || !mounted) return;
+    final l = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l.serverUpdated(update.to, update.from))),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final session = ref.watch(sessionControllerProvider).value?.session;
     if (session == null) return const Scaffold();
@@ -23,63 +46,67 @@ class AccountScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l.navAccount)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.person)),
-                  title: Text(
-                    profile.userName != null
-                        ? l.loggedInAs(profile.userName!)
-                        : l.loggedIn,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  subtitle: Text(profile.displayName ?? profile.host),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.dns_outlined),
-                  title: Text(l.serverLabel),
-                  subtitle: Text(profile.baseUrl.toString()),
-                ),
-                if (profile.serverVersion != null)
+      body: RefreshIndicator(
+        onRefresh: _refreshServerInfo,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(16),
+          children: [
+            Card(
+              child: Column(
+                children: [
                   ListTile(
-                    leading: const Icon(Icons.info_outline),
-                    title: Text(l.versionLabel),
-                    subtitle: Text(l.serverVersion(profile.serverVersion!)),
+                    leading: const CircleAvatar(child: Icon(Icons.person)),
+                    title: Text(
+                      profile.userName != null
+                          ? l.loggedInAs(profile.userName!)
+                          : l.loggedIn,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    subtitle: Text(profile.displayName ?? profile.host),
                   ),
-                ListTile(
-                  leading: const Icon(Icons.verified_user_outlined),
-                  title: Text(l.authMethodLabel),
-                  subtitle: Text(switch (session.credentials) {
-                    OAuthCredentials() => l.authMethodOAuth,
-                    ApiTokenCredentials() => l.authMethodApiToken,
-                  }),
-                ),
-              ],
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.dns_outlined),
+                    title: Text(l.serverLabel),
+                    subtitle: Text(profile.baseUrl.toString()),
+                  ),
+                  if (profile.serverVersion != null)
+                    ListTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: Text(l.versionLabel),
+                      subtitle: Text(l.serverVersion(profile.serverVersion!)),
+                    ),
+                  ListTile(
+                    leading: const Icon(Icons.verified_user_outlined),
+                    title: Text(l.authMethodLabel),
+                    subtitle: Text(switch (session.credentials) {
+                      OAuthCredentials() => l.authMethodOAuth,
+                      ApiTokenCredentials() => l.authMethodApiToken,
+                    }),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 24),
-          _ServersCard(activeId: profile.id),
-          const SizedBox(height: 24),
-          if (ref.watch(isDemoProvider))
-            FilledButton.icon(
-              key: const Key('demo.end'),
-              onPressed: () =>
-                  ref.read(sessionControllerProvider.notifier).logout(),
-              icon: const Icon(Icons.stop_circle_outlined),
-              label: Text(l.demoEnd),
-            )
-          else
-            OutlinedButton.icon(
-              onPressed: () => _confirmLogout(context, ref),
-              icon: const Icon(Icons.logout),
-              label: Text(l.logoutButton),
-            ),
-        ],
+            const SizedBox(height: 24),
+            _ServersCard(activeId: profile.id),
+            const SizedBox(height: 24),
+            if (ref.watch(isDemoProvider))
+              FilledButton.icon(
+                key: const Key('demo.end'),
+                onPressed: () =>
+                    ref.read(sessionControllerProvider.notifier).logout(),
+                icon: const Icon(Icons.stop_circle_outlined),
+                label: Text(l.demoEnd),
+              )
+            else
+              OutlinedButton.icon(
+                onPressed: () => _confirmLogout(context, ref),
+                icon: const Icon(Icons.logout),
+                label: Text(l.logoutButton),
+              ),
+          ],
+        ),
       ),
     );
   }

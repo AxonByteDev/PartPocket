@@ -108,6 +108,12 @@ class MemorySessionStore implements SessionStore {
   }
 
   @override
+  Future<void> updateProfile(ServerProfile profile) async {
+    final s = sessions[profile.id];
+    if (s != null) sessions[profile.id] = s.copyWith(profile: profile);
+  }
+
+  @override
   Future<void> clearSession() async {
     if (activeId != null) sessions.remove(activeId);
     activeId = null;

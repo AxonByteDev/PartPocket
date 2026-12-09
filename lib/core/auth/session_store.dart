@@ -25,6 +25,10 @@ abstract interface class SessionStore {
   Future<void> saveSession(Session session);
   Future<void> updateCredentials(String profileId, Credentials credentials);
 
+  /// Aktualisiert die gespeicherten Profildaten (z. B. Server-Version nach
+  /// einem Update von Part-DB). Unbekannte Profile werden ignoriert.
+  Future<void> updateProfile(ServerProfile profile);
+
   /// Entfernt das aktive Profil (Logout) samt Zugangsdaten.
   Future<void> clearSession();
 
@@ -160,6 +164,13 @@ class SecureSessionStore implements SessionStore {
         key: _credentialsKey(profileId),
         value: jsonEncode(credentials.toJson()),
       );
+
+  @override
+  Future<void> updateProfile(ServerProfile profile) async {
+    final key = _profileKey(profile.id);
+    if (await _storage.read(key: key) == null) return;
+    await _storage.write(key: key, value: jsonEncode(profile.toJson()));
+  }
 
   @override
   Future<void> clearSession() async {

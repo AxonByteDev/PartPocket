@@ -90,6 +90,36 @@ class DemoPart {
   DemoAttachment? picture;
 }
 
+/// Angebot eines Beispiel-Anbieters („Info-Provider“) der Demo.
+class DemoOffer {
+  const DemoOffer({
+    required this.provider,
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.manufacturer,
+    required this.mpn,
+    required this.category,
+    this.footprint,
+    this.image,
+    this.params = const [],
+    this.price = 0.1,
+  });
+  final String provider;
+  final String id;
+  final String name;
+  final String description;
+  final String manufacturer;
+  final String mpn;
+
+  /// Wie bei echten Anbietern ein Text, ggf. mit „ -> “ als Pfad.
+  final String category;
+  final String? footprint;
+  final String? image;
+  final List<(String, String)> params;
+  final double price;
+}
+
 class DemoBom {
   const DemoBom(
     this.id,
@@ -141,7 +171,7 @@ class DemoData {
   int _nextId = 1000;
 
   Map<String, dynamic> get info => {
-    'version': '2.15.0',
+    'version': '2.21.3',
     'title': 'PartPocket Demo',
     'base_currency': 'EUR',
   };
@@ -477,6 +507,192 @@ class DemoData {
     return l;
   }
 
+  void deleteLot(int id) => lots.remove(lot(id));
+
+  // ------------------------------------------- Info-Provider (Beispiele)
+
+  List<Map<String, dynamic>> get infoProviders => [
+    {'key': 'demo-dist', 'name': _t('Demo-Distributor', 'Demo distributor')},
+    {'key': 'demo-catalog', 'name': _t('Demo-Katalog', 'Demo catalogue')},
+  ];
+
+  String _providerName(String key) =>
+      infoProviders.firstWhere((p) => p['key'] == key)['name'] as String;
+
+  /// Beispielangebote. Kategorien wie bei echten Anbietern auf Englisch:
+  /// teils mit Pfad („A -> B“), teils nur die unterste Ebene.
+  late final List<DemoOffer> offers = [
+    DemoOffer(
+      provider: 'demo-dist',
+      id: 'DD-LM358P',
+      name: 'LM358P',
+      description: _t(
+        'Doppelter Operationsverstärker, DIP-8',
+        'Dual operational amplifier, DIP-8',
+      ),
+      manufacturer: 'Texas Instruments',
+      mpn: 'LM358P',
+      category: 'Amplifier ICs -> Operational Amplifiers',
+      footprint: 'DIP-8',
+      image: 'ic.png',
+      params: [(_t('Versorgung', 'Supply'), '3 … 32 V')],
+      price: 0.42,
+    ),
+    DemoOffer(
+      provider: 'demo-dist',
+      id: 'DD-1N4148',
+      name: '1N4148',
+      description: _t(
+        'Kleinsignal-Schaltdiode, 100 V, 200 mA',
+        'Small signal switching diode, 100 V, 200 mA',
+      ),
+      manufacturer: 'onsemi',
+      mpn: '1N4148',
+      category: 'Diodes -> Small Signal Diodes',
+      footprint: 'DO-35',
+      price: 0.05,
+    ),
+    DemoOffer(
+      provider: 'demo-dist',
+      id: 'DD-RC0805FR-0710KL',
+      name: 'RC0805FR-0710KL',
+      description: _t(
+        'Dickschicht-Widerstand 10 kΩ, 1 %, 0805',
+        'Thick film resistor 10 kΩ, 1 %, 0805',
+      ),
+      manufacturer: 'YAGEO',
+      mpn: 'RC0805FR-0710KL',
+      category: 'Resistors',
+      footprint: '0805',
+      image: 'resistor.png',
+    ),
+    DemoOffer(
+      provider: 'demo-catalog',
+      id: 'DC-BC547B',
+      name: 'BC547B',
+      description: _t(
+        'NPN-Transistor, 45 V, 100 mA, TO-92',
+        'NPN transistor, 45 V, 100 mA, TO-92',
+      ),
+      manufacturer: 'onsemi',
+      mpn: 'BC547B',
+      category: 'Bipolar Transistors - BJT',
+      footprint: 'TO-92',
+      price: 0.08,
+    ),
+    DemoOffer(
+      provider: 'demo-catalog',
+      id: 'DC-ESP32-C3-DEVKITM-1',
+      name: 'ESP32-C3-DevKitM-1',
+      description: _t(
+        'Entwicklungsboard mit ESP32-C3, WLAN und Bluetooth LE',
+        'Development board with ESP32-C3, Wi-Fi and Bluetooth LE',
+      ),
+      manufacturer: 'Espressif',
+      mpn: 'ESP32-C3-DEVKITM-1',
+      category: 'Modules',
+      image: 'esp32.png',
+      price: 7.9,
+    ),
+  ];
+
+  Map<String, dynamic> offerJson(DemoOffer o) => {
+    'provider_key': o.provider,
+    'provider_id': o.id,
+    'name': o.name,
+    'description': o.description,
+    'category': o.category,
+    'manufacturer': o.manufacturer,
+    'mpn': o.mpn,
+    'footprint': o.footprint,
+  };
+
+  /// `POST /api/info_providers/search` über die Beispielangebote
+  /// (Suchbegriffe z. B. „LM358“, „BC547“, „ESP32“).
+  List<Map<String, dynamic>> searchOffers(Map<String, dynamic> body) {
+    final keyword = '${body['keyword'] ?? ''}'.trim().toLowerCase();
+    if (keyword.isEmpty) throw const FormatException('keyword');
+    final keys = (body['providers'] as List?)?.whereType<String>().toSet();
+    final pool = offers
+        .where((o) => keys == null || keys.contains(o.provider))
+        .toList();
+    return pool
+        .where(
+          (o) => [
+            o.name,
+            o.mpn,
+            o.description,
+            o.manufacturer,
+          ].any((s) => s.toLowerCase().contains(keyword)),
+        )
+        .map(offerJson)
+        .toList();
+  }
+
+  /// `POST /api/info_providers/create_part`.
+  Map<String, dynamic> createFromOffer(Map<String, dynamic> body) {
+    final o =
+        offers
+            .where(
+              (o) =>
+                  o.provider == body['provider_key'] &&
+                  o.id == body['provider_id'],
+            )
+            .firstOrNull ??
+        (throw const DemoNotFound());
+    final categoryId = body['category_id'];
+    if (categoryId is! int) throw const FormatException('category_id');
+    final p = DemoPart(
+      _nextId++,
+      o.name,
+      category(categoryId),
+      description: o.description,
+      manufacturer: o.manufacturer,
+      mpn: o.mpn,
+      footprint: o.footprint,
+      params: o.params,
+      order: DemoOrder(_providerName(o.provider), o.id, [(1, o.price)]),
+    );
+    if (o.image case final image?) {
+      p.picture = DemoAttachment(
+        _nextId++,
+        _t('Bild', 'Image'),
+        image,
+        picture: true,
+      );
+      p.attachments.add(p.picture!);
+    }
+    final datasheet = '${o.mpn}_datasheet.pdf';
+    p.attachments.add(DemoAttachment(_nextId++, datasheet, datasheet));
+    parts.add(p);
+    return {
+      'status': 'created',
+      'dry_run': false,
+      'changes': const [],
+      'part_id': p.id,
+    };
+  }
+
+  /// `POST /api/categories`.
+  Map<String, dynamic> createCategory(Map<String, dynamic> body) {
+    final name = '${body['name'] ?? ''}'.trim();
+    if (name.isEmpty) throw const FormatException('name');
+    final parentIri = body['parent'];
+    final e = DemoEntity(
+      _nextId++,
+      name,
+      parent: parentIri == null ? null : category(_iriId(parentIri)),
+    );
+    categories.add(e);
+    return entityJson(e);
+  }
+
+  void deletePart(int id) {
+    final p = part(id);
+    lots.removeWhere((l) => l.part == p);
+    parts.remove(p);
+  }
+
   DemoLot createLot(Map<String, dynamic> body) {
     final l = DemoLot(
       _nextId++,
@@ -509,6 +725,10 @@ class DemoData {
     'id': e.id,
     'name': e.name,
     'full_path': e.fullPath,
+    if (e.parent case final parent?)
+      'parent':
+          '/api/${categories.contains(e) ? 'categories' : 'storage_locations'}'
+          '/${parent.id}',
   };
 
   Map<String, dynamic> attachmentJson(DemoAttachment a) => {

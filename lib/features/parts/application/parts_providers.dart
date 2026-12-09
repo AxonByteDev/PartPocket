@@ -136,6 +136,14 @@ class PartSearchController extends Notifier<PartSearchState> {
     state = state.copyWith(items: [...state.items]..[i] = part);
   }
 
+  /// Entfernt ein gelöschtes Bauteil aus der Ergebnisliste.
+  void removePart(int id) {
+    if (!state.items.any((p) => p.id == id)) return;
+    state = state.copyWith(
+      items: state.items.where((p) => p.id != id).toList(),
+    );
+  }
+
   Future<void> loadMore() async {
     final cursor = state.cursor;
     if (state.loading ||

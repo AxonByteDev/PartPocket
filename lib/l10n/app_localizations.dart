@@ -1699,6 +1699,300 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Lagerort wählen …'**
   String get chooseLocation;
+
+  /// No description provided for @lotDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand entfernen'**
+  String get lotDelete;
+
+  /// No description provided for @lotDeleteConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Leeren Bestand entfernen?'**
+  String get lotDeleteConfirmTitle;
+
+  /// No description provided for @lotDeleteConfirmBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Bestand in „{location}“ wird aus diesem Bauteil entfernt. Der Lagerort selbst bleibt in Part-DB erhalten und ist danach wieder frei.'**
+  String lotDeleteConfirmBody(String location);
+
+  /// No description provided for @lotDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand entfernt – {location} ist wieder frei'**
+  String lotDeleted(String location);
+
+  /// No description provided for @errorLotNotEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Bestand ist nicht mehr leer (inzwischen {amount}). Es wurde nichts entfernt.'**
+  String errorLotNotEmpty(String amount);
+
+  /// No description provided for @errorLotDeleteForbidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Berechtigung zum Entfernen des Bestands. Bitte in Part-DB die Rechte des Benutzers für Bauteile bzw. die Stufe des API-Tokens prüfen.'**
+  String get errorLotDeleteForbidden;
+
+  /// No description provided for @lotNowEmptyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand ist jetzt leer – entfernen?'**
+  String get lotNowEmptyTitle;
+
+  /// No description provided for @lotKeep.
+  ///
+  /// In de, this message translates to:
+  /// **'Behalten'**
+  String get lotKeep;
+
+  /// No description provided for @pickerExpand.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufklappen'**
+  String get pickerExpand;
+
+  /// No description provided for @pickerCollapse.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuklappen'**
+  String get pickerCollapse;
+
+  /// No description provided for @pickerSelect.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswählen'**
+  String get pickerSelect;
+
+  /// No description provided for @pickerChildCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Unterelement} other{{count} Unterelemente}}'**
+  String pickerChildCount(int count);
+
+  /// No description provided for @providerImportTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil aus Anbieterdaten anlegen'**
+  String get providerImportTitle;
+
+  /// No description provided for @providerSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Herstellernummer, Name oder EAN'**
+  String get providerSearchHint;
+
+  /// No description provided for @providerScanTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Barcode der Tüte scannen'**
+  String get providerScanTitle;
+
+  /// No description provided for @providerCameraUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Kamera nicht verfügbar. Bitte die Herstellernummer von Hand eingeben.'**
+  String get providerCameraUnavailable;
+
+  /// No description provided for @providerIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Oben wählst du, bei welchen Anbietern gesucht wird. Part-DB sucht dort und legt das Bauteil mit Beschreibung, Hersteller, Parametern, Datenblättern und Bildern an. Die App selbst spricht dabei nur mit deinem Server.'**
+  String get providerIntro;
+
+  /// No description provided for @providerNoneConfigured.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf deinem Part-DB-Server ist kein Anbieter eingerichtet. Das geht in Part-DB in den Einstellungen der Info-Provider.'**
+  String get providerNoneConfigured;
+
+  /// No description provided for @providerSearching.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche bei den Anbietern …'**
+  String get providerSearching;
+
+  /// No description provided for @providerNoResults.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Treffer. Versuche es mit der genauen Herstellernummer.'**
+  String get providerNoResults;
+
+  /// No description provided for @providerSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Quelle: {provider} ({id})'**
+  String providerSource(String provider, String id);
+
+  /// No description provided for @providerAlreadyExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Bauteil gibt es schon in Part-DB:'**
+  String get providerAlreadyExists;
+
+  /// No description provided for @providerChooseCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie wählen (Pflicht) …'**
+  String get providerChooseCategory;
+
+  /// No description provided for @providerCategoryHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Anbieter-Kategorie: {category}'**
+  String providerCategoryHint(String category);
+
+  /// No description provided for @providerCategoryRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Kategorie wählen.'**
+  String get providerCategoryRequired;
+
+  /// No description provided for @providerLocationOptional.
+  ///
+  /// In de, this message translates to:
+  /// **'Lagerort (optional) …'**
+  String get providerLocationOptional;
+
+  /// No description provided for @providerCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil anlegen'**
+  String get providerCreate;
+
+  /// No description provided for @providerCreating.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird angelegt …'**
+  String get providerCreating;
+
+  /// No description provided for @providerCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil angelegt'**
+  String get providerCreated;
+
+  /// No description provided for @providerCreatedLotFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil angelegt, aber der Bestand nicht: {error}'**
+  String providerCreatedLotFailed(String error);
+
+  /// No description provided for @errorProviderForbidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Berechtigung. In Part-DB braucht der Benutzer die Rechte „Bauteile anlegen“ und „Bauteile aus Info-Providern anlegen“; API-Token brauchen mindestens die Stufe „Edit“.'**
+  String get errorProviderForbidden;
+
+  /// No description provided for @serverUpdated.
+  ///
+  /// In de, this message translates to:
+  /// **'Part-DB wurde auf {version} aktualisiert (vorher {previous}).'**
+  String serverUpdated(String version, String previous);
+
+  /// No description provided for @providerSelectAtLeastOne.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte mindestens einen Anbieter auswählen.'**
+  String get providerSelectAtLeastOne;
+
+  /// No description provided for @providerSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersprungen (Fehler beim Anbieter): {providers}'**
+  String providerSkipped(String providers);
+
+  /// No description provided for @providerCreateCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Kategorie „{name}“ anlegen'**
+  String providerCreateCategory(String name);
+
+  /// No description provided for @newCategoryTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Kategorie'**
+  String get newCategoryTitle;
+
+  /// No description provided for @newCategoryName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get newCategoryName;
+
+  /// No description provided for @newCategoryLevelsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehrere Ebenen mit „>“ trennen, z. B. Resistors > SMD'**
+  String get newCategoryLevelsHint;
+
+  /// No description provided for @newCategoryParent.
+  ///
+  /// In de, this message translates to:
+  /// **'Oberkategorie'**
+  String get newCategoryParent;
+
+  /// No description provided for @newCategoryTopLevel.
+  ///
+  /// In de, this message translates to:
+  /// **'Oberste Ebene (antippen zum Ändern)'**
+  String get newCategoryTopLevel;
+
+  /// No description provided for @newCategorySave.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get newCategorySave;
+
+  /// No description provided for @errorCategoryForbidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Berechtigung zum Anlegen von Kategorien. Bitte in Part-DB die Rechte des Benutzers für Kategorien bzw. die Stufe des API-Tokens prüfen.'**
+  String get errorCategoryForbidden;
+
+  /// No description provided for @partDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil löschen'**
+  String get partDelete;
+
+  /// No description provided for @partDeleteConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bauteil löschen?'**
+  String get partDeleteConfirmTitle;
+
+  /// No description provided for @partDeleteConfirmBody.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ wird in Part-DB gelöscht – mit Beständen, Anhängen, Parametern und Einkaufsinformationen. Lagerorte und Kategorien bleiben erhalten.'**
+  String partDeleteConfirmBody(String name);
+
+  /// No description provided for @partDeleteConfirmStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Achtung: Es sind noch {count, plural, =1{1 Bestand} other{{count} Bestände}} mit insgesamt {amount} vorhanden.'**
+  String partDeleteConfirmStock(int count, String amount);
+
+  /// No description provided for @partDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ gelöscht'**
+  String partDeleted(String name);
+
+  /// No description provided for @errorPartDeleteForbidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Berechtigung zum Löschen von Bauteilen. Bitte in Part-DB die Rechte des Benutzers („Bauteile löschen“) bzw. die Stufe des API-Tokens prüfen.'**
+  String get errorPartDeleteForbidden;
+
+  /// No description provided for @providerDemoHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Demo: Suche z. B. nach „LM358“, „1N4148“, „BC547“, „ESP32“ oder „RC0805“ (gibt es schon). Die Anbieter und Treffer sind Beispieldaten.'**
+  String get providerDemoHint;
 }
 
 class _AppLocalizationsDelegate

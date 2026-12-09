@@ -247,6 +247,7 @@ void main() {
           'id',
           'name',
           'full_path',
+          'parent',
         ]);
         return FakeResponse(200, [
           {'id': 2, 'name': 'B', 'full_path': 'Z → B'},
@@ -256,6 +257,68 @@ void main() {
       final cats = await big.getAllCategories();
       expect(cats.map((c) => c.id), [1, 2]);
       expect(calls, 1);
+    });
+  });
+
+  group('Leeren Bestand entfernen', () {
+    void lotAmount(double amount, {bool unknown = false}) =>
+        http.onJson('GET', '/api/part_lots/221', 200, {
+          ...fixture('part_lot_221.json') as Map<String, dynamic>,
+          'amount': amount,
+          'instock_unknown': unknown,
+        });
+
+    test(
+      'Menge 0: DELETE auf den Bestand, Lagerort bleibt unberührt',
+      () async {
+        lotAmount(0);
+        http.onJson('DELETE', '/api/part_lots/221', 204, null);
+        await repo.deleteEmptyLot(221);
+        expect(http.requests.map((r) => '${r.method} ${r.uri.path}'), [
+          'GET /api/part_lots/221',
+          'DELETE /api/part_lots/221',
+        ]);
+      },
+    );
+
+    test('inzwischen wieder befüllt: nichts löschen', () async {
+      lotAmount(4);
+      await expectLater(
+        repo.deleteEmptyLot(221),
+        throwsA(
+          isA<StockChangeException>()
+              .having((e) => e.error, 'error', StockChangeError.notEmpty)
+              .having((e) => e.available, 'available', 4),
+        ),
+      );
+      expect(http.requests.where((r) => r.method == 'DELETE'), isEmpty);
+    });
+
+    test('Menge unbekannt: nichts löschen', () async {
+      lotAmount(0, unknown: true);
+      await expectLater(
+        repo.deleteEmptyLot(221),
+        throwsA(
+          isA<StockChangeException>().having(
+            (e) => e.error,
+            'error',
+            StockChangeError.amountUnknown,
+          ),
+        ),
+      );
+      expect(http.requests.where((r) => r.method == 'DELETE'), isEmpty);
+    });
+
+    test('keine Berechtigung: ForbiddenFailure', () async {
+      lotAmount(0);
+      http.onJson('DELETE', '/api/part_lots/221', 403, {
+        'title': 'Forbidden',
+        'status': 403,
+      });
+      await expectLater(
+        repo.deleteEmptyLot(221),
+        throwsA(isA<ForbiddenFailure>()),
+      );
     });
   });
 }

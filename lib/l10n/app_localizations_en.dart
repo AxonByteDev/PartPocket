@@ -965,4 +965,199 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chooseLocation => 'Choose location …';
+
+  @override
+  String get lotDelete => 'Remove stock entry';
+
+  @override
+  String get lotDeleteConfirmTitle => 'Remove empty stock entry?';
+
+  @override
+  String lotDeleteConfirmBody(String location) {
+    return 'The stock entry in “$location” will be removed from this part. The storage location itself stays in Part-DB and is free again afterwards.';
+  }
+
+  @override
+  String lotDeleted(String location) {
+    return 'Stock entry removed – $location is free again';
+  }
+
+  @override
+  String errorLotNotEmpty(String amount) {
+    return 'The stock entry is no longer empty (now $amount). Nothing was removed.';
+  }
+
+  @override
+  String get errorLotDeleteForbidden =>
+      'No permission to remove the stock entry. Please check the user\'s part permissions or the API token level in Part-DB.';
+
+  @override
+  String get lotNowEmptyTitle => 'Stock entry is now empty – remove it?';
+
+  @override
+  String get lotKeep => 'Keep';
+
+  @override
+  String get pickerExpand => 'Expand';
+
+  @override
+  String get pickerCollapse => 'Collapse';
+
+  @override
+  String get pickerSelect => 'Select';
+
+  @override
+  String pickerChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sub-items',
+      one: '1 sub-item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerImportTitle => 'Create part from supplier data';
+
+  @override
+  String get providerSearchHint => 'Part number, name or EAN';
+
+  @override
+  String get providerScanTitle => 'Scan bag barcode';
+
+  @override
+  String get providerCameraUnavailable =>
+      'Camera not available. Please enter the part number manually.';
+
+  @override
+  String get providerIntro =>
+      'Choose above which suppliers to search. Part-DB searches them and creates the part with description, manufacturer, parameters, datasheets and images. The app itself only talks to your server.';
+
+  @override
+  String get providerNoneConfigured =>
+      'No supplier is configured on your Part-DB server. You can set one up in Part-DB in the info provider settings.';
+
+  @override
+  String get providerSearching => 'Searching suppliers …';
+
+  @override
+  String get providerNoResults =>
+      'No results. Try the exact manufacturer part number.';
+
+  @override
+  String providerSource(String provider, String id) {
+    return 'Source: $provider ($id)';
+  }
+
+  @override
+  String get providerAlreadyExists => 'This part already exists in Part-DB:';
+
+  @override
+  String get providerChooseCategory => 'Choose category (required) …';
+
+  @override
+  String providerCategoryHint(String category) {
+    return 'Supplier category: $category';
+  }
+
+  @override
+  String get providerCategoryRequired => 'Please choose a category.';
+
+  @override
+  String get providerLocationOptional => 'Storage location (optional) …';
+
+  @override
+  String get providerCreate => 'Create part';
+
+  @override
+  String get providerCreating => 'Creating …';
+
+  @override
+  String get providerCreated => 'Part created';
+
+  @override
+  String providerCreatedLotFailed(String error) {
+    return 'Part created, but the stock entry was not: $error';
+  }
+
+  @override
+  String get errorProviderForbidden =>
+      'No permission. In Part-DB the user needs the permissions “Create parts” and “Create parts from info providers”; API tokens need at least the “Edit” level.';
+
+  @override
+  String serverUpdated(String version, String previous) {
+    return 'Part-DB was updated to $version (previously $previous).';
+  }
+
+  @override
+  String get providerSelectAtLeastOne => 'Please select at least one supplier.';
+
+  @override
+  String providerSkipped(String providers) {
+    return 'Skipped (supplier error): $providers';
+  }
+
+  @override
+  String providerCreateCategory(String name) {
+    return 'Create category “$name”';
+  }
+
+  @override
+  String get newCategoryTitle => 'New category';
+
+  @override
+  String get newCategoryName => 'Name';
+
+  @override
+  String get newCategoryLevelsHint =>
+      'Separate several levels with “>”, e.g. Resistors > SMD';
+
+  @override
+  String get newCategoryParent => 'Parent category';
+
+  @override
+  String get newCategoryTopLevel => 'Top level (tap to change)';
+
+  @override
+  String get newCategorySave => 'Create';
+
+  @override
+  String get errorCategoryForbidden =>
+      'No permission to create categories. Please check the user\'s category permissions or the API token level in Part-DB.';
+
+  @override
+  String get partDelete => 'Delete part';
+
+  @override
+  String get partDeleteConfirmTitle => 'Delete part?';
+
+  @override
+  String partDeleteConfirmBody(String name) {
+    return '“$name” will be deleted in Part-DB – including stock entries, attachments, parameters and purchase information. Storage locations and categories are kept.';
+  }
+
+  @override
+  String partDeleteConfirmStock(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'are still $count stock entries',
+      one: 'is still 1 stock entry',
+    );
+    return 'Note: there $_temp0 with a total of $amount.';
+  }
+
+  @override
+  String partDeleted(String name) {
+    return '“$name” deleted';
+  }
+
+  @override
+  String get errorPartDeleteForbidden =>
+      'No permission to delete parts. Please check the user\'s permissions (“Delete parts”) or the API token level in Part-DB.';
+
+  @override
+  String get providerDemoHint =>
+      'Demo: search for e.g. “LM358”, “1N4148”, “BC547”, “ESP32” or “RC0805” (already exists). Suppliers and results are sample data.';
 }

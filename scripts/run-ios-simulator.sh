@@ -67,8 +67,18 @@ if [[ "$STATE" != "Booted" ]]; then
   xcrun simctl boot "$UDID"
 fi
 
-# Simulator-Fenster anzeigen und warten, bis iOS fertig gebootet ist.
-open -a Simulator --args -CurrentDeviceUDID "$UDID"
+# Simulator-Fenster anzeigen. Bis Xcode 26 heißt die App „Simulator“, in
+# neueren Xcode-Versionen liegt stattdessen „DeviceHub“ im Xcode-Paket.
+XCODE_APPS="$(xcode-select -p)/../Applications"
+if open -a Simulator --args -CurrentDeviceUDID "$UDID" 2>/dev/null; then
+  :
+elif [[ -d "$XCODE_APPS/DeviceHub.app" ]]; then
+  open -a "$XCODE_APPS/DeviceHub.app"
+else
+  echo "Hinweis: Keine Simulator-App gefunden. In Xcode über das Menü" >&2
+  echo "„Xcode → Open Developer Tool“ das Simulator-Fenster öffnen." >&2
+fi
+# Warten, bis iOS fertig gebootet ist.
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 
 echo "▶ Abhängigkeiten prüfen …"
