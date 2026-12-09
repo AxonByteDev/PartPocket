@@ -40,7 +40,7 @@ Apple verlangt beide Adressen.
 1. In Xcode → Settings → Accounts prüfen, dass dein Team das bezahlte
    Konto ist. Die Team-ID im Projekt muss dazu passen (Xcode → Runner →
    Signing & Capabilities).
-2. Versionsnummer in `pubspec.yaml` (`version: 1.0.0+1`). Für jeden weiteren
+2. Versionsnummer in `pubspec.yaml` (z. B. `version: 1.1.0+2`). Für jeden weiteren
    Upload muss die Zahl hinter dem `+` steigen.
 3. Bauen: `./tool/build_release_ipa.sh`. Das IPA landet unter
    `build/ios/ipa/`.
@@ -61,9 +61,10 @@ Alle Texte stehen in [`metadata.md`](metadata.md):
 
 - Name, Untertitel, Werbetext, Beschreibung, Schlüsselwörter auf Deutsch
   und Englisch
-- **Screenshots:** [`screenshots-6.9/`](screenshots-6.9) (1320 × 2868) und [`screenshots-6.3/`](screenshots-6.3) (1206 × 2622), je 6 Bilder
+- **Screenshots:** [`screenshots-6.9/`](screenshots-6.9) (1320 × 2868) und [`screenshots-6.3/`](screenshots-6.3) (1206 × 2622), je 8 Bilder
   auf Deutsch (`de-…`) und Englisch (`en-…`). Sie passen für alle
-  iPhone-Größen.
+  iPhone-Größen. Neu erzeugen mit `tool/take_screenshots.sh` (siehe
+  Schritt 8).
 - **App-Datenschutz:** „Daten werden nicht erhoben“
 - **Altersfreigabe:** alle Fragen mit „Nein“ beantworten, ergibt 4+
 - **Kategorie:** Produktivität
@@ -82,6 +83,54 @@ Häufige Gründe bei solchen Apps sind:
   `metadata.md`.
 - „Name von Drittanbieter“: Part-DB wird nur als kompatibel genannt; der
   Hinweis „kein offizielles Projekt“ steht in der Beschreibung.
+
+## 8. Update veröffentlichen (z. B. 1.1.0)
+
+1. Versionsnummer in `pubspec.yaml` erhöhen, z. B. `version: 1.1.0+2`.
+   Die Zahl vor dem `+` sehen die Nutzer im App Store. Sie muss höher sein
+   als die Version im Store. Die Zahl hinter dem `+` (Build) muss bei jedem
+   Upload steigen.
+2. Bauen und hochladen wie in Schritt 4 (`./tool/build_release_ipa.sh`,
+   Transporter).
+3. In App Store Connect links neben „iOS-App“ auf **„+“** tippen und die
+   neue Versionsnummer eintragen (z. B. `1.1.0`).
+4. **„Neuerungen in dieser Version“** ausfüllen (Deutsch und Englisch, Text
+   steht in [`metadata.md`](metadata.md)). Dieses Feld gibt es erst ab dem
+   ersten Update und es ist Pflicht.
+5. Unter **„Informationen zur App-Prüfung“ → „Anmerkungen“** den Text aus
+   `metadata.md` („Hinweise für die Prüfung“) neu einfügen. Für 1.1.0 ist
+   dort beschrieben, wie die Prüfer „Bauteil aus Anbieterdaten“ in der Demo
+   ausprobieren.
+6. Screenshots, Beschreibung und Datenschutz übernimmt App Store Connect
+   aus der vorigen Version. Sie müssen nur ersetzt werden, wenn sich etwas
+   Sichtbares geändert hat. **Für 1.1.0 ersetzen:**
+   - Werbetext und Beschreibung (DE und EN) aus `metadata.md` neu einfügen.
+     Der Werbetext lässt sich auch später ohne neue Prüfung ändern.
+   - Screenshots: unter „App-Vorschau und Screenshots“ je Sprache die
+     alten Bilder löschen und die 8 neuen aus `screenshots-6.9/` (und
+     optional `screenshots-6.3/`) in der Reihenfolge 1–8 hineinziehen.
+     Die Bilder erzeugt `tool/take_screenshots.sh` (Demo-Modus, Uhrzeit
+     9:41, beide Größen, beide Sprachen, dauert etwa 15 Minuten). Das
+     Skript aktualisiert auch die Bilder der Webseite in `docs/assets/img/`.
+   - Datenschutz bleibt „Daten werden nicht erhoben“: Die Anbietersuche
+     läuft über den eigenen Part-DB-Server.
+7. Unter „Build“ den neuen Build auswählen, dann „Zur Prüfung hinzufügen“
+   und „Einreichen“.
+8. Erst wenn die Version im Store ist und getestet wurde: Änderungen auf
+   GitHub veröffentlichen (`tool/publish_github.sh`).
+
+### Warum zeigt die Suche im App Store keine Bilder?
+
+Ist die App auf dem eigenen iPhone **installiert** (Knopf „Öffnen“),
+zeigt der App Store in der Suche nur die kompakte Zeile ohne
+Screenshot-Vorschau. Das ist bei allen Apps so und kein Fehler. Zum
+Prüfen die Suche auf einem Gerät ohne die App ansehen oder die App kurz
+löschen.
+
+Fehlen die Bilder auch dort, im Abschnitt „App-Vorschau und Screenshots“
+prüfen, ob für **6,9"** (oder 6,5") Screenshots in **beiden Sprachen**
+(Deutsch und Englisch) hinterlegt sind. Die Suche zeigt die Bilder der
+Sprache, in der der App Store läuft.
 
 ## Rechtliches (keine Rechtsberatung)
 

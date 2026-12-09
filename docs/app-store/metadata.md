@@ -30,9 +30,9 @@ Zum Einfügen in App Store Connect. Repository:
 **Untertitel** (max. 30): `Elektronik-Lager für unterwegs`
 
 **Werbetext** (max. 170):
-> Bauteile suchen, Etiketten scannen, Bestände buchen und Projekte
-> picken – direkt am Regal. Für deinen eigenen Part-DB-Server. Ohne
-> Tracking, ohne Werbung.
+> Neu: Bauteile aus Herstellerdaten anlegen – Tüte scannen, fertig.
+> Suchen, scannen, Bestände buchen, Projekte picken. Für deinen eigenen
+> Part-DB-Server, ohne Tracking.
 
 **Schlüsselwörter** (max. 100 Zeichen, Komma ohne Leerzeichen):
 ```
@@ -47,18 +47,26 @@ PartPocket ist eine Begleit-App für Part-DB, die Open-Source-Lagerverwaltung f�
 
 BAUTEILE FINDEN
 • Suche in Name, Beschreibung, Herstellernummer und IPN
-• Filter nach Kategorie und Lagerort, inklusive Unterorten
+• Filter nach Kategorie und Lagerort als aufklappbarer Baum, inklusive Unterorten
 • Detailansicht mit Bildern, Beständen je Lagerort, Parametern, Bezugsquellen mit Staffelpreisen und Anhängen
 • PDFs wie Datenblätter und Schaltpläne öffnen sich direkt in der App
 
+NEUE BAUTEILE ANLEGEN (ab Part-DB 2.21)
+• Herstellernummer eingeben oder den Barcode auf der Tüte des Händlers scannen
+• Part-DB holt Beschreibung, Parameter, Datenblätter und Bilder bei den Anbietern, die auf deinem Server eingerichtet sind
+• Kategorie wird vorgeschlagen, fehlende Kategorien legt die App auf Wunsch mit allen Oberkategorien an
+• Lagerort und Anfangsbestand gleich mit erfassen
+
 SCANNEN
 • Part-DB-Etiketten für Bauteile, Bestände und Lagerorte (QR, DataMatrix, Code 39/93/128, EAN)
+• Barcodes auf Händlertüten zum Anlegen neuer Bauteile
 • Die Erkennung läuft komplett auf dem Gerät
 
 BESTAND
 • Entnehmen und Hinzufügen mit Kommentar für das Änderungsprotokoll
 • Umlagern an einen anderen Lagerort
 • Neue Bestände anlegen, Fotos direkt hochladen
+• Leere Bestände entfernen, damit der Lagerort wieder frei ist; Bauteile löschen
 • Einkaufsliste: Teile unter Mindestbestand und Bestände, die nachgefüllt werden müssen
 
 PROJEKTE
@@ -82,8 +90,7 @@ Weitere Funktionen: mehrere Server, Offline-Ansicht der zuletzt geladenen Daten,
 PartPocket ist Open Source (MIT-Lizenz) und kein offizielles Projekt von Part-DB.
 ```
 
-**Neuerungen (Version 1.0)**:
-> Erste Version.
+**Neuerungen**: siehe Abschnitt „Neuerungen in dieser Version (1.1.0)“ unten.
 
 ---
 
@@ -94,8 +101,9 @@ PartPocket ist Open Source (MIT-Lizenz) und kein offizielles Projekt von Part-DB
 **Subtitle** (max. 30): `Electronics inventory on the go`
 
 **Promotional text** (max. 170):
-> Search parts, scan labels, update stock and pick projects – right at
-> the shelf. For your own Part-DB server. No tracking, no ads.
+> New: create parts from supplier data – just scan the bag. Search,
+> scan, update stock and pick projects. For your own Part-DB server,
+> no tracking.
 
 **Keywords** (max. 100):
 ```
@@ -110,18 +118,26 @@ PartPocket is a companion app for Part-DB, the open-source inventory system for 
 
 FIND PARTS
 • Search name, description, manufacturer part number and IPN
-• Filter by category and storage location, including sub-locations
+• Filter by category and storage location in a collapsible tree, including sub-locations
 • Detail view with images, stock per location, parameters, suppliers with price breaks and attachments
 • PDFs such as datasheets and schematics open right in the app
 
+CREATE NEW PARTS (Part-DB 2.21 or later)
+• Enter the manufacturer part number or scan the barcode on the supplier's bag
+• Part-DB fetches description, parameters, datasheets and images from the suppliers configured on your server
+• A category is suggested; missing categories, including all parent categories, can be created on request
+• Add storage location and initial stock in the same step
+
 SCAN
 • Part-DB labels for parts, lots and storage locations (QR, DataMatrix, Code 39/93/128, EAN)
+• Barcodes on supplier bags for creating new parts
 • Recognition runs entirely on the device
 
 STOCK
 • Withdraw and add with a comment for the change log
 • Move stock to another location
 • Create new lots, upload photos directly
+• Remove empty lots so the location is free again; delete parts
 • Shopping list: parts below minimum stock and lots that need refilling
 
 PROJECTS
@@ -145,10 +161,35 @@ Also: multiple servers, offline view of recently loaded data, light and dark mod
 PartPocket is open source (MIT licence) and not an official Part-DB project.
 ```
 
-**What's New (version 1.0)**:
-> First release.
+**What's New**: see section "Neuerungen in dieser Version (1.1.0)" below.
 
 ---
+
+## Neuerungen in dieser Version (1.1.0)
+
+Feld „Neuerungen in dieser Version“ in App Store Connect (max. 4000 Zeichen).
+
+**Deutsch**
+
+```
+• Neues Bauteil aus Hersteller- und Händlerdaten anlegen (ab Part-DB 2.21): Herstellernummer eingeben oder den Barcode der Tüte scannen. Part-DB übernimmt Beschreibung, Parameter, Datenblätter und Bilder.
+• Fehlende Kategorien des Anbieters lassen sich dabei direkt mit anlegen.
+• Bauteile können gelöscht werden.
+• Leere Bestände entfernen: Ist ein Lagerort eines Bauteils leer, kann er aus dem Bauteil entfernt werden und ist wieder frei. Nach dem Entnehmen oder Umlagern fragt die App direkt nach.
+• Filter für Kategorien und Lagerorte als aufklappbare Liste – übersichtlich auch bei vielen Unterebenen.
+• Die Part-DB-Version im Konto wird jetzt aktualisiert; nach einem Server-Update erscheint ein Hinweis.
+```
+
+**English**
+
+```
+• Create new parts from manufacturer and supplier data (Part-DB 2.21 or later): enter the part number or scan the barcode on the bag. Part-DB fills in description, parameters, datasheets and images.
+• Missing supplier categories can be created right away.
+• Parts can be deleted.
+• Remove empty stock entries: when a part's storage location is empty, it can be removed from the part and is free again. The app offers this right after withdrawing or moving stock.
+• Category and storage location filters are now a collapsible tree – easy to use even with many levels.
+• The Part-DB version shown under Account is now kept up to date; you get a notice after a server update.
+```
 
 ## Hinweise für die Prüfung (App Review Information, Englisch)
 
@@ -158,7 +199,9 @@ PartPocket is open source (MIT licence) and not an official Part-DB project.
 ```
 PartPocket is a client for Part-DB, an open-source, self-hosted inventory system for electronic components (https://github.com/Part-DB/Part-DB-server). Users connect to their own server, so there is no central account.
 
-To review the app without a server, tap "Try the demo" on the start screen. The demo uses sample data built into the app (no network access) and supports all features: search, part details, PDF viewer, stock changes, moving stock, adding lots and photos, projects with book-out, stocktake and the shopping list. Changes are discarded when you tap "End demo" in the Account tab.
+To review the app without a server, tap "Try the demo" on the start screen. The demo uses sample data built into the app (no network access) and supports all features: search, part details, PDF viewer, stock changes, moving stock, adding lots and photos, removing empty stock entries, deleting parts, projects with book-out, stocktake and the shopping list. Changes are discarded when you tap "End demo" in the Account tab.
+
+New in 1.1.0 – creating a part from supplier data: in the Parts tab, tap the ⊕ button at the top. In the demo, two sample suppliers ("Demo distributor", "Demo catalogue") are built in. Search for "LM358", "1N4148", "BC547" or "ESP32", tap a result, choose a category (or tap "Create category" to create the suggested one) and tap "Create part". "RC0805" shows the notice that the part already exists. With a real server, Part-DB 2.21 or later queries the suppliers configured there; the app itself only talks to the user's Part-DB server.
 
 Scanning: the scanner tab recognises Part-DB labels. In the demo you can type a code into the manual field instead, e.g. "P0005" (part), "L0001" (stock lot) or "S0003" (storage location).
 

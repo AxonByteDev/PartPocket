@@ -6,7 +6,7 @@ Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
 > PartPocket ist ein unabhängiges Projekt und kein offizielles Produkt des
 > Part-DB-Projekts.
 
-**Status:** Version 1.0 ist [im App Store](https://apps.apple.com/app/id6843605999) erhältlich (iPhone, ab iOS 15).
+**Status:** Version 1.1 ist [im App Store](https://apps.apple.com/app/id6843605999) erhältlich (iPhone, ab iOS 15).
 
 **Web:** [Projektseite](https://axonbytedev.github.io/PartPocket/) ·
 [Datenschutz](https://axonbytedev.github.io/PartPocket/privacy) ·
@@ -24,7 +24,15 @@ Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
 - Tokens liegen ausschließlich im iOS-Schlüsselbund bzw. Android-Keystore;
   OAuth-Tokens werden automatisch erneuert
 - **Bauteilsuche** in Name, Beschreibung, Herstellernummer und IPN, mit Filter
-  nach Kategorie und Lagerort (inkl. Unterkategorien und Unter-Lagerorten)
+  nach Kategorie und Lagerort (inkl. Unterkategorien und Unter-Lagerorten).
+  Die Filterauswahl ist ein aufklappbarer Baum; beim Tippen wird gesucht.
+- **Bauteil aus Anbieterdaten anlegen** (ab Part-DB 2.21): Herstellernummer
+  eingeben oder den Barcode der Händlertüte scannen (ECIA-DataMatrix, LCSC-QR).
+  Gesucht wird über die Info-Provider des eigenen Servers, jeder Anbieter
+  einzeln; fällt einer aus, wird er übersprungen. Die Anbieterauswahl merkt
+  sich die App je Server. Die Kategorie des Anbieters wird vorgeschlagen,
+  fehlende Kategorien legt die App samt Oberkategorien an. Lagerort und
+  Anfangsbestand lassen sich gleich mit erfassen.
 - **Detailansicht** mit Bild, Beschreibung, Beständen je Lagerort,
   Parametern, Details und Anhängen. PDFs öffnen sich direkt in der App (mit
   Zoomen, Links und „Teilen oder speichern“), Webseiten im Browser, andere
@@ -61,8 +69,13 @@ Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
   zusammengeführt.
 - **Neuer Bestand und Fotos:** Zu einem Bauteil lässt sich ein weiterer
   Bestand an einem Lagerort anlegen. Fotos von der Kamera oder aus der
-  Mediathek werden als Bild-Anhang hochgeladen und zum Vorschaubild. Neue
-  Bauteile legst du in Part-DB selbst an, dort gibt es alle Felder.
+  Mediathek werden als Bild-Anhang hochgeladen und zum Vorschaubild.
+- **Aufräumen:** Leere Bestände (Menge 0) lassen sich aus dem Bauteil
+  entfernen, der Lagerort bleibt bestehen. Nach Entnehmen oder Umlagern auf 0
+  fragt die App direkt nach. Ganze Bauteile lassen sich löschen.
+- **Server-Version:** Die Part-DB-Version im Konto wird beim Start und beim
+  Öffnen des Konto-Tabs aktualisiert; nach einem Server-Update erscheint ein
+  Hinweis.
 - **Mehrere Server:** Im Konto-Tab lassen sich Server hinzufügen, wechseln und
   entfernen.
 - **Offline:** Zuletzt geladene Daten (Suchen, Details, Projekte, Inventur)
@@ -73,7 +86,7 @@ Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
   Änderungen sind nach „Demo beenden“ verworfen.
 - Nur HTTPS, Material 3, Hell-/Dunkelmodus, Deutsch und Englisch
 
-### Einschränkungen (Part-DB-API 2.15)
+### Einschränkungen (Part-DB-API)
 
 - Bestandsänderungen laufen über `PATCH /api/part_lots/{id}` mit der neuen
   Menge. Die Bestandsänderungen der Weboberfläche nutzt die REST-API nicht. Im
@@ -85,14 +98,18 @@ Kostenlose Mobile-App (iOS + Android) mit offenem Quelltext für selbstgehostete
 - Umlagern einer Teilmenge legt zuerst den Ziel-Bestand an bzw. erhöht ihn
   und verringert danach die Quelle. Schlägt der zweite Schritt fehl (z. B.
   Verbindung weg), stimmt die Menge erst nach einer Korrektur wieder.
-- Hersteller, Footprint, Parameter und Bestellinformationen neuer Bauteile
-  pflegt man weiterhin in der Weboberfläche.
+- Bauteile ohne Anbieterdaten sowie Hersteller, Footprint, Parameter und
+  Bestellinformationen pflegt man weiterhin in der Weboberfläche.
+- Mouser und TME liefern nur die unterste Kategorie, nicht den ganzen Pfad.
+  Im Dialog „Kategorie anlegen“ kann man den Pfad mit „>“ ergänzen
+  (z. B. `Halbleiter > Dioden`); vorhandene Ebenen werden wiederverwendet.
 - Private Anhänge sind nur mit Browser-Sitzung abrufbar und werden daher nur
   aufgelistet.
 
 ## Voraussetzungen auf dem Server
 
-- Part-DB mit API. Entwickelt und getestet mit **2.15.0**. Die Part-DB-API
+- Part-DB mit API. Entwickelt mit **2.15.0**, getestet auch mit **2.21.3**.
+  Das Anlegen aus Anbieterdaten braucht **2.21** oder neuer. Die Part-DB-API
   ist laut Doku noch Beta.
 - Der Benutzer braucht die Berechtigung „Miscellaneous → API“ (Zugriff
   auf `/api`).

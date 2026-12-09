@@ -4,7 +4,7 @@ title: Datenschutz / Privacy
 
 # PartPocket – Datenschutzerklärung / Privacy Policy
 
-*Stand / Last updated: 6. Dezember 2026*
+*Stand / Last updated: 7. Dezember 2026*
 
 [Deutsch](#deutsch) · [English](#english)
 {: .lang-links}
@@ -40,6 +40,7 @@ PartPocket ist kein offizielles Projekt von Part-DB.
 Die App stellt von sich aus keine Verbindung zu anderen Diensten her. Ausnahmen gibt es nur, wenn du selbst etwas öffnest:
 
 - **Links** (z. B. zu Lieferanten oder Herstellern) öffnen sich im Browser.
+- **Bauteil aus Anbieterdaten anlegen:** Den Suchbegriff (z. B. eine Herstellernummer) schickt die App nur an deinen Part-DB-Server. Dein Server fragt die Anbieter ab, die du dort selbst eingerichtet hast, und lädt Datenblätter und Bilder herunter. Die App selbst verbindet sich dabei mit keinem Anbieter.
 - **Dateien**, die in Part-DB mit einer externen Adresse hinterlegt sind (z. B. ein Datenblatt beim Hersteller), lädt die App beim Öffnen direkt von dieser Adresse. Dabei werden keine Zugangsdaten mitgeschickt. Es gelten die Datenschutzbestimmungen des jeweiligen Anbieters.
 
 ### Demo-Modus
@@ -97,6 +98,7 @@ not an official Part-DB project.
 The app does not connect to any other service on its own. The only exceptions are things you open yourself:
 
 - **Links** (e.g. to suppliers or manufacturers) open in the browser.
+- **Creating a part from supplier data:** the app sends the search term (e.g. a manufacturer part number) only to your Part-DB server. Your server queries the suppliers you configured there and downloads datasheets and images. The app itself does not connect to any supplier.
 - **Files** stored in Part-DB under an external address (e.g. a datasheet on a manufacturer's website) are downloaded directly from that address when you open them. No credentials are sent. The provider's privacy policy applies.
 
 ### Demo mode

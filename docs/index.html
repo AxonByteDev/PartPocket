@@ -52,8 +52,8 @@ title: PartPocket
         <div class="feature">
           <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></div>
           <h3><span lang="de">Finden</span><span lang="en">Find</span></h3>
-          <p><span lang="de">Suche in Name, Beschreibung, Herstellernummer und IPN. Filter nach Kategorie und Lagerort, inklusive Unterorten.</span>
-             <span lang="en">Search name, description, MPN and IPN. Filter by category and storage location, including sub-locations.</span></p>
+          <p><span lang="de">Suche in Name, Beschreibung, Herstellernummer und IPN. Filter nach Kategorie und Lagerort als aufklappbarer Baum.</span>
+             <span lang="en">Search name, description, MPN and IPN. Filter by category and storage location in a collapsible tree.</span></p>
         </div>
         <div class="feature">
           <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M3 3h6v2H5v4H3V3zm12 0h6v6h-2V5h-4V3zM3 15h2v4h4v2H3v-6zm16 0h2v6h-6v-2h4v-4zM7 7h4v4H7V7zm6 0h4v4h-4V7zm-6 6h4v4H7v-4zm6 0h4v4h-4v-4z"/></svg></div>
@@ -85,6 +85,24 @@ title: PartPocket
           <p><span lang="de">Teile unter Mindestbestand und Bestände zum Nachfüllen – mit Lieferant und Bestellnummer, zum Teilen.</span>
              <span lang="en">Parts below minimum stock and lots to refill – with supplier and order number, ready to share.</span></p>
         </div>
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></div>
+          <h3><span lang="de">Neu anlegen</span><span lang="en">Create parts</span></h3>
+          <p><span lang="de">Herstellernummer eingeben oder die Händlertüte scannen – Part-DB übernimmt Beschreibung, Parameter, Datenblatt und Bild. Fehlende Kategorien legt die App mit an. Ab Part-DB 2.21.</span>
+             <span lang="en">Enter the part number or scan the supplier's bag – Part-DB fills in description, parameters, datasheet and image. Missing categories are created for you. Part-DB 2.21 or later.</span></p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></div>
+          <h3><span lang="de">Aufräumen</span><span lang="en">Tidy up</span></h3>
+          <p><span lang="de">Leere Bestände aus dem Bauteil entfernen, damit der Lagerort wieder frei ist. Nicht mehr benötigte Bauteile löschen.</span>
+             <span lang="en">Remove empty lots from a part so the location is free again. Delete parts you no longer need.</span></p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16v6H4V4zm0 10h16v6H4v-6zm3-8v2h2V6H7zm0 10v2h2v-2H7z"/></svg></div>
+          <h3><span lang="de">Mehrere Server, offline</span><span lang="en">Multiple servers, offline</span></h3>
+          <p><span lang="de">Zwischen Servern wechseln, zuletzt geladene Daten auch ohne Verbindung lesen. Hell- und Dunkelmodus, Deutsch und Englisch.</span>
+             <span lang="en">Switch between servers and read recently loaded data without a connection. Light and dark mode, German and English.</span></p>
+        </div>
       </div>
     </div>
   </section>
@@ -97,17 +115,21 @@ title: PartPocket
       </h2>
       <div class="gallery" lang="de">
         <figure><img src="{{ '/assets/img/de-2-detail.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Bauteil-Details</figcaption></figure>
-        <figure><img src="{{ '/assets/img/de-3-projekt.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Projekt picken</figcaption></figure>
-        <figure><img src="{{ '/assets/img/de-4-inventur.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Inventur</figcaption></figure>
-        <figure><img src="{{ '/assets/img/de-5-einkauf.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Einkaufsliste</figcaption></figure>
-        <figure><img src="{{ '/assets/img/de-6-datenblatt.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Dokumente in der App</figcaption></figure>
+        <figure><img src="{{ '/assets/img/de-3-anbieter.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Aus Anbieterdaten anlegen</figcaption></figure>
+        <figure><img src="{{ '/assets/img/de-4-projekt.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Projekt picken</figcaption></figure>
+        <figure><img src="{{ '/assets/img/de-5-inventur.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Inventur</figcaption></figure>
+        <figure><img src="{{ '/assets/img/de-6-filter.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Filter als Baum</figcaption></figure>
+        <figure><img src="{{ '/assets/img/de-7-einkauf.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Einkaufsliste</figcaption></figure>
+        <figure><img src="{{ '/assets/img/de-8-datenblatt.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Dokumente in der App</figcaption></figure>
       </div>
       <div class="gallery" lang="en">
         <figure><img src="{{ '/assets/img/en-2-detail.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Part details</figcaption></figure>
-        <figure><img src="{{ '/assets/img/en-3-projekt.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Pick a project</figcaption></figure>
-        <figure><img src="{{ '/assets/img/en-4-inventur.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Stocktake</figcaption></figure>
-        <figure><img src="{{ '/assets/img/en-5-einkauf.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Shopping list</figcaption></figure>
-        <figure><img src="{{ '/assets/img/en-6-datenblatt.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Documents in the app</figcaption></figure>
+        <figure><img src="{{ '/assets/img/en-3-anbieter.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Create from supplier data</figcaption></figure>
+        <figure><img src="{{ '/assets/img/en-4-projekt.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Pick a project</figcaption></figure>
+        <figure><img src="{{ '/assets/img/en-5-inventur.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Stocktake</figcaption></figure>
+        <figure><img src="{{ '/assets/img/en-6-filter.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Filter tree</figcaption></figure>
+        <figure><img src="{{ '/assets/img/en-7-einkauf.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Shopping list</figcaption></figure>
+        <figure><img src="{{ '/assets/img/en-8-datenblatt.jpg' | relative_url }}" alt="" loading="lazy" width="460" height="1000"><figcaption>Documents in the app</figcaption></figure>
       </div>
     </div>
   </section>
@@ -142,8 +164,8 @@ title: PartPocket
         <div class="step">
           <span class="step-no">1</span>
           <h3><span lang="de">Einen Part-DB-Server</span><span lang="en">A Part-DB server</span></h3>
-          <p><span lang="de"><a href="https://github.com/Part-DB/Part-DB-server">Part-DB</a> ab Version 2.x mit aktivierter API, erreichbar über HTTPS.</span>
-             <span lang="en"><a href="https://github.com/Part-DB/Part-DB-server">Part-DB</a> version 2.x with the API enabled, reachable via HTTPS.</span></p>
+          <p><span lang="de"><a href="https://github.com/Part-DB/Part-DB-server">Part-DB</a> ab Version 2.x mit aktivierter API, erreichbar über HTTPS. Für das Anlegen aus Anbieterdaten Version 2.21 oder neuer.</span>
+             <span lang="en"><a href="https://github.com/Part-DB/Part-DB-server">Part-DB</a> version 2.x with the API enabled, reachable via HTTPS. Creating parts from supplier data needs 2.21 or later.</span></p>
         </div>
         <div class="step">
           <span class="step-no">2</span>
